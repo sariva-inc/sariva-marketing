@@ -1,35 +1,9 @@
-import type { ReactNode } from "react";
 import { ArrowRight, GitPullRequestArrow, ScanSearch } from "lucide-react";
 import { HeroFlow } from "./_components/hero-flow";
-import { LogoMark } from "./_components/logo-mark";
 import { SiteHeader } from "./_components/site-header";
-import { WorkflowDiagram } from "./_components/workflow-diagram";
+import { LifecycleDiagram } from "./_components/workflow-diagram";
 
 const DOCS_URL = "https://sariva.mintlify.app/";
-
-const useCases = [
-  {
-    label: "Producer errors",
-    title: "Producer write denied",
-    question: "Why is checkout-producer failing to send?",
-    signals: "Topic authorization errors. Producer configured for orders-v2; write access granted for orders.",
-    finding: "The destination topic does not match the granted access. Check the configuration before widening permissions.",
-  },
-  {
-    label: "Producer health",
-    title: "Zero lag, no new data",
-    question: "Why has inventory-events gone quiet?",
-    signals: "Consumer lag 0. No incoming messages for 25 minutes. Producer service restarted.",
-    finding: "Zero lag coincides with no incoming data, which points to the producer rather than the consumer.",
-  },
-  {
-    label: "Recovery",
-    title: "Has it actually recovered?",
-    question: "Has orders-consumer recovered?",
-    signals: "Lag back to baseline. Error rate down. Throughput near normal for 15 minutes.",
-    finding: "Recovery evidence summarized, with what still needs watching before the incident is closed.",
-  },
-];
 
 const capabilities = [
   {
@@ -45,88 +19,6 @@ const capabilities = [
     icon: ScanSearch,
   },
 ];
-
-const controls = [
-  {
-    title: "Scoped, read-first access",
-    body: "You choose which clusters, applications and runbooks Sariva can read. Investigation does not change anything.",
-  },
-  {
-    title: "Changes arrive as pull requests",
-    body: "Each proposed change includes its rationale, validation steps and rollback notes, for review in your existing process.",
-  },
-  {
-    title: "People approve, your pipeline applies",
-    body: "Sariva proposes. Your team decides. Approved changes go through the GitOps pipeline you already run.",
-  },
-  {
-    title: "Merged is not the same as live",
-    body: "Pull request, apply and live state are reported as separate facts, so a merged change is not mistaken for a completed one.",
-  },
-];
-
-function Section({
-  id,
-  eyebrow,
-  title,
-  intro,
-  children,
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-  intro?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="section" aria-labelledby={`${id}-title`}>
-      <div className="container-x">
-        <div className="max-w-2xl">
-          <p className="eyebrow">{eyebrow}</p>
-          <h2 id={`${id}-title`} className="h2">
-            {title}
-          </h2>
-          {intro && <p className="lede mt-4">{intro}</p>}
-        </div>
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function ChangeStatus() {
-  const rows: [string, string, "done" | "pending"][] = [
-    ["Pull request", "Merged", "done"],
-    ["Terraform apply", "Not yet run", "pending"],
-    ["Live topic config", "Unchanged", "pending"],
-  ];
-  return (
-    <figure className="panel" aria-label="Example change status using illustrative data">
-      <div className="panel-head">
-        <span className="text-[13px] font-medium text-slate-300">Example change status</span>
-        <span className="tag">Illustrative data</span>
-      </div>
-      <div className="px-5 pt-5 sm:px-6">
-        <p className="label">Question</p>
-        <p className="mt-1.5 font-mono text-[13px] leading-6 text-cyan-200">Is the orders retention change live?</p>
-      </div>
-      <dl className="evidence mx-5 mt-4 sm:mx-6">
-        {rows.map(([k, v, state]) => (
-          <div key={k} className="evidence-row">
-            <dt>{k}</dt>
-            <dd className="flex items-center gap-2">
-              <span className={`dot dot-${state}`} aria-hidden="true" />
-              {v}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="px-5 py-5 text-[14px] leading-6 text-slate-200 sm:px-6">
-        Not live yet. The pull request is merged, but the apply step is outstanding.
-      </p>
-    </figure>
-  );
-}
 
 export default function Home() {
   return (
@@ -158,6 +50,8 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Anchor alias kept for earlier links to the replaced use-cases section. */}
+            <span id="use-cases" className="lc-anchor" aria-hidden="true" />
             <HeroFlow />
 
             <div className="ac-capabilities">
@@ -173,95 +67,45 @@ export default function Home() {
           </div>
         </section>
 
-        <Section
-          id="use-cases"
-          eyebrow="Use cases"
-          title="Answers for the Kafka questions that slow incidents down"
-          intro="Ask in plain language. Sariva shows the signals it checked, what they point to, and what it could not confirm."
-        >
-          <div className="usecases mt-12">
-            {useCases.map((item) => (
-              <article key={item.title} className="usecase">
-                <p className="label label-accent">{item.label}</p>
-                <h3 className="mt-2 text-[17px] font-semibold leading-snug text-white">{item.title}</h3>
-                <p className="mt-3 font-mono text-[13px] leading-6 text-cyan-200">{item.question}</p>
-                <p className="label mt-5">Signals</p>
-                <p className="mt-1.5 text-[14px] leading-6 text-slate-400">{item.signals}</p>
-                <p className="label mt-4">What Sariva points to</p>
-                <p className="mt-1.5 text-[14px] leading-6 text-slate-200">{item.finding}</p>
-              </article>
-            ))}
+        <section id="how-it-works" className="lc-section" aria-labelledby="how-it-works-title">
+          {/* Anchor alias kept for earlier links to the replaced human-control section. */}
+          <span id="control" className="lc-anchor" aria-hidden="true" />
+          <div className="ac-wrap">
+            <LifecycleDiagram />
           </div>
-          <p className="mt-6 text-[13px] text-slate-400">Examples use illustrative data, not customer or production data.</p>
-        </Section>
+        </section>
 
-        <Section
-          id="how-it-works"
-          eyebrow="How Sariva works"
-          title="Evidence on the read path. Approval on the change path."
-          intro="Sariva reads operational signals to investigate. Any change it proposes goes to people first, then through your existing GitOps pipeline."
-        >
-          <div className="mt-12">
-            <WorkflowDiagram />
-          </div>
-        </Section>
-
-        <Section
-          id="control"
-          eyebrow="Human control"
-          title="Your team stays in control of every change"
-          intro="Sariva is designed around explicit scope, read-first investigation and human approval."
-        >
-          <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-            <ul className="control-list">
-              {controls.map((item) => (
-                <li key={item.title}>
-                  <h3 className="text-[16px] font-semibold text-white">{item.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-7 text-slate-400">{item.body}</p>
-                </li>
-              ))}
-            </ul>
-            <ChangeStatus />
-          </div>
-        </Section>
-
-        <section id="contact" className="cta" aria-labelledby="contact-title">
-          <div className="container-x flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-xl">
-              <h2 id="contact-title" className="h2">
-                Bring evidence-led operations to your Kafka platform
+        <section id="contact" className="ft-cta" aria-labelledby="contact-title">
+          <div className="ac-wrap ft-cta-row">
+            <div>
+              <h2 id="contact-title" className="ft-cta-title">
+                Deploy and operate Kafka with confidence.
               </h2>
-              <p className="lede mt-4">
-                Request early access and tell us about your Kafka environment and what slows your incident response today.
-              </p>
+              <p className="ft-cta-sub">AI-powered SRE and infrastructure lifecycle management.</p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <a href="mailto:hello@sariva.ai" className="btn btn-primary">
-                Request early access
-              </a>
-              <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-link">
-                Read the docs <span aria-hidden="true">↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </div>
+            <a href="mailto:hello@sariva.ai" className="ac-cta ft-cta-button">
+              Request early access
+              <ArrowRight aria-hidden="true" />
+            </a>
           </div>
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="container-x flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <LogoMark size={28} />
-            <span className="text-[15px] font-semibold text-white">Sariva</span>
-            <span className="ml-2 hidden text-[13px] text-slate-400 lg:inline">
-              AI-powered SRE for Kafka and streaming infrastructure
+      <footer className="ft-footer">
+        <div className="ac-wrap ft-footer-row">
+          <a href="#top" className="ft-brand" aria-label="Sariva home">
+            {/* Existing /sariva-mark.svg, unmodified. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/sariva-mark.svg" alt="" className="ft-brand-mark" />
+            <span className="ft-brand-word" aria-hidden="true">
+              sariva
             </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-slate-400">
-            <a href={DOCS_URL} target="_blank" rel="noreferrer" className="footer-link">
+          </a>
+          <div className="ft-links">
+            <a href={DOCS_URL} target="_blank" rel="noreferrer" className="ft-link">
               Docs<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a href="mailto:hello@sariva.ai" className="footer-link">
+            <a href="mailto:hello@sariva.ai" className="ft-link">
               hello@sariva.ai
             </a>
             <span>© 2026 Sariva Inc.</span>
