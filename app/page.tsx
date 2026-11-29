@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { ArrowRight, GitPullRequestArrow, ScanSearch } from "lucide-react";
+import { HeroFlow } from "./_components/hero-flow";
 import { LogoMark } from "./_components/logo-mark";
 import { SiteHeader } from "./_components/site-header";
 import { WorkflowDiagram } from "./_components/workflow-diagram";
@@ -26,6 +28,21 @@ const useCases = [
     question: "Has orders-consumer recovered?",
     signals: "Lag back to baseline. Error rate down. Throughput near normal for 15 minutes.",
     finding: "Recovery evidence summarized, with what still needs watching before the incident is closed.",
+  },
+];
+
+const capabilities = [
+  {
+    index: "01 / Infrastructure lifecycle",
+    title: "GitOps deployment",
+    body: "Turn infrastructure intent into a reviewable Git change. Keep approval and deployment in your existing workflow.",
+    icon: GitPullRequestArrow,
+  },
+  {
+    index: "02 / Operational intelligence",
+    title: "Investigate with evidence",
+    body: "Understand application and Kafka health using authorized signals, configuration and contextual evidence.",
+    icon: ScanSearch,
   },
 ];
 
@@ -77,57 +94,6 @@ function Section({
   );
 }
 
-function ExampleInvestigation() {
-  const evidence = [
-    ["Consumer lag", "Rising"],
-    ["Input rate", "Up 3× vs. baseline"],
-    ["Processing time per record", "Unchanged"],
-  ];
-  return (
-    <figure className="panel" aria-label="Example investigation using illustrative data">
-      <div className="panel-head">
-        <span className="text-[13px] font-medium text-slate-300">Example investigation</span>
-        <span className="tag">Illustrative data</span>
-      </div>
-
-      <div className="px-5 pt-5 sm:px-6">
-        <p className="label">Question</p>
-        <p className="mt-1.5 font-mono text-[13px] leading-6 text-cyan-200">Why is orders-consumer falling behind?</p>
-      </div>
-
-      <div className="px-5 pt-5 sm:px-6">
-        <p className="label">Evidence checked</p>
-        <dl className="evidence mt-2">
-          {evidence.map(([k, v]) => (
-            <div key={k} className="evidence-row">
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div className="grid gap-5 px-5 py-5 sm:grid-cols-2 sm:px-6">
-        <div>
-          <p className="label">Assessment</p>
-          <p className="mt-1.5 text-[14px] leading-6 text-slate-100">Evidence points to traffic growth, not slower processing.</p>
-        </div>
-        <div>
-          <p className="label">Not yet confirmed</p>
-          <p className="mt-1.5 text-[14px] leading-6 text-slate-300">Whether the higher input rate is expected and sustained.</p>
-        </div>
-      </div>
-
-      <div className="panel-foot">
-        <span className="text-[13px] text-slate-300">
-          Next step: <span className="text-white">scaling change drafted as a pull request</span>
-        </span>
-        <span className="status-pending">Awaiting approval</span>
-      </div>
-    </figure>
-  );
-}
-
 function ChangeStatus() {
   const rows: [string, string, "done" | "pending"][] = [
     ["Pull request", "Merged", "done"],
@@ -170,27 +136,40 @@ export default function Home() {
       </a>
       <SiteHeader />
       <main id="main" className="text-slate-200">
-        <section id="top" className="hero" aria-labelledby="hero-title">
-          <div className="container-x grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14">
-            <div>
-              <p className="eyebrow">For Kafka, platform and SRE teams</p>
-              <h1 id="hero-title" className="h1">
-                AI-powered SRE for Kafka and streaming infrastructure
+        <section id="top" className="ac-hero" aria-labelledby="hero-title">
+          <div className="ac-wrap">
+            <p className="ac-eyebrow">
+              <span className="ac-eyebrow-dot" aria-hidden="true" />
+              Kafka operations · GitOps deployment
+            </p>
+            <div className="ac-hero-split">
+              <h1 id="hero-title" className="ac-h1">
+                AI-powered SRE for Kafka and streaming <span className="ac-h1-accent">infrastructure.</span>
               </h1>
-              <p className="lede mt-5 max-w-[34rem]">
-                Sariva investigates Kafka incidents from operational evidence, relates them to application health, and
-                prepares GitOps changes that your team reviews and approves.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <a href="#contact" className="btn btn-primary">
+              <div className="ac-hero-side">
+                <p className="ac-hero-lede">
+                  Deploy Kafka infrastructure through GitOps, investigate incidents and understand application health —
+                  with your team in control.
+                </p>
+                <a href="mailto:hello@sariva.ai" className="ac-cta">
                   Request early access
-                </a>
-                <a href="#how-it-works" className="text-link">
-                  See how it works <span aria-hidden="true">→</span>
+                  <ArrowRight aria-hidden="true" />
                 </a>
               </div>
             </div>
-            <ExampleInvestigation />
+
+            <HeroFlow />
+
+            <div className="ac-capabilities">
+              {capabilities.map((item) => (
+                <article key={item.index} className="ac-capability">
+                  <item.icon className="ac-capability-icon" aria-hidden="true" />
+                  <p className="ac-mono ac-capability-index">{item.index}</p>
+                  <h2 className="ac-capability-title">{item.title}</h2>
+                  <p className="ac-capability-body">{item.body}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
