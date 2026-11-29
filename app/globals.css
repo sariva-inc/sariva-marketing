@@ -788,6 +788,8 @@
   .lc-approve:hover { background: #f0f3ff; }
   .lc-approve[aria-pressed="true"] { border-color: #7d93ea; background: #f0f3ff; }
   .lc-approve:focus-visible { outline: 2px solid var(--ac-royal); outline-offset: 3px; }
+  .lc-approve-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .lc-status.lc-status-mirror { display: none; }
   .lc-note {
     margin-top: 10px;
     color: #5a6c86;
@@ -882,6 +884,7 @@
   .lc-halo { paint-order: stroke; stroke: #eef3fc; stroke-width: 4px; stroke-linejoin: round; }
   .lc-path-label { fill: #3552ec; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.02em; }
   .lc-path-label-evidence { fill: #126f93; }
+  .lc-path-label-proposed { font-size: 12.5px; letter-spacing: 0.01em; }
 
   .lc-panel-foot {
     display: flex;
@@ -902,7 +905,7 @@
   .lc-swatch-evidence { background: #1484ae; }
   .lc-status { display: inline-flex; align-items: center; gap: 7px; color: #1b3155; font-weight: 500; }
   .lc-status-dot { height: 7px; width: 7px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px #3552ec; }
-  .lc-panel.is-approved .lc-status-dot { background: #3552ec; }
+  .lc-panel.is-approved .lc-status-dot, .lc-status-mirror.is-approved .lc-status-dot { background: #3552ec; }
 
   @media (max-width: 1100px) {
     .lc-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 28px; }
@@ -914,6 +917,8 @@
     .lc-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
     .lc-lede, .lc-step-body { max-width: 560px; }
     .lc-stage { padding: 30px 24px 34px; }
+    /* Stacked: show the status beside the control so the toggle result is visible without scrolling. */
+    .lc-status.lc-status-mirror { display: inline-flex; font-size: 12px; line-height: 1.35; }
   }
   @media (max-width: 900px) {
     .lc-section { padding: 0 0 48px; }
@@ -924,6 +929,8 @@
     .lc-h2 { font-size: 35px; }
     .lc-lede { font-size: 15px; }
     .lc-panel-head { padding: 16px 14px 0; }
+    /* Mobile connectors are static HTML, so the motion control has nothing to pause. */
+    .lc-pause { display: none; }
     .lc-stage { padding: 24px 12px 20px; }
     .lc-svg { display: none; }
     .lc-mobile { display: flex; flex-direction: column; align-items: stretch; }

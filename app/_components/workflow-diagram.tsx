@@ -203,15 +203,22 @@ export function LifecycleDiagram() {
             </span>
           </li>
         </ol>
-        <button
-          type="button"
-          className="lc-approve"
-          aria-pressed={approved}
-          aria-controls={ids.status}
-          onClick={() => setApproved((value) => !value)}
-        >
-          {approved ? "Reset example" : "Illustrate approval →"}
-        </button>
+        <div className="lc-approve-row">
+          <button
+            type="button"
+            className="lc-approve"
+            aria-pressed={approved}
+            aria-controls={ids.status}
+            onClick={() => setApproved((value) => !value)}
+          >
+            {approved ? "Reset example" : "Illustrate approval →"}
+          </button>
+          {/* Visual mirror of the diagram status for stacked layouts; the single live region stays in the footer. */}
+          <span className={`lc-status lc-status-mirror${approved ? " is-approved" : ""}`} aria-hidden="true">
+            <span className="lc-status-dot" />
+            {status}
+          </span>
+        </div>
         <p className="lc-note">Example workflow · no live changes</p>
       </div>
 
@@ -298,7 +305,7 @@ export function LifecycleDiagram() {
               </g>
             )}
 
-            <text className="lc-path-label" transform="translate(340 150) rotate(-90)">
+            <text x="346" y="93" textAnchor="middle" className="lc-path-label lc-path-label-proposed lc-halo">
               proposed
             </text>
 
