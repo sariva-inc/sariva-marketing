@@ -1805,3 +1805,200 @@
   }
 
 }
+
+/* ------------------------------------------------------------------
+   Visual polish pass (issue 10): calmer chrome, consistent cards,
+   brand logo mark, mobile demo layout fix, reduced-motion fixes.
+   ------------------------------------------------------------------ */
+@layer utilities {
+  /* Brand mark: existing /sariva-mark.svg, cropped to its rounded tile */
+  .sariva-logo-mark {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    flex: 0 0 2.25rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.6rem;
+  }
+
+  .sariva-logo-mark img {
+    display: block;
+    height: 52px;
+    width: 52px;
+    max-width: none;
+  }
+
+  /* Single development-stage status line in the hero */
+  .sariva-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.22);
+    background: rgba(34, 211, 238, 0.06);
+    padding: 0.35rem 0.85rem 0.35rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #a5f3fc;
+  }
+
+  .sariva-status-dot {
+    height: 0.45rem;
+    width: 0.45rem;
+    border-radius: 999px;
+    background: #22d3ee;
+  }
+
+  /* One clearly primary CTA style, used in hero and contact */
+  .sariva-cta-primary {
+    background: linear-gradient(90deg, #3267ff, #22b8e6);
+    color: #ffffff;
+    box-shadow: 0 10px 30px rgba(50, 103, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: filter 180ms ease, box-shadow 180ms ease;
+  }
+
+  .sariva-cta-primary:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 12px 36px rgba(50, 103, 255, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .sariva-command-panel {
+    background: linear-gradient(180deg, rgba(15, 30, 54, 0.82), rgba(8, 18, 34, 0.88));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  }
+
+  .sariva-metric {
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    background: rgba(15, 30, 54, 0.42);
+  }
+
+  /* Calmer, consistent hover: border emphasis with a small lift */
+  .sariva-card:hover,
+  .sariva-card-soft:hover,
+  .sariva-marketing-point:hover,
+  .sariva-arch-benefit:hover,
+  .sariva-client-card:hover,
+  .sariva-integration-card:hover,
+  .sariva-demo-point:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: rgba(96, 165, 250, 0.36);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+  }
+
+  .sariva-example-card:hover {
+    transform: none;
+    border-color: rgba(96, 165, 250, 0.36);
+  }
+
+  .sariva-card {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
+  }
+
+  .sariva-architecture {
+    background: linear-gradient(180deg, rgba(8, 20, 38, 0.86), rgba(8, 18, 34, 0.78));
+    border-color: rgba(148, 163, 184, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 26px 72px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Concept diagram: full width; scroll horizontally on small screens */
+  .sariva-marketing-diagram {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .sariva-marketing-svg {
+    min-height: 0;
+    min-width: 640px;
+  }
+
+  /* Visible keyboard focus */
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 3px;
+    border-radius: 0.6rem;
+  }
+
+  /* Mobile demo: the later 132px sidebar rule overrode the single-column
+     mobile layout, squeezing the thread into 132px and clipping labels. */
+  @media (max-width: 640px) {
+    .sariva-slack-app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sariva-slack-app-sidebar {
+      display: none;
+    }
+
+    .sariva-slack-stage {
+      min-height: 410px;
+    }
+
+    .sariva-mini-action.compact {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* Reduced motion: show the first demo thread statically instead of
+   letting the cycle animations end at opacity 0. */
+@media (prefers-reduced-motion: reduce) {
+  .sariva-thread,
+  .scenario-channel,
+  .scenario-prompt,
+  .sariva-mini-message.bot,
+  .sariva-slack-nav,
+  .sariva-slack-nav::before,
+  .sariva-composer-cursor,
+  .sariva-mini-typing span {
+    animation: none !important;
+  }
+
+  .sariva-thread,
+  .scenario-channel,
+  .scenario-prompt {
+    opacity: 0;
+    transform: none;
+  }
+
+  .sariva-thread.thread-1,
+  .scenario-channel.channel-1,
+  .scenario-prompt.prompt-1,
+  .sariva-mini-message.bot {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .sariva-thread.thread-2,
+  .sariva-thread.thread-3 {
+    display: none;
+  }
+
+  .sariva-mini-message.typing {
+    display: none;
+  }
+
+  .sariva-slack-nav.nav-platform {
+    background: rgba(34, 211, 238, 0.12);
+    color: #e0f2fe;
+  }
+
+  .sariva-card:hover,
+  .sariva-card-soft:hover,
+  .sariva-marketing-point:hover,
+  .sariva-arch-benefit:hover,
+  .sariva-client-card:hover,
+  .sariva-integration-card:hover,
+  .sariva-demo-point:hover {
+    transform: none;
+  }
+}
