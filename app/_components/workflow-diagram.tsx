@@ -1,401 +1,200 @@
-"use client";
+import { MotionButton } from "./demo-state";
+import { Icon } from "./icons";
 
-import { useEffect, useId, useState } from "react";
+const MARK = "/sariva-mark.svg";
 
-const STATUS_PENDING = "Approval required";
-const STATUS_ILLUSTRATED = "Approval illustrated · apply unverified";
-
-type IconName = "doc" | "signal" | "shield" | "branch" | "kafka";
-
-/* Thin line icons on a 16px grid; stroke set in CSS (1.7px). */
-function IconPaths({ name }: { name: IconName }) {
-  switch (name) {
-    case "doc":
-      return (
-        <>
-          <path d="M4 1.5h5.5L13 5v9.5H4z" />
-          <path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11.5h4" />
-        </>
-      );
-    case "signal":
-      return <path d="M1 9h3l2-5 3.5 9 2-6 1.2 2H15" />;
-    case "shield":
-      return (
-        <>
-          <path d="M8 1.5l5.5 2v4.2c0 3.2-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.6-5.5-6.8V3.5z" />
-          <path d="M5.6 8l1.7 1.7 3.2-3.4" />
-        </>
-      );
-    case "branch":
-      return (
-        <>
-          <circle cx="4.5" cy="3.5" r="1.8" />
-          <circle cx="4.5" cy="12.5" r="1.8" />
-          <circle cx="11.5" cy="5.5" r="1.8" />
-          <path d="M4.5 5.3v5.4M11.5 7.3c0 2.4-2.4 3-5.4 3.8" />
-        </>
-      );
-    case "kafka":
-      return (
-        <>
-          <circle cx="8" cy="8" r="1.9" />
-          <circle cx="8" cy="2.6" r="1.5" />
-          <circle cx="8" cy="13.4" r="1.5" />
-          <circle cx="2.8" cy="8" r="1.5" />
-          <circle cx="13.2" cy="8" r="1.5" />
-          <path d="M8 4.1v2M8 9.9v2M4.3 8h1.8M9.9 8h1.8" />
-        </>
-      );
-  }
-}
-
-function HtmlIcon({ name }: { name: IconName }) {
-  return (
-    <svg className="lc-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <IconPaths name={name} />
-    </svg>
-  );
-}
-
-type NodeSpec = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  icon: IconName;
-  title: string;
-  sub: string;
-  variant?: "gate" | "pending";
-};
-
-function SvgNode({ x, y, w, h, icon, title, sub, variant }: NodeSpec) {
-  return (
-    <g className={`lc-node${variant ? ` lc-node-${variant}` : ""}`}>
-      <rect x={x} y={y} width={w} height={h} rx={4} />
-      <g transform={`translate(${x + 12} ${y + h / 2 - 8})`} className="lc-node-icon">
-        <IconPaths name={icon} />
-      </g>
-      <text x={x + 37} y={y + h / 2 - 2.5} className="lc-node-title">
-        {title}
-      </text>
-      <text x={x + 37} y={y + h / 2 + 13} className="lc-node-sub">
-        {sub}
-      </text>
-    </g>
-  );
-}
-
-function MobileNode({
-  icon,
-  title,
-  sub,
-  variant,
-  hub,
-}: {
-  icon?: IconName;
-  title: string;
-  sub: string;
-  variant?: "gate" | "pending";
-  hub?: boolean;
-}) {
-  return (
-    <div className={`lc-m-node${variant ? ` lc-m-${variant}` : ""}${hub ? " lc-m-hub" : ""}`}>
-      {hub ? (
-        <span className="lc-m-mark">
-          {/* Existing /sariva-mark.svg, unmodified. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sariva-mark.svg" alt="" />
-        </span>
-      ) : (
-        icon && <HtmlIcon name={icon} />
-      )}
-      <span className="lc-m-text">
-        <span className="lc-m-title">{title}</span>
-        <span className="lc-m-sub">{sub}</span>
-      </span>
-    </div>
-  );
-}
-
-function MobileLink({ kind, label }: { kind: "change" | "pending"; label?: string }) {
-  return (
-    <div className={`lc-m-link lc-m-link-${kind}`}>
-      <span className="lc-m-line" />
-      {label && <span className="lc-m-link-label">{label}</span>}
-    </div>
-  );
-}
-
-const PATHS = {
-  intent: "M160 93H185Q205 93 216 125L223 137",
-  signals: "M160 257H185Q205 257 216 227L223 217",
-  proposal: "M289 177H327Q347 177 347 149V103H384",
-  apply: "M466 126V168",
-  live: "M466 221V263",
-  feedback: "M384 295H337Q310 295 310 323H94Q66 323 66 299V285",
-};
-
+/**
+ * A+C lifecycle blueprint. Change path (blue) runs Sariva → Team review → GitOps pipeline →
+ * Kafka estate; the evidence path (teal) returns independently from the live estate.
+ * Only the inbound/proposal paths animate; downstream apply paths stay dashed and muted,
+ * so the diagram never implies that an unapproved change has been applied.
+ */
 export function LifecycleDiagram() {
-  const [approved, setApproved] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const ids = {
-    change: `lc-arrow-change-${uid}`,
-    pending: `lc-arrow-pending-${uid}`,
-    evidence: `lc-arrow-evidence-${uid}`,
-    clip: `lc-hub-clip-${uid}`,
-    desc: `lc-desc-${uid}`,
-    status: `lc-status-${uid}`,
-  };
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  const status = approved ? STATUS_ILLUSTRATED : STATUS_PENDING;
-  const downstream = approved ? "change" : "pending";
-  const downstreamMarker = approved ? ids.change : ids.pending;
-  const downstreamVariant = approved ? undefined : "pending";
-
   return (
-    <div className="lc-grid">
-      <div className="lc-copy">
-        <p className="ac-eyebrow">
-          <span className="ac-eyebrow-dot" aria-hidden="true" />
-          The infrastructure lifecycle
-        </p>
-        <h2 id="how-it-works-title" className="lc-h2">
-          Build. Deploy.
-          <br />
-          <span className="lc-h2-accent">Understand.</span>
-        </h2>
-        <p className="lc-lede">
-          From a deployment request to a live Kafka estate, keep changes reviewable and investigate what actually
-          happens.
-        </p>
-        <ol className="lc-steps">
-          <li>
-            <span className="lc-step-n">01</span>
-            <span>
-              <span className="lc-step-title">Plan &amp; investigate</span>
-              <span className="lc-step-body">Prepare a Git change or assess operational evidence.</span>
-            </span>
-          </li>
-          <li>
-            <span className="lc-step-n">02</span>
-            <span>
-              <span className="lc-step-title">Review &amp; deploy</span>
-              <span className="lc-step-body">Your team approves changes. Your GitOps pipeline applies them.</span>
-            </span>
-          </li>
-          <li>
-            <span className="lc-step-n">03</span>
-            <span>
-              <span className="lc-step-title">Verify independently</span>
-              <span className="lc-step-body">
-                A merged PR is not proof of apply, live configuration or application recovery.
-              </span>
-            </span>
-          </li>
-        </ol>
-        <div className="lc-approve-row">
-          <button
-            type="button"
-            className="lc-approve"
-            aria-pressed={approved}
-            aria-controls={ids.status}
-            onClick={() => setApproved((value) => !value)}
-          >
-            {approved ? "Reset example" : "Illustrate approval →"}
-          </button>
-          {/* Visual mirror of the diagram status for stacked layouts; the single live region stays in the footer. */}
-          <span className={`lc-status lc-status-mirror${approved ? " is-approved" : ""}`} aria-hidden="true">
-            <span className="lc-status-dot" />
-            {status}
-          </span>
-        </div>
-        <p className="lc-note">Example workflow · no live changes</p>
+    <div className="blueprint" id="route">
+      <div className="bp-head">
+        <span className="micro">Sariva · the operational lifecycle</span>
+        <MotionButton className="motion bp-motion" />
       </div>
-
-      <figure
-        className={`lc-panel${approved ? " is-approved" : ""}${paused ? " is-paused" : ""}`}
-        aria-describedby={ids.desc}
+      <svg
+        aria-label="Conceptual Kafka deployment workflow: deployment intent or operational evidence, Sariva, team review, GitOps pipeline, Kafka, and independent live-state feedback"
+        className="bp-art"
+        role="img"
+        viewBox="0 0 620 368"
       >
-        <div className="lc-panel-head">
-          <span className="lc-panel-cap">Sariva · the operational lifecycle</span>
-          {!reducedMotion && (
-            <button
-              type="button"
-              className="lc-pause"
-              aria-pressed={paused}
-              onClick={() => setPaused((value) => !value)}
-            >
-              {paused ? "Resume motion" : "Pause motion"}
-            </button>
-          )}
-        </div>
-
-        <p id={ids.desc} className="sr-only">
-          Conceptual diagram, not a live system. Deploy intent from Git and configuration, and live signals from logs
-          and metrics, flow into Sariva, which plans changes or investigates evidence. Investigation alone does not
-          request approval or change anything. A proposed change goes to team review, the approval gate. Only after
-          your team approves would your GitOps pipeline apply it to the Kafka estate. Live state from the Kafka estate
-          returns as independent live-state evidence, separate from deployment status.
-        </p>
-
-        <div className="lc-stage" aria-hidden="true">
-          <svg className="lc-svg" viewBox="0 0 620 368" focusable="false">
-            <defs>
-              {(
-                [
-                  [ids.change, "#2A48F0"],
-                  [ids.pending, "#8ca4ce"],
-                  [ids.evidence, "#1484AE"],
-                ] as const
-              ).map(([id, fill]) => (
-                <marker
-                  key={id}
-                  id={id}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="8"
-                  markerHeight="8"
-                  markerUnits="userSpaceOnUse"
-                  orient="auto"
-                >
-                  <path d="M0 0.8L9.5 5 0 9.2z" fill={fill} />
-                </marker>
-              ))}
-              <clipPath id={ids.clip}>
-                <circle cx="252" cy="177" r="47" />
-              </clipPath>
-            </defs>
-
-            <g className="lc-guides">
-              <circle cx="252" cy="177" r="96" />
-              <circle cx="252" cy="177" r="115" />
-              <path d="M252 47V307M123 177H381" />
-            </g>
-
-            <path className="lc-path lc-path-change" d={PATHS.intent} markerEnd={`url(#${ids.change})`} />
-            <path className="lc-path lc-path-change" d={PATHS.proposal} markerEnd={`url(#${ids.change})`} />
-            <path className="lc-path lc-path-evidence" d={PATHS.signals} markerEnd={`url(#${ids.evidence})`} />
-            <path className={`lc-path lc-path-${downstream}`} d={PATHS.apply} markerEnd={`url(#${downstreamMarker})`} />
-            <path className={`lc-path lc-path-${downstream}`} d={PATHS.live} markerEnd={`url(#${downstreamMarker})`} />
-            <path className="lc-path lc-path-evidence" d={PATHS.feedback} markerEnd={`url(#${ids.evidence})`} />
-
-            {!reducedMotion && (
-              <g className="lc-pulses">
-                <path className="lc-pulse lc-pulse-change" d={PATHS.intent} />
-                <path className="lc-pulse lc-pulse-change lc-pulse-late" d={PATHS.proposal} />
-                <path className="lc-pulse lc-pulse-evidence" d={PATHS.signals} />
-                <path className="lc-pulse lc-pulse-evidence lc-pulse-late" d={PATHS.feedback} />
-                {approved && (
-                  <>
-                    <path className="lc-pulse lc-pulse-change lc-pulse-down" d={PATHS.apply} />
-                    <path className="lc-pulse lc-pulse-change lc-pulse-down lc-pulse-late" d={PATHS.live} />
-                  </>
-                )}
-              </g>
-            )}
-
-            <text x="346" y="93" textAnchor="middle" className="lc-path-label lc-path-label-proposed lc-halo">
-              proposed
-            </text>
-
-            <circle cx="252" cy="177" r="48" className="lc-hub" />
-            <image
-              href="/sariva-mark.svg"
-              x="210"
-              y="135"
-              width="84"
-              height="84"
-              clipPath={`url(#${ids.clip})`}
-              preserveAspectRatio="xMidYMid meet"
-            />
-            <text x="264" y="243" textAnchor="middle" className="lc-hub-name">
-              Sariva
-            </text>
-            <text x="266" y="260" textAnchor="middle" className="lc-node-sub lc-halo">
-              Plan · investigate
-            </text>
-
-            <SvgNode x={27} y={65} w={133} h={56} icon="doc" title="Deploy intent" sub="Git · config" />
-            <SvgNode x={27} y={229} w={133} h={56} icon="signal" title="Live signals" sub="Logs · metrics" />
-            <SvgNode x={384} y={73} w={164} h={53} icon="shield" title="Team review" sub="Approval gate" variant="gate" />
-            <SvgNode
-              x={384}
-              y={168}
-              w={164}
-              h={53}
-              icon="branch"
-              title="GitOps pipeline"
-              sub="Apply changes"
-              variant={downstreamVariant}
-            />
-            <SvgNode
-              x={384}
-              y={263}
-              w={164}
-              h={53}
-              icon="kafka"
-              title="Kafka estate"
-              sub="Live state"
-              variant={downstreamVariant}
-            />
-
-            <text x="220" y="345" textAnchor="middle" className="lc-path-label lc-path-label-evidence">
-              Independent live-state evidence
-            </text>
-          </svg>
-
-          {/* Native layout for narrow screens (replaces the scaled SVG). */}
-          <div className="lc-mobile">
-            <div className="lc-m-sources">
-              <MobileNode icon="doc" title="Deploy intent" sub="Git · config" />
-              <MobileNode icon="signal" title="Live signals" sub="Logs · metrics" />
-            </div>
-            <div className="lc-m-join">
-              <span className="lc-m-join-a" />
-              <span className="lc-m-join-b" />
-            </div>
-            <MobileNode hub title="Sariva" sub="Plan changes or investigate evidence" />
-            <MobileLink kind="change" label="proposed change" />
-            <MobileNode icon="shield" title="Team review" sub="Human approval required" variant="gate" />
-            <MobileLink kind={downstream} label={approved ? "approval illustrated" : "after approval"} />
-            <MobileNode icon="branch" title="GitOps pipeline" sub="Apply approved changes" variant={downstreamVariant} />
-            <MobileLink kind={downstream} />
-            <MobileNode icon="kafka" title="Kafka estate" sub="Verify actual live state" variant={downstreamVariant} />
-            <div className="lc-m-feedback">
-              <span className="lc-m-feedback-arrow">↺</span>
-              Independent live-state evidence returns to live signals, separate from deployment status
-            </div>
+        <defs>
+          <marker id="sv-blueArrow" markerHeight="5" markerWidth="5" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10">
+            <path d="M0 0L10 5L0 10" fill="#2a48f0" />
+          </marker>
+          <marker id="sv-readArrow" markerHeight="5" markerWidth="5" orient="auto-start-reverse" refX="8" refY="5" viewBox="0 0 10 10">
+            <path d="M0 0L10 5L0 10" fill="#1484ae" />
+          </marker>
+          <linearGradient id="sv-hubGrad" x2="1" y2="1">
+            <stop stopColor="#153a70" />
+            <stop offset="1" stopColor="#07111f" />
+          </linearGradient>
+        </defs>
+        <g className="thin">
+          <circle cx="252" cy="177" r="96" />
+          <circle cx="252" cy="177" r="115" />
+          <path d="M252 47V307M123 177H381" />
+        </g>
+        <path className="line" d="M160 93H185Q205 93 216 125L229 146" markerEnd="url(#sv-blueArrow)" />
+        <path className="line" d="M160 257H185Q205 257 216 227L229 206" markerEnd="url(#sv-readArrow)" />
+        <path className="flowline" d="M160 93H185Q205 93 216 125L229 146" />
+        <path className="feedback" d="M160 257H185Q205 257 216 227L229 206" />
+        <path className="line" d="M289 177H327Q347 177 347 149V103H384" markerEnd="url(#sv-blueArrow)" />
+        <path className="flowline alt" d="M289 177H327Q347 177 347 149V103H384" />
+        <path className="line route-next" d="M466 126V168" markerEnd="url(#sv-blueArrow)" />
+        <path className="line route-next" d="M466 221V263" markerEnd="url(#sv-blueArrow)" />
+        <path
+          d="M384 295H337Q310 295 310 323H94Q66 323 66 299V283"
+          fill="none"
+          markerEnd="url(#sv-readArrow)"
+          stroke="#1484ae"
+          strokeWidth="1.5"
+        />
+        <path className="feedback" d="M384 295H337Q310 295 310 323H94Q66 323 66 299V283" />
+        <g>
+          <rect className="node-shape" height="56" rx="4" width="133" x="27" y="65" />
+          <g className="symbol main-sym" transform="translate(39 78)">
+            <path d="M4 1h13l4 4v19H4zM17 1v5h4M8 12h9M8 17h9" />
+          </g>
+          <text className="label" x="69" y="86">
+            Deploy intent
+          </text>
+          <text className="sub" x="69" y="102">
+            Git · config
+          </text>
+        </g>
+        <g>
+          <rect className="node-shape" height="56" rx="4" width="133" x="27" y="229" />
+          <g className="symbol" transform="translate(39 245)">
+            <path d="M0 12h4l4-8 5 16 5-8h6" />
+          </g>
+          <text className="label" x="69" y="250">
+            Live signals
+          </text>
+          <text className="sub" x="69" y="266">
+            Logs · metrics
+          </text>
+        </g>
+        <g>
+          <circle cx="252" cy="177" fill="url(#sv-hubGrad)" r="48" stroke="#527bcc" strokeWidth="1.5" />
+          <image height="84" href={MARK} width="84" x="210" y="135" />
+          <text className="label" textAnchor="middle" x="252" y="241">
+            Sariva
+          </text>
+          <text className="sub" textAnchor="middle" x="252" y="257">
+            Plan · investigate
+          </text>
+        </g>
+        <g>
+          <rect className="gate-shape" height="53" rx="4" width="164" x="384" y="73" />
+          <g className="symbol main-sym" transform="translate(395 87)">
+            <path d="M12 1 22 5v7c0 6-10 11-10 11S2 18 2 12V5zM7 12l4 4 6-8" />
+          </g>
+          <text className="label" x="428" y="94">
+            Team review
+          </text>
+          <text className="sub" x="428" y="111">
+            Approval gate
+          </text>
+        </g>
+        <g className="future">
+          <rect className="node-shape" height="53" rx="4" width="164" x="384" y="168" />
+          <g className="symbol" transform="translate(396 181)">
+            <circle cx="4" cy="4" r="3" />
+            <circle cx="4" cy="23" r="3" />
+            <circle cx="21" cy="4" r="3" />
+            <path d="M4 7v13M21 7C21 15 4 13 4 20" />
+          </g>
+          <text className="label" x="428" y="189">
+            GitOps pipeline
+          </text>
+          <text className="sub" x="428" y="206">
+            Apply changes
+          </text>
+        </g>
+        <g className="future">
+          <rect className="node-shape" height="53" rx="4" width="164" x="384" y="263" />
+          <g className="symbol" transform="translate(398 278)">
+            <circle cx="4" cy="3" r="2.7" />
+            <circle cx="4" cy="12" r="2.7" />
+            <circle cx="4" cy="21" r="2.7" />
+            <circle cx="19" cy="7" r="2.7" />
+            <circle cx="19" cy="17" r="2.7" />
+            <path d="m7 4 9 2m-9 5 9-3m-9 5 9 3m-9 3 9-2" />
+          </g>
+          <text className="label" x="428" y="284">
+            Kafka estate
+          </text>
+          <text className="sub" x="428" y="301">
+            Live state
+          </text>
+        </g>
+        <text className="tiny" textAnchor="middle" x="220" y="344">
+          INDEPENDENT LIVE-STATE EVIDENCE
+        </text>
+      </svg>
+      <div className="bp-mobile" role="group" aria-label="Example workflow">
+        <div className="inputs">
+          <div>
+            <Icon name="code" className="icon" />
+            Deploy intent
+          </div>
+          <div className="read-input">
+            <Icon name="pulse" className="icon" />
+            Live signals
           </div>
         </div>
-
-        <figcaption className="lc-panel-foot">
-          <span className="lc-legend">
-            <span className="lc-legend-item">
-              <span className="lc-swatch lc-swatch-change" aria-hidden="true" />
-              Change path
-            </span>
-            <span className="lc-legend-item">
-              <span className="lc-swatch lc-swatch-evidence" aria-hidden="true" />
-              Evidence path
-            </span>
+        <div className="join" aria-hidden="true" />
+        <ol className="chain">
+          <li className="mnode">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" src={MARK} />
+            <div>
+              <strong>Sariva</strong>
+              <small>Plan changes or investigate evidence</small>
+            </div>
+          </li>
+          <li className="mnode gate">
+            <Icon name="shield" className="icon" />
+            <div>
+              <strong>Team review</strong>
+              <small>Human approval required</small>
+            </div>
+          </li>
+          <li className="mnode future">
+            <Icon name="git" className="icon" />
+            <div>
+              <strong>GitOps pipeline</strong>
+              <small>Apply approved changes</small>
+            </div>
+          </li>
+          <li className="mnode future">
+            <Icon name="kafka" className="icon" />
+            <div>
+              <strong>Kafka estate</strong>
+              <small>Verify actual live state</small>
+            </div>
+          </li>
+        </ol>
+        <p className="feedback-label">↶ Independent live-state evidence</p>
+      </div>
+      <div className="bp-foot">
+        <div className="key">
+          <span>
+            <i />
+            Change path
           </span>
-          <span id={ids.status} className="lc-status" role="status" aria-live="polite">
-            <span className="lc-status-dot" aria-hidden="true" />
-            {status}
+          <span>
+            <i className="read" />
+            Evidence path
           </span>
-        </figcaption>
-      </figure>
+        </div>
+        <span className="caption">Human approval precedes apply</span>
+      </div>
     </div>
   );
 }

@@ -1,379 +1,239 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  Activity,
-  ChartLine,
-  Check,
-  FileCode,
-  FilePlus,
-  FolderGit2,
-  Pause,
-  Play,
-  ScrollText,
-  SlidersHorizontal,
-  type LucideIcon,
-} from "lucide-react";
+import { MotionButton, useDemo } from "./demo-state";
+import { Icon } from "./icons";
 
-type Example = {
-  key: string;
+/**
+ * Four-case animated evidence-flow explorer (relocated from the hero to Use cases).
+ * Synthetic signals only; a conceptual workflow, not a product screenshot.
+ */
+type EvidenceCase = {
   label: string;
-  inputs: [string, string][];
-  icons: LucideIcon[];
-  trace: string;
-  hubCaption: string;
-  outCaption: string;
-  headline: string;
-  explanation: string;
-  evidence: [string, string];
-  nextCaption: string;
+  metric: string;
+  log: string;
+  conf: string;
+  wave: string;
+  finding: string;
+  result: string;
+  e1: string;
+  e2: string;
   next: string;
+  deploy?: boolean;
 };
 
-const signalIcons = [ChartLine, ScrollText, SlidersHorizontal];
-const signalTitles = ["Kafka metrics", "Application logs", "Configuration"];
-
-// Illustrative, synthetic examples only. No live data, no network calls.
-const examples: Example[] = [
+export const evidenceCases: EvidenceCase[] = [
   {
-    key: "write-denied",
     label: "Write denied",
-    inputs: [
-      [signalTitles[0], "Writes fall to zero"],
-      [signalTitles[1], "Authorization error"],
-      [signalTitles[2], "Destination mismatch"],
-    ],
-    icons: signalIcons,
-    trace: "M1 8l7-1 7 2 7-3 7 2 7 17 10 0",
-    hubCaption: "02 / Correlate the signals",
-    outCaption: "03 / Example assessment",
-    headline: "Check the destination first.",
-    explanation: "An authorization failure can point to an incorrect topic, not just a missing permission.",
-    evidence: ["Produce attempts continue; successful writes stop.", "Configured and intended destinations differ."],
-    nextCaption: "Suggested next check",
+    metric: "Writes fall to zero",
+    log: "Authorization error",
+    conf: "Destination mismatch",
+    wave: "M1 8l7-1 7 2 7-3 7 2 7 17 10 0",
+    finding: "Check the destination first.",
+    result: "An authorization failure can point to an incorrect topic, not just a missing permission.",
+    e1: "Produce attempts continue; successful writes stop.",
+    e2: "Configured and intended destinations differ.",
     next: "Verify the intended topic and producer identity before changing access.",
   },
   {
-    key: "rising-lag",
     label: "Rising lag",
-    inputs: [
-      [signalTitles[0], "Consumer lag rises"],
-      [signalTitles[1], "Processing warnings"],
-      [signalTitles[2], "Consumer rate unknown"],
-    ],
-    icons: signalIcons,
-    trace: "M1 24l8-1 7-3 7-1 7-7 7-4 9-5",
-    hubCaption: "02 / Correlate the signals",
-    outCaption: "03 / Example assessment",
-    headline: "Find where lag is building.",
-    explanation: "Rising lag means arrivals outpace processing. It does not establish why.",
-    evidence: ["The example shows a growing backlog.", "A comparable processing-rate window is missing."],
-    nextCaption: "Suggested next check",
+    metric: "Consumer lag rises",
+    log: "Processing warnings",
+    conf: "Consumer rate unknown",
+    wave: "M1 24l8-1 7-3 7-1 7-7 7-4 9-5",
+    finding: "Find where lag is building.",
+    result: "Rising lag means arrivals outpace processing. It does not establish why.",
+    e1: "The example shows a growing backlog.",
+    e2: "A comparable processing-rate window is missing.",
     next: "Compare input and processing rates over the same time window.",
   },
   {
-    key: "zero-lag",
     label: "Zero lag",
-    inputs: [
-      [signalTitles[0], "Lag stays at zero"],
-      [signalTitles[1], "No recent records"],
-      [signalTitles[2], "Producer status unknown"],
-    ],
-    icons: signalIcons,
-    trace: "M1 23l8 0 7 0 7 0 7 0 9 0",
-    hubCaption: "02 / Correlate the signals",
-    outCaption: "03 / Example assessment",
-    headline: "Zero lag is not proof of health.",
-    explanation: "A quiet consumer may simply have no new records to process.",
-    evidence: ["Consumer backlog remains at zero.", "No successful recent producer writes are established."],
-    nextCaption: "Suggested next check",
+    metric: "Lag stays at zero",
+    log: "No recent records",
+    conf: "Producer status unknown",
+    wave: "M1 23l8 0 7 0 7 0 7 0 7 0 9 0",
+    finding: "Zero lag is not proof of health.",
+    result: "A quiet consumer may simply have no new records to process.",
+    e1: "Consumer backlog remains at zero.",
+    e2: "No successful recent producer writes are established.",
     next: "Check the producer and recent topic activity before declaring the app healthy.",
   },
   {
-    key: "deploy-topic",
     label: "Deploy a topic",
-    inputs: [
-      ["Deployment intent", "Create orders.events.v1"],
-      ["Repository context", "Production settings in Git"],
-      ["Proposed configuration", "3 partitions · RF 3"],
-    ],
-    icons: [FilePlus, FolderGit2, FileCode],
-    trace: "M1 23h10V15h12V7h23",
-    hubCaption: "02 / Prepare the change",
-    outCaption: "03 / Example change proposal",
-    headline: "Propose a Kafka topic.",
-    explanation: "A deployment request becomes a reviewable infrastructure change, not an unapproved live action.",
-    evidence: ["Example topic settings: 3 partitions, replication factor 3.", "Proposed Git change awaits team review."],
-    nextCaption: "Next · team review",
+    metric: "Create orders.events.v1",
+    log: "Production settings in Git",
+    conf: "3 partitions · RF 3",
+    wave: "M1 23h10V15h12V7h23",
+    finding: "Propose a Kafka topic.",
+    result: "A deployment request becomes a reviewable infrastructure change, not an unapproved live action.",
+    e1: "Example topic settings: 3 partitions, replication factor 3.",
+    e2: "Proposed Git change awaits team review.",
     next: "Review and approve the change before your GitOps pipeline applies it.",
+    deploy: true,
   },
 ];
 
-type Geometry = {
-  w: number;
-  h: number;
-  rows: { x: number; y: number }[];
-  hub: { x: number; y: number; r: number };
-  panel: { x: number; y: number };
-  label: { x: number; y: number; w: number; h: number };
-};
+const sourceTitles = ["Kafka metrics", "Application logs", "Configuration"];
+const deploySourceTitles = ["Deployment intent", "Repository context", "Proposed configuration"];
 
-function rel(el: Element, origin: DOMRect) {
-  const r = el.getBoundingClientRect();
-  return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
-}
+const WIRE_TOP = "M254 90 H310 Q339 90 353 119 T405 157 H440";
+const WIRE_MID = "M254 173H440";
+const WIRE_LOW = "M254 256 H310 Q339 256 353 213 T405 173 H440";
+const WIRE_OUT = "M592 157H650Q679 157 701 177 H834";
 
-function curve(x0: number, y0: number, x1: number, y1: number) {
-  if (Math.abs(y1 - y0) < 0.5) return `M${x0} ${y0}H${x1}`;
-  const d = x1 - x0;
-  const a = x0 + d * 0.3;
-  const b = x0 + d * 0.78;
-  const m = (a + b) / 2;
-  return `M${x0} ${y0}H${a}C${m} ${y0} ${m} ${y1} ${b} ${y1}H${x1}`;
-}
-
-function Trace({ path }: { path: string }) {
-  return (
-    <svg className="ac-trace" viewBox="0 0 48 28" aria-hidden="true">
-      <path d={path} className="ac-trace-line" />
-    </svg>
-  );
-}
-
-export function HeroFlow() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [geo, setGeo] = useState<Geometry | null>(null);
-
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const discRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  const example = examples[active];
-
-  const measure = useCallback(() => {
-    const scene = sceneRef.current;
-    const disc = discRef.current;
-    const panel = panelRef.current;
-    const label = labelRef.current;
-    if (!scene || !disc || !panel || !label) return;
-    // The wire layer is only shown in the horizontal layout.
-    if (window.matchMedia("(max-width: 760px)").matches) {
-      setGeo(null);
-      return;
-    }
-    const origin = scene.getBoundingClientRect();
-    const d = rel(disc, origin);
-    const p = rel(panel, origin);
-    const rows = rowRefs.current.filter(Boolean).map((row) => {
-      const r = rel(row!, origin);
-      return { x: r.x + r.w, y: r.y + r.h / 2 };
-    });
-    setGeo({
-      w: origin.width,
-      h: origin.height,
-      rows,
-      hub: { x: d.x + d.w / 2, y: d.y + d.h / 2, r: d.w / 2 },
-      panel: { x: p.x, y: p.y + p.h / 2 },
-      label: rel(label, origin),
-    });
-  }, []);
-
-  useLayoutEffect(() => {
-    measure();
-  }, [measure, active]);
-
-  useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(scene);
-    if (panelRef.current) observer.observe(panelRef.current);
-    window.addEventListener("resize", measure);
-    document.fonts?.ready.then(measure).catch(() => {});
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
-
-  const scale = geo ? geo.hub.r / 77 : 1;
-  const rings = [113, 134, 155].map((r) => r * scale);
-  const outer = rings[2];
+export function EvidenceFlow() {
+  const { evidenceCase: index, setEvidenceCase } = useDemo();
+  const item = evidenceCases[index];
+  const deploy = !!item.deploy;
+  const titles = deploy ? deploySourceTitles : sourceTitles;
 
   return (
-    <figure
-      id="investigation"
-      className={`ac-stage${paused ? " is-paused" : ""}`}
-      aria-labelledby="investigation-title"
-    >
-      <div className="ac-stage-head">
-        <p id="investigation-title" className="ac-stage-title">
-          <Activity className="ac-pulse-icon" aria-hidden="true" />
-          Kafka deployment &amp; operations
-        </p>
-        <div className="ac-stage-tools">
-          <span className="ac-mono ac-stage-tag">Illustrative example</span>
-          <button
-            type="button"
-            className="ac-pause"
-            aria-pressed={paused}
-            aria-label="Pause animation"
-            title={paused ? "Resume animation" : "Pause animation"}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-          </button>
+    <div className="stage" id="investigation">
+      <div className="stagehead">
+        <div className="left">
+          <Icon name="pulse" /> Kafka deployment &amp; operations
+        </div>
+        <div className="right">
+          ILLUSTRATIVE EXAMPLE <MotionButton className="motion" />
         </div>
       </div>
-
-      <div className="ac-cases" role="group" aria-label="Choose an illustrative example">
-        <span className="ac-mono ac-cases-label" aria-hidden="true">
-          Example
-        </span>
-        {examples.map((item, index) => (
-          <button
-            key={item.key}
-            type="button"
-            className="ac-case"
-            aria-pressed={index === active}
-            onClick={() => setActive(index)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="ac-scene" ref={sceneRef}>
-        {geo && (
-          <svg
-            className="ac-wires"
-            viewBox={`0 0 ${geo.w} ${geo.h}`}
-            width={geo.w}
-            height={geo.h}
-            aria-hidden="true"
-            focusable="false"
-          >
-            <defs>
-              <mask id="ac-ring-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={geo.w} height={geo.h}>
-                <rect x="0" y="0" width={geo.w} height={geo.h} fill="#fff" />
-                <rect
-                  x={geo.label.x - 10}
-                  y={geo.label.y - 4}
-                  width={geo.label.w + 20}
-                  height={geo.label.h + 8}
-                  rx="6"
-                  fill="#000"
-                />
-              </mask>
-            </defs>
-            <g className="ac-rings" mask="url(#ac-ring-mask)">
-              <circle cx={geo.hub.x} cy={geo.hub.y} r={rings[0]} />
-              <circle cx={geo.hub.x} cy={geo.hub.y} r={rings[1]} />
-              <circle cx={geo.hub.x} cy={geo.hub.y} r={outer} className="ac-ring-dashed" />
-              <path
-                className="ac-ticks"
-                d={`M${geo.hub.x} ${geo.hub.y - outer - 6}v10M${geo.hub.x - outer - 6} ${geo.hub.y}h10M${
-                  geo.hub.x + outer - 4
-                } ${geo.hub.y}h10`}
-              />
-            </g>
-            {geo.rows.map((row, index) => {
-              const ty = geo.hub.y + (index - 1) * 16 * scale;
-              const tx = geo.hub.x - Math.sqrt(Math.max(geo.hub.r ** 2 - (ty - geo.hub.y) ** 2, 0)) - 2;
-              const d = curve(row.x, row.y, tx, ty);
-              return (
-                <g key={index}>
-                  <path d={d} className="ac-wire" />
-                  <path d={d} className={`ac-wire-pulse ac-anim ac-delay-${index}`} />
-                </g>
-              );
-            })}
-            {(() => {
-              const d = curve(geo.hub.x + geo.hub.r + 2, geo.hub.y, geo.panel.x, geo.panel.y);
-              return (
-                <g>
-                  <path d={d} className="ac-wire" />
-                  <path d={d} className="ac-wire-pulse ac-wire-out ac-anim" />
-                </g>
-              );
-            })()}
-          </svg>
-        )}
-
-        <div className="ac-col ac-col-in">
-          <p className="ac-mono ac-col-cap">01 / Operational evidence</p>
-          <ul className="ac-signals">
-            {example.inputs.map(([title, value], index) => {
-              const Icon = example.icons[index];
-              return (
-                <li
-                  key={index}
-                  className="ac-signal"
-                  ref={(el) => {
-                    rowRefs.current[index] = el;
-                  }}
-                >
-                  <span className="ac-signal-icon" aria-hidden="true">
-                    <Icon />
-                  </span>
-                  <span className="ac-signal-text">
-                    <span className="ac-signal-title">{title}</span>
-                    <span className="ac-signal-sub">{value}</span>
-                  </span>
-                  {index === 0 && <Trace path={example.trace} />}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div className="ac-col ac-col-hub">
-          <div className="ac-hub">
-            <svg className="ac-hub-orbit ac-anim" viewBox="0 0 200 200" aria-hidden="true">
-              <circle cx="100" cy="100" r="96" />
+      <div className="scene">
+        <svg aria-hidden="true" className="wires" preserveAspectRatio="none" viewBox="0 0 1248 352">
+          <defs>
+            <radialGradient id="sv-rad">
+              <stop stopColor="#79adf5" stopOpacity=".15" />
+              <stop offset="1" stopColor="#79adf5" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="516" cy="157" fill="url(#sv-rad)" r="190" />
+          <g className="orbit">
+            <circle cx="516" cy="157" r="113" />
+            <circle cx="516" cy="157" r="134" />
+            <circle cx="516" cy="157" r="155" strokeDasharray="2 8" />
+            <path d="M516 5v44m0 216v52M370 157h-47m339 0h47M409 50l-25-25m240 240 25 25M409 264l-25 25M623 50l25-25" />
+          </g>
+          <g className="wire">
+            <path d={WIRE_TOP} />
+            <path d={WIRE_MID} />
+            <path d={WIRE_LOW} />
+            <path d={WIRE_OUT} />
+            <path d="M592 165H654Q680 165 702 185H834" opacity=".32" />
+          </g>
+          <g className="beam">
+            <path d={WIRE_TOP} />
+          </g>
+          <g className="beam b2">
+            <path d={WIRE_MID} />
+          </g>
+          <g className="beam b3">
+            <path d={WIRE_LOW} />
+          </g>
+          <g className="beam out">
+            <path d={WIRE_OUT} />
+          </g>
+          <g fill="#789fd9">
+            <circle cx="310" cy="90" r="2" />
+            <circle cx="310" cy="256" r="2" />
+            <circle cx="310" cy="173" r="2" />
+            <circle cx="701" cy="177" r="2" />
+          </g>
+        </svg>
+        <div className="source">
+          <div className="source-cap">01 / Operational evidence</div>
+          <div className="signal">
+            <div className="sym">
+              <Icon name="pulse" />
+            </div>
+            <div>
+              <strong>{titles[0]}</strong>
+              <small>{item.metric}</small>
+            </div>
+            <svg aria-hidden="true" className="mini" viewBox="0 0 48 28">
+              <path d={item.wave} />
             </svg>
-            <div className="ac-disc" ref={discRef}>
-              {/* Existing /sariva-mark.svg, unmodified. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/sariva-mark.svg" alt="" className="ac-disc-mark" />
-            </div>
           </div>
-          <div className="ac-hub-label" ref={labelRef}>
-            <p className="ac-hub-name">Sariva</p>
-            <p className="ac-mono ac-hub-cap">{example.hubCaption}</p>
+          <div className="signal">
+            <div className="sym">
+              <Icon name="logs" />
+            </div>
+            <div>
+              <strong>{titles[1]}</strong>
+              <small>{item.log}</small>
+            </div>
+            <svg aria-hidden="true" className="mini" viewBox="0 0 48 28">
+              <path d="M1 5h36M1 11h43M1 17h23M1 23h32" />
+            </svg>
+          </div>
+          <div className="signal">
+            <div className="sym">
+              <Icon name="config" />
+            </div>
+            <div>
+              <strong>{titles[2]}</strong>
+              <small>{item.conf}</small>
+            </div>
+            <svg aria-hidden="true" className="mini" viewBox="0 0 48 28">
+              <path d="M1 8h12v12h11V8h11v12h11" />
+            </svg>
           </div>
         </div>
-
-        <div className="ac-col ac-col-out">
-          <div className="ac-answer" ref={panelRef} aria-live="polite">
-            <div key={example.key} className="ac-answer-inner ac-anim">
-              <p className="ac-mono ac-answer-cap">
-                <Check aria-hidden="true" />
-                {example.outCaption}
-              </p>
-              <p className="ac-answer-title">{example.headline}</p>
-              <p className="ac-answer-body">{example.explanation}</p>
-              <ul className="ac-answer-evidence">
-                {example.evidence.map((item) => (
-                  <li key={item}>
-                    <Check aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="ac-answer-next">
-                <p className="ac-mono ac-answer-next-cap">{example.nextCaption}</p>
-                <p className="ac-answer-next-text">{example.next}</p>
-              </div>
+        <div className="hub">
+          <div className="hubdisc">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="Sariva original mark" src="/sariva-mark.svg" />
+          </div>
+          <h3>Sariva</h3>
+          <p>
+            <span>{deploy ? "02 / Prepare the change" : "02 / Correlate the signals"}</span>
+          </p>
+        </div>
+        {/* Keyed so the brief "appear" transition replays when the scenario changes. */}
+        <div className="answer flash" key={index}>
+          <div className="outcap">
+            <Icon name="inspect" />
+            <span>{deploy ? "03 / Example change proposal" : "03 / Example assessment"}</span>
+          </div>
+          <h3>{item.finding}</h3>
+          <p className="result">{item.result}</p>
+          <ul className="evidence-list">
+            <li>
+              <Icon name="check" />
+              <span>{item.e1}</span>
+            </li>
+            <li>
+              <Icon name="check" />
+              <span>{item.e2}</span>
+            </li>
+          </ul>
+          <div className="next">
+            <Icon name="arrow" />
+            <div>
+              <strong>{deploy ? "Next · team review" : "Suggested next check"}</strong>
+              <p>{item.next}</p>
             </div>
           </div>
         </div>
       </div>
-
-      <p className="ac-stage-note">Synthetic signals · Conceptual workflow, not a product screenshot</p>
-    </figure>
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {`${item.label} scenario: ${item.finding} ${item.result}`}
+      </p>
+      <div className="stagefoot">
+        <div aria-label="Select operational example" className="casebar" role="group">
+          <span className="label">EXPLORE</span>
+          {evidenceCases.map((option, i) => (
+            <button
+              key={option.label}
+              type="button"
+              aria-pressed={i === index}
+              className="case"
+              onClick={() => setEvidenceCase(i)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <div className="note">Synthetic signals · Conceptual workflow, not a product screenshot</div>
+      </div>
+    </div>
   );
 }

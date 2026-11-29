@@ -1,24 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "./icons";
 
-const MAILTO = "mailto:hello@sariva.ai";
+export const DOCS_URL = "https://sariva.mintlify.app/";
+export const MAILTO = "mailto:hello@sariva.ai";
 
-export const navItems = [
-  { label: "Explore workflows", href: "#investigation" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Documentation", href: "https://sariva.mintlify.app/", external: true },
+const navItems = [
+  { label: "GitOps", href: "#gitops" },
+  { label: "AI SRE", href: "#sre" },
+  { label: "Use cases", href: "#use-cases" },
+  { label: "Architecture", href: "#workflow" },
+  { label: "Platform", href: "#integrations" },
+  { label: "Docs", href: DOCS_URL },
 ];
 
-function Brand() {
+export function Brand() {
   return (
-    <a href="#top" className="ac-brand" aria-label="Sariva home">
-      {/* Existing /sariva-mark.svg, unmodified (its own padding is kept). */}
+    <a aria-label="Sariva home" className="brand" href="#main">
+      {/* Existing /public/sariva-mark.svg, unmodified. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/sariva-mark.svg" alt="" className="ac-brand-mark" />
-      <span className="ac-brand-word" aria-hidden="true">
-        sariva
-      </span>
+      <img alt="" className="mark" src="/sariva-mark.svg" />
+      <span aria-hidden="true">sariva</span>
     </a>
   );
 }
@@ -36,7 +39,7 @@ export function SiteHeader() {
       }
     };
     const onResize = () => {
-      if (window.innerWidth > 760) setOpen(false);
+      if (window.innerWidth > 900) setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -47,61 +50,32 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="ac-header">
-      <div className="ac-wrap ac-header-row">
+    <header className="nav">
+      <div className="wrap">
         <Brand />
-
-        <nav aria-label="Primary" className="ac-nav">
+        <nav aria-label="Main navigation" className={open ? "navlinks open" : "navlinks"} id="navlinks">
           {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noreferrer" : undefined}
-              className="ac-nav-link"
-            >
+            <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
-              {item.external && <span className="sr-only"> (opens in a new tab)</span>}
             </a>
           ))}
         </nav>
-
-        <div className="ac-header-actions">
-          <a href={MAILTO} className="ac-header-cta">
-            Request early access
+        <div className="navright">
+          <a className="cta" href={MAILTO}>
+            Request early access <Icon name="arrow" />
           </a>
           <button
             ref={buttonRef}
             type="button"
-            className="ac-menu-button"
+            aria-controls="navlinks"
             aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            className="menu"
             onClick={() => setOpen((value) => !value)}
           >
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-              {open ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
-            </svg>
+            <Icon name={open ? "close" : "menu"} />
           </button>
         </div>
-      </div>
-
-      <div id="mobile-menu" className="ac-mobile-menu" hidden={!open}>
-        <nav aria-label="Mobile" className="ac-wrap ac-mobile-nav">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noreferrer" : undefined}
-              className="ac-mobile-link"
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-              {item.external && <span className="sr-only"> (opens in a new tab)</span>}
-            </a>
-          ))}
-        </nav>
       </div>
     </header>
   );
