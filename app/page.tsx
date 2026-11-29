@@ -12,9 +12,9 @@ const navItems = [
 
 const metrics = [
   ["Kafka-first", "Built for Kafka, platform and SRE teams"],
-  ["Evidence-led", "Designed to show the signals behind each answer"],
-  ["GitOps changes", "Planned as pull requests for people to approve"],
-  ["In development", "Not yet generally available"],
+  ["Signals", "Designed to show the signals behind each answer"],
+  ["GitOps", "Planned as pull requests for people to approve"],
+  ["Early stage", "Not yet generally available"],
 ];
 
 const platformCards = [
