@@ -2,135 +2,127 @@ import type { CSSProperties, ReactNode } from "react";
 
 const navItems = [
   { label: "Platform", href: "#platform" },
-  { label: "Patterns", href: "#patterns" },
+  { label: "Concept", href: "#patterns" },
   { label: "Scenarios", href: "#scenarios" },
-  { label: "Demo", href: "#demo" },
-  { label: "Integrations", href: "#integrations" },
+  { label: "Example", href: "#demo" },
+  { label: "Focus", href: "#integrations" },
   { label: "Docs", href: "https://sariva.mintlify.app/", external: true },
   { label: "Contact", href: "#contact" },
 ];
 
 const metrics = [
-  ["5 access paths", "Slack, CLI, REST, MCP, GitOps"],
-  ["8 control points", "RBAC, scope, audit, review, rollback"],
-  ["0 standing keys", "Cloud credentials stay outside Sariva"],
-  ["VPC-first", "Runs inside your boundary"],
+  ["Kafka-first", "Built for Kafka, platform and SRE teams"],
+  ["Evidence-led", "Designed to show the signals behind each answer"],
+  ["GitOps changes", "Planned as pull requests for people to approve"],
+  ["In development", "Not yet generally available"],
 ];
 
 const platformCards = [
   {
     tag: "Observe",
-    title: "One operational view across Kafka and Flink",
-    text: "Correlate consumer lag, broker health, connector status, Schema Registry compatibility, Flink checkpoints, Kubernetes state, and cloud telemetry into one answer.",
+    title: "Kafka and application signals in one place",
+    text: "Designed to bring together signals such as consumer lag, producer throughput, client errors and application health, so investigations start from evidence.",
   },
   {
-    tag: "Diagnose",
-    title: "Root cause with evidence, not dashboard hunting",
-    text: "Sariva connects symptoms to runbooks, Git history, infrastructure topology, and production context so teams understand why an incident is happening.",
+    tag: "Investigate",
+    title: "Possible causes, with the evidence behind them",
+    text: "Sariva is being built to connect symptoms to operational context and runbooks, show the evidence for each explanation, and say what it could not confirm.",
   },
   {
-    tag: "Act",
-    title: "Safe change execution through GitOps",
-    text: "Write actions become reviewed pull requests with Terraform diffs, RBAC checks, rationale, validation steps, and rollback notes before anything changes.",
+    tag: "Plan",
+    title: "GitOps change plans for human approval",
+    text: "Proposed changes are intended to arrive as reviewable pull requests with rationale, validation steps and rollback notes. Nothing is meant to change until a person approves it.",
   },
 ];
 
 const rotatingExamples = [
   {
-    category: "Kafka operations",
-    title: "Consumer lag spike",
+    category: "Producer errors",
+    title: "Producer write denied",
+    prompt: "@sariva why is checkout-producer failing to send?",
+    signal: "Topic authorization errors · producer configured for orders-v2 · write access exists for orders",
+    action: "Point to the mismatch between the configured destination topic and the granted access, and draft a config fix for review.",
+    outcome: "A specific starting point: check the destination before widening permissions.",
+  },
+  {
+    category: "Consumer lag",
+    title: "Traffic or slowdown?",
     prompt: "@sariva why is orders-consumer behind?",
-    signal: "Lag +82k on two hot partitions · consumer CPU 94% · broker ISR healthy",
-    action: "Scale the consumer deployment by two pods, verify assignment balance, and open a rollback-ready PR.",
-    outcome: "Faster triage without jumping between Kafka, Kubernetes, and dashboards.",
+    signal: "Lag rising · input rate up 3x · per-record processing time unchanged",
+    action: "Show whether the evidence points to more traffic or slower processing, and say what is still unknown.",
+    outcome: "Helps distinguish traffic growth from slower processing using the available evidence.",
   },
   {
-    category: "Flink operations",
-    title: "Job restart loop",
-    prompt: "@sariva explain fraud-detector restarts",
-    signal: "3 restarts in 15 minutes · checkpoint duration +280% · TaskManager OOM",
-    action: "Increase process memory, validate checkpoint recovery, and attach evidence to the GitOps change.",
-    outcome: "Operational fix with root-cause context and rollback instructions.",
+    category: "Deserialization",
+    title: "Consumer deserialization errors",
+    prompt: "@sariva why is payments-consumer erroring?",
+    signal: "Deserialization failures on one topic · errors began after a producer deploy · offsets not advancing",
+    action: "Check whether the errors relate to the recent producer change and outline next checks for the owning teams.",
+    outcome: "Shared evidence before anyone skips records or rolls back.",
   },
   {
-    category: "Schema governance",
-    title: "Compatibility failure",
-    prompt: "@sariva why did schema registration fail?",
-    signal: "New required field without default · impacted consumers found in prod group metadata",
-    action: "Generate a backward-compatible schema update and produce the safe rollout sequence.",
-    outcome: "Reduced producer/consumer breakage during schema evolution.",
+    category: "Producer health",
+    title: "Zero lag, no new data",
+    prompt: "@sariva why has inventory-events gone quiet?",
+    signal: "Consumer lag 0 · no incoming messages for 25 minutes · producer service restarted",
+    action: "Flag that zero lag coincides with no incoming messages and suggest checking producer health.",
+    outcome: "Highlights a possible silent producer failure that a lag chart alone can miss.",
   },
   {
-    category: "Observability",
-    title: "Cross-signal incident view",
-    prompt: "@sariva summarize the checkout latency spike",
-    signal: "p95 latency +410ms · broker network out +62% · connector retries started after deploy",
-    action: "Correlate dashboards, logs, metrics, and deployment history into a single incident timeline.",
-    outcome: "One evidence-backed explanation instead of manual dashboard hunting.",
+    category: "Recovery",
+    title: "Has it actually recovered?",
+    prompt: "@sariva has orders-consumer recovered?",
+    signal: "Lag back to baseline · error rate down · throughput near normal for 15 minutes",
+    action: "Summarize the recovery evidence and what still needs watching before the incident is closed.",
+    outcome: "A recovery call based on evidence, not on a fix having been deployed.",
   },
   {
-    category: "Deployment agents",
-    title: "Agent rollout drift",
-    prompt: "@sariva check deployment agents in enterprise-prod",
-    signal: "2 agents on old image · 1 missing heartbeat · RBAC policy version mismatch",
-    action: "Create a staged upgrade plan, validate health checks, and prepare the GitOps PR.",
-    outcome: "Safer agent operations across clusters, environments, and customer VPCs.",
-  },
-  {
-    category: "Cloud networking",
-    title: "PrivateLink path failure",
-    prompt: "@sariva trace client connection failures to prod Kafka",
-    signal: "DNS resolves · endpoint service accepted · NLB target unhealthy in one AZ",
-    action: "Map the full path and isolate the failing network component before client rollback.",
-    outcome: "Clear ownership across app, network, AWS, and Confluent teams.",
+    category: "Change status",
+    title: "Merged is not applied",
+    prompt: "@sariva is the orders retention change live?",
+    signal: "PR merged · Terraform apply not yet run · live topic config unchanged",
+    action: "Report PR, apply and live state as separate facts, and show which step is outstanding.",
+    outcome: "Helps distinguish a merged pull request from a completed change.",
   },
 ];
 
 const useCases = [
-  ["Kafka workload health", "Find hot partitions, slow consumers, offset drift, and throughput changes without jumping through five dashboards."],
-  ["Flink job instability", "Correlate restart loops with checkpoint failures, memory pressure, backpressure, and input topic spikes."],
-  ["Observability correlation", "Unify metrics, logs, traces, deployment events, topology, and runbooks into one operational explanation."],
-  ["Deployment agent rollout", "Track agent health, image versions, RBAC scope, heartbeat status, and staged upgrade safety."],
-  ["PrivateLink failure", "Trace DNS, endpoint services, NLB targets, security groups, and Confluent network attachments in order."],
-  ["Schema break", "Identify the incompatible field, impacted consumers, registered versions, and the safest migration sequence."],
-  ["MSK → Confluent Cloud", "Generate topic mapping, replication plan, validation gates, cutover tasks, and rollback path."],
-  ["Connector onboarding", "Prepare connector Terraform, IAM/RBAC dependencies, DLQ policy, and operational checks."],
+  ["Consumer lag", "Tell traffic growth apart from slower processing, and say when the evidence is not enough to decide."],
+  ["Producer errors", "Investigate authorization and configuration errors, such as a producer writing to the wrong topic."],
+  ["Deserialization failures", "Check whether consumer errors relate to recent producer or data format changes."],
+  ["Silent producers", "Notice when zero lag coincides with no incoming messages, and suggest checking producer health."],
+  ["Application health", "Relate Kafka signals to the applications that produce and consume data."],
+  ["Recovery checks", "Look for evidence that an application has actually recovered before an incident is closed."],
+  ["Change status", "Treat PR merged, Terraform applied and live state as separate facts to check."],
+  ["Change planning", "Draft GitOps changes with rationale and rollback notes for human approval."],
 ];
 
 const supportedClients = [
-  ["Slack", "Primary collaboration interface for questions, approvals, updates, and alert notifications."],
-  ["CLI", "Operator workflow for setup, validation, diagnostics, and controlled platform actions."],
-  ["REST API", "Programmatic access for platform workflows, dashboards, and automation systems."],
-  ["MCP", "AI-native interface for tools and assistants that need governed Sariva context."],
+  ["Investigate incidents", "Work from operational evidence instead of jumping between dashboards."],
+  ["Understand application health", "See how Kafka behaviour relates to the applications that depend on it."],
+  ["Plan changes", "Draft GitOps changes with rationale, risks and rollback notes."],
+  ["Keep people in control", "Proposed changes are intended for human review and approval."],
 ];
 
 const integrations = [
-  ["GitHub Actions", "GitOps execution path for Terraform applies and workflow status."],
-  ["Confluent Cloud", "Cloud metrics, Kafka topics, consumer groups, connectors, and metadata insight."],
-  ["Amazon EKS", "Self-hosted Sariva runtime with customer-controlled network and IAM boundary."],
-  ["Amazon CloudWatch", "Application logs, metrics, alarms, traces, and service health signals."],
-  ["Amazon S3", "Terraform remote state storage for the AWS reference pattern."],
-  ["Amazon DynamoDB", "Terraform state locking and deployment coordination."],
-  ["PagerDuty", "Incident escalation and on-call routing for alert workflows."],
-  ["Application services", "Registered app telemetry, health, logs, and operational context."],
+  ["Development focus", "Sariva is currently being developed and demonstrated against Confluent Cloud. This is not a statement of general platform support."],
+  ["Kafka-first", "Apache Kafka is the primary focus. Other platforms are not listed as supported."],
 ];
 
 const nearScope = [
-  ["More deployment patterns", "Additional AWS, Azure, GCP, MSK, Kubernetes, and Confluent Cloud reference patterns can be added as separate cards without changing the page structure."],
-  ["More observability sources", "The pattern is ready for Datadog, New Relic, Dynatrace, Prometheus, Grafana, Loki, and customer-specific telemetry sources."],
-  ["More Git providers", "GitHub is the current reference path; GitLab and Bitbucket can be shown as roadmap integrations when supported."],
-  ["More incident workflows", "Slack and PagerDuty are shown now; Opsgenie, ServiceNow, Teams, and email routing can be added later."],
+  ["Kafka first", "Kafka, platform and SRE teams are the initial focus."],
+  ["In development", "Capabilities on this page describe what Sariva is being built to do, not generally available features."],
+  ["Expression of interest", "Requesting early access tells us you are interested. It does not reserve a place or schedule a demo."],
+  ["Human approval", "Sariva is being designed so that people approve every change."],
 ];
 
 const security = [
-  "Self-hosted in your VPC",
-  "Explicit environment registration",
-  "RBAC mapped to identity groups",
+  "Read-first investigation",
+  "Explicit, scoped access by design",
   "GitOps pull-request workflow",
-  "No long-lived cloud credentials",
-  "Structured audit logs",
-  "Runbook-backed recommendations",
-  "Rollback notes for write actions",
+  "Human approval for changes",
+  "Rationale and rollback notes planned",
+  "Runbook-informed suggestions",
 ];
 
 function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -188,17 +180,17 @@ function CommandPanel() {
             <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
           </div>
-          <div className="font-mono text-[0.7rem] text-slate-400">sariva / prod</div>
+          <div className="font-mono text-[0.7rem] text-slate-400">sariva / example</div>
         </div>
         <div className="p-5">
           <div className="rounded-2xl border border-blue-300/20 bg-blue-500/10 p-4">
-            <div className="font-mono text-xs leading-6 text-cyan-200">@sariva why is fraud-detector restarting?</div>
+            <div className="font-mono text-xs leading-6 text-cyan-200">@sariva why is orders-consumer falling behind?</div>
           </div>
           <div className="mt-4 space-y-3">
             {[
-              ["Signal", "3 restarts in 15 minutes · checkpoint duration +280%"],
-              ["Root cause", "TaskManager OOM during payment-events spike"],
-              ["Action", "Open GitOps PR with memory change and rollback"],
+              ["Signal", "Lag rising · input rate up 3x · per-record processing time unchanged"],
+              ["Possible explanation", "More traffic rather than slower processing, for the team to confirm"],
+              ["Next step", "Draft a GitOps scaling plan for human approval"],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
                 <div className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-slate-500">{label}</div>
@@ -207,9 +199,9 @@ function CommandPanel() {
             ))}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Pill tone="green">Healthy path</Pill>
-            <Pill tone="cyan">PR ready</Pill>
-            <Pill>RBAC checked</Pill>
+            <Pill tone="green">Illustrative example</Pill>
+            <Pill tone="cyan">Evidence attached</Pill>
+            <Pill>Awaiting approval</Pill>
           </div>
         </div>
       </div>
@@ -239,7 +231,7 @@ function RotatingExamples() {
                 <p className="mt-1 text-slate-300">{item.signal}</p>
               </div>
               <div>
-                <div className="text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-slate-500">Recommended action</div>
+                <div className="text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-slate-500">Suggested next step</div>
                 <p className="mt-1 text-slate-200">{item.action}</p>
               </div>
             </div>
@@ -268,20 +260,20 @@ function ArchitecturePattern() {
       <div className="grid gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
         <div>
           <div className="inline-flex rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.18em] text-cyan-200">
-            Reference architecture
+            Illustrative concept
           </div>
           <h3 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
-            Deploy through GitOps. Observe through Sariva. Operate with governed context.
+            Evidence from Sariva. Changes through GitOps. Approval from your team.
           </h3>
           <p className="mt-4 text-sm leading-7 text-slate-300">
-            Sariva fits into the customer runtime without replacing the deployment pipeline. GitHub Actions applies infrastructure changes, while Sariva provides workflow visibility, observability context, Kafka metadata, and incident routing.
+            An illustrative view of where Sariva is intended to sit. Your existing pipeline stays in charge of applying changes. Sariva is being built to read Kafka and application signals and to prepare change plans as pull requests for people to review.
           </p>
 
           <div className="mt-6 grid gap-3">
             {[
-              ["Deployment stays in GitHub Actions", "Terraform apply runs through the customer-controlled CI/CD path."],
-              ["Sariva provides operational intelligence", "Read cloud metrics, topics, consumer groups, app telemetry, and CloudWatch signals."],
-              ["Teams work where they already are", "Slack, UI, API, and PagerDuty integrations support daily operations and incident response."],
+              ["Your pipeline applies changes", "Approved changes go through the review and deployment path your team already uses."],
+              ["Sariva supplies operational evidence", "Designed to read Kafka metrics, metadata and application signals. Confluent Cloud is the current development focus."],
+              ["People approve changes", "Change plans are intended for human review and approval before anything is applied."],
             ].map(([title, body]) => (
               <div key={title} className="sariva-marketing-point rounded-2xl p-4">
                 <strong>{title}</strong>
@@ -292,7 +284,7 @@ function ArchitecturePattern() {
         </div>
 
         <div className="sariva-marketing-diagram rounded-[1.6rem] p-4 sm:p-5">
-          <svg className="sariva-marketing-svg" viewBox="0 0 980 560" role="img" aria-label="Sariva reference architecture overview diagram">
+          <svg className="sariva-marketing-svg" viewBox="0 0 980 560" role="img" aria-label="Illustrative concept diagram of where Sariva is intended to sit alongside an existing pipeline, Kafka and your team">
             <defs>
               <linearGradient id="mPanel" x1="0" x2="1" y1="0" y2="1">
                 <stop offset="0%" stopColor="#112443" stopOpacity="0.98" />
@@ -325,34 +317,34 @@ function ArchitecturePattern() {
             <rect x="8" y="8" width="964" height="544" rx="30" fill="url(#mGrid)" />
             <rect x="8" y="8" width="964" height="544" rx="30" fill="none" stroke="#60a5fa" strokeOpacity="0.20" />
 
-            <text x="490" y="58" textAnchor="middle" className="m-kicker">Architecture overview</text>
-            <text x="490" y="88" textAnchor="middle" className="m-heading">GitOps deployment with governed streaming operations</text>
+            <text x="490" y="58" textAnchor="middle" className="m-kicker">Illustrative concept</text>
+            <text x="490" y="88" textAnchor="middle" className="m-heading">Kafka evidence in, human-approved GitOps changes out</text>
 
             <rect x="70" y="206" width="170" height="156" rx="24" fill="url(#mPanel)" stroke="#60a5fa" strokeOpacity="0.42" />
             <rect x="102" y="228" width="76" height="26" rx="13" fill="#1d4ed8" fillOpacity="0.18" stroke="#60a5fa" strokeOpacity="0.38" />
             <text x="140" y="246" textAnchor="middle" className="m-pill">GitOps</text>
             <circle cx="155" cy="288" r="29" fill="#1e3a8a" fillOpacity="0.25" stroke="#60a5fa" strokeOpacity="0.50" />
-            <text x="155" y="298" textAnchor="middle" className="m-icon">GH</text>
-            <text x="155" y="338" textAnchor="middle" className="m-title">GitHub Actions</text>
-            <text x="155" y="358" textAnchor="middle" className="m-small">Terraform apply</text>
+            <text x="155" y="298" textAnchor="middle" className="m-icon">Git</text>
+            <text x="155" y="338" textAnchor="middle" className="m-title">Your pipeline</text>
+            <text x="155" y="358" textAnchor="middle" className="m-small">applies approved changes</text>
 
             <rect x="365" y="168" width="250" height="224" rx="28" fill="url(#mPanel)" stroke="#22d3ee" strokeOpacity="0.44" filter="url(#mCyanGlow)" />
             <rect x="420" y="194" width="118" height="26" rx="13" fill="#155e75" fillOpacity="0.20" stroke="#22d3ee" strokeOpacity="0.34" />
-            <text x="479" y="212" textAnchor="middle" className="m-pill">Customer VPC</text>
+            <text x="479" y="212" textAnchor="middle" className="m-pill">In development</text>
             <text x="490" y="270" textAnchor="middle" className="m-title-large">Sariva</text>
-            <text x="490" y="298" textAnchor="middle" className="m-body">AI operations layer</text>
+            <text x="490" y="298" textAnchor="middle" className="m-body">AI SRE for Kafka</text>
 
             <rect x="393" y="330" width="92" height="48" rx="14" fill="#021827" stroke="#22d3ee" strokeOpacity="0.40" />
             <text x="439" y="352" textAnchor="middle" className="m-small-strong">Observe</text>
             <text x="439" y="370" textAnchor="middle" className="m-micro">signals</text>
 
             <rect x="497" y="330" width="92" height="48" rx="14" fill="#110f28" stroke="#a855f7" strokeOpacity="0.40" />
-            <text x="543" y="352" textAnchor="middle" className="m-small-strong">Govern</text>
-            <text x="543" y="370" textAnchor="middle" className="m-micro">PRs + audit</text>
+            <text x="543" y="352" textAnchor="middle" className="m-small-strong">Plan</text>
+            <text x="543" y="370" textAnchor="middle" className="m-micro">for approval</text>
 
             <rect x="742" y="206" width="170" height="156" rx="24" fill="url(#mPanel)" stroke="#a855f7" strokeOpacity="0.50" filter="url(#mPurpleGlow)" />
             <rect x="768" y="228" width="118" height="26" rx="13" fill="#581c87" fillOpacity="0.22" stroke="#a855f7" strokeOpacity="0.35" />
-            <text x="827" y="246" textAnchor="middle" className="m-pill">Managed streaming</text>
+            <text x="827" y="246" textAnchor="middle" className="m-pill">Development focus</text>
             <circle cx="827" cy="288" r="31" fill="#083344" stroke="#22d3ee" strokeOpacity="0.58" filter="url(#mCyanGlow)" />
             <text x="827" y="298" textAnchor="middle" className="m-icon">CC</text>
             <text x="827" y="338" textAnchor="middle" className="m-title">Confluent Cloud</text>
@@ -363,18 +355,18 @@ function ArchitecturePattern() {
             <text x="380" y="481" textAnchor="middle" className="m-micro">telemetry</text>
 
             <rect x="462" y="444" width="108" height="46" rx="14" fill="url(#mPanel)" stroke="#f472b6" strokeOpacity="0.34" />
-            <text x="516" y="464" textAnchor="middle" className="m-small-strong">CloudWatch</text>
-            <text x="516" y="481" textAnchor="middle" className="m-micro">logs + alarms</text>
+            <text x="516" y="464" textAnchor="middle" className="m-small-strong">Logs + metrics</text>
+            <text x="516" y="481" textAnchor="middle" className="m-micro">app signals</text>
 
             <rect x="598" y="444" width="122" height="46" rx="14" fill="url(#mPanel)" stroke="#a855f7" strokeOpacity="0.34" />
-            <text x="659" y="464" textAnchor="middle" className="m-small-strong">Slack + PagerDuty</text>
-            <text x="659" y="481" textAnchor="middle" className="m-micro">incident routing</text>
+            <text x="659" y="464" textAnchor="middle" className="m-small-strong">Your team</text>
+            <text x="659" y="481" textAnchor="middle" className="m-micro">review + approve</text>
 
             <path d="M 240 245 C 330 130, 660 130, 742 245" className="m-line-deploy" markerEnd="url(#mArrowBlueSmall)" />
-            <text x="490" y="144" textAnchor="middle" className="m-line-blue">deploy / apply</text>
+            <text x="490" y="144" textAnchor="middle" className="m-line-blue">apply after approval</text>
 
             <path d="M 365 278 C 322 278, 286 278, 246 278" className="m-line-status" markerEnd="url(#mArrowSlateSmall)" />
-            <text x="304" y="258" textAnchor="middle" className="m-line">workflow status</text>
+            <text x="304" y="258" textAnchor="middle" className="m-line">proposed PRs</text>
 
             <path d="M 615 278 C 660 278, 700 278, 736 278" className="m-line-read" markerEnd="url(#mArrowCyanSmall)" />
             <text x="676" y="258" textAnchor="middle" className="m-line-cyan">read metrics</text>
@@ -385,7 +377,7 @@ function ArchitecturePattern() {
 
             <rect x="70" y="430" width="190" height="74" rx="18" fill="#07111f" stroke="#60a5fa" strokeOpacity="0.20" />
             <line x1="92" y1="456" x2="132" y2="456" className="m-line-deploy" markerEnd="url(#mArrowBlueSmall)" />
-            <text x="145" y="461" className="m-micro">Deployment path</text>
+            <text x="145" y="461" className="m-micro">Change path</text>
             <line x1="92" y1="484" x2="132" y2="484" className="m-line-read" markerEnd="url(#mArrowCyanSmall)" />
             <text x="145" y="489" className="m-micro">Read path</text>
           </svg>
@@ -394,10 +386,10 @@ function ArchitecturePattern() {
 
       <div className="mt-6 grid gap-3 md:grid-cols-4">
         {[
-          ["State backend", "S3 remote state and DynamoDB locking support safe Terraform workflows."],
-          ["GitHub watcher", "Sariva tracks PRs, workflow runs, apply status, and deployment completion."],
-          ["Kafka insight", "Read cloud metrics, topics, consumer groups, lag, and Kafka metadata."],
-          ["Incident response", "Slack and PagerDuty integrations help route operational events."],
+          ["Change review", "Change plans are intended to include rationale, validation steps and rollback notes."],
+          ["Change status", "PR merged, apply completed and live state are meant to be checked as separate facts."],
+          ["Kafka insight", "Designed to read metrics, topics, consumer groups and lag."],
+          ["Human approval", "Nothing is intended to change without a person approving it."],
         ].map(([title, body]) => (
           <div key={title} className="sariva-arch-benefit rounded-2xl p-4">
             <strong>{title}</strong>
@@ -412,30 +404,27 @@ function ArchitecturePattern() {
 function ClientIcon({ index }: { index: number }) {
   const icons = [
     (
-      <svg key="slack" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7 4v7M4 7h7M17 20v-7M13 17h7" />
+      <svg key="investigate" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6" />
+        <path d="M20 20l-4.5-4.5" />
       </svg>
     ),
     (
-      <svg key="cli" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 7h16v10H4z" />
-        <path d="M7 10l2 2-2 2M12 15h5" />
+      <svg key="app-health" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 12h4l2-5 4 10 2-5h4" />
       </svg>
     ),
     (
-      <svg key="api" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M8 8l-4 4 4 4M16 8l4 4-4 4" />
-        <path d="M14 5l-4 14" />
+      <svg key="plan" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="6" y="4" width="12" height="16" rx="2" />
+        <path d="M9 9h6M9 13h6M9 17h3" />
       </svg>
     ),
     (
-      <svg key="mcp" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 4v16M4 12h16" />
-        <circle cx="12" cy="12" r="3" />
-        <circle cx="12" cy="4" r="1.5" />
-        <circle cx="12" cy="20" r="1.5" />
-        <circle cx="4" cy="12" r="1.5" />
-        <circle cx="20" cy="12" r="1.5" />
+      <svg key="approval" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9" cy="8" r="3" />
+        <path d="M4 19a5 5 0 0110 0" />
+        <path d="M15 12l2 2 4-4" />
       </svg>
     ),
     (
@@ -567,25 +556,25 @@ function IntegrationIcon({ title }: { title: string }) {
 function SlackProductDemo() {
   const scenarios = [
     {
-      channel: "#platform",
+      channel: "platform",
       prompt: "@sariva why is orders-consumer falling behind?",
-      title: "Consumer lag spike",
-      detail: "Lag +82k on two hot partitions · consumer CPU 94% · ISR healthy",
-      action: "Open GitOps PR to scale from 3 → 5 pods",
+      title: "Lag: traffic or slowdown?",
+      detail: "Input rate up 3x · per-record processing time unchanged · evidence suggests more traffic",
+      action: "Draft a GitOps scaling plan for human approval",
     },
     {
-      channel: "#incidents",
-      prompt: "@sariva summarize checkout latency spike",
-      title: "Incident timeline",
-      detail: "p95 +410ms · connector retries after deploy · CloudWatch errors correlated",
-      action: "Create PagerDuty incident with evidence",
+      channel: "incidents",
+      prompt: "@sariva why has inventory-events gone quiet?",
+      title: "Zero lag, no new data",
+      detail: "Consumer lag 0 · no incoming messages for 25 min · producer restarted",
+      action: "Suggest checking producer health",
     },
     {
-      channel: "#deployments",
-      prompt: "@sariva check enterprise-prod agents",
-      title: "Deployment drift found",
-      detail: "2 agents on older image · 1 heartbeat missing · policy version mismatch",
-      action: "Prepare staged rollout PR",
+      channel: "changes",
+      prompt: "@sariva is the orders retention change live?",
+      title: "Merged, not yet applied",
+      detail: "PR merged · Terraform apply not run · live topic config unchanged",
+      action: "Show the outstanding apply step",
     },
   ];
 
@@ -594,15 +583,15 @@ function SlackProductDemo() {
       <Container>
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-center">
           <div>
-            <SectionHeader eyebrow="Product demo" title="Operate from Slack, with evidence and control.">
-              A compact Slack-style product window that cycles through real operational threads: platform questions, incidents, and deployment checks.
+            <SectionHeader eyebrow="Illustrative concept" title="Ask a question. Get evidence. Approve the next step.">
+              An illustrative chat-style concept of how a team could work with Sariva. It is not a recording of a live product and does not demonstrate any chat integration.
             </SectionHeader>
 
             <div className="mt-7 grid gap-3">
               {[
-                ["Live operational prompt", "The user asks Sariva inside Slack, just like they would ask a teammate."],
-                ["Evidence-backed response", "Sariva returns the signal, impact, likely cause, and recommended next action."],
-                ["Governed follow-through", "Actions route to GitOps PRs, evidence views, or incident workflows."],
+                ["Ask in plain language", "A team member asks an operations question the way they would ask a teammate."],
+                ["Evidence-led response", "Sariva is being built to return the signals it checked, possible explanations and what it could not confirm."],
+                ["Human approval", "Suggested changes are intended as reviewable pull requests for people to approve."],
               ].map(([title, body]) => (
                 <div key={title} className="sariva-demo-point rounded-2xl p-4">
                   <strong>{title}</strong>
@@ -620,29 +609,29 @@ function SlackProductDemo() {
                   <span className="h-3 w-3 rounded-full bg-yellow-300/90" />
                   <span className="h-3 w-3 rounded-full bg-emerald-400/90" />
                 </div>
-                <div className="text-sm font-extrabold text-slate-700">Sariva in Slack</div>
+                <div className="text-sm font-extrabold text-slate-700">Illustrative concept</div>
                 <div className="w-[52px]" />
               </div>
 
               <div className="sariva-slack-app">
                 <aside className="sariva-slack-app-sidebar">
                   <div className="sariva-slack-workspace">S</div>
-                  <div className="sariva-slack-nav nav-platform"># platform</div>
-                  <div className="sariva-slack-nav nav-incidents"># incidents</div>
-                  <div className="sariva-slack-nav nav-deployments"># deployments</div>
+                  <div className="sariva-slack-nav nav-platform">Platform</div>
+                  <div className="sariva-slack-nav nav-incidents">Incidents</div>
+                  <div className="sariva-slack-nav nav-deployments">Changes</div>
                 </aside>
 
                 <main className="sariva-slack-app-main">
                   <div className="sariva-slack-app-header">
                     <div>
                       <div className="sariva-active-channel">
-                        <span className="scenario-channel channel-1">#platform</span>
-                        <span className="scenario-channel channel-2">#incidents</span>
-                        <span className="scenario-channel channel-3">#deployments</span>
+                        <span className="scenario-channel channel-1">Platform</span>
+                        <span className="scenario-channel channel-2">Incidents</span>
+                        <span className="scenario-channel channel-3">Changes</span>
                       </div>
-                      <div className="text-[0.68rem] font-bold text-slate-500">Sariva app connected</div>
+                      <div className="text-[0.68rem] font-bold text-slate-500">Concept preview · not a live integration</div>
                     </div>
-                    <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-1 text-[0.62rem] font-black uppercase tracking-[0.12em] text-cyan-200">Sariva app</span>
+                    <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-1 text-[0.62rem] font-black uppercase tracking-[0.12em] text-cyan-200">Example</span>
                   </div>
 
                   <div className="sariva-slack-stage">
@@ -680,13 +669,13 @@ function SlackProductDemo() {
                                   <div className="sariva-mini-title">{item.title}</div>
                                   <p>{item.detail}</p>
                                 </div>
-                                <span>evidence</span>
+                                <span>illustrative</span>
                               </div>
                               <div className="sariva-mini-action compact">{item.action}</div>
                               <div className="sariva-mini-actions">
-                                <button className="sariva-mini-button primary">Open PR</button>
+                                <button className="sariva-mini-button primary">Review</button>
                                 <button className="sariva-mini-button">Evidence</button>
-                                <button className="sariva-mini-button">Notify</button>
+                                <button className="sariva-mini-button">Share</button>
                               </div>
                             </div>
                           </div>
@@ -697,8 +686,8 @@ function SlackProductDemo() {
 
                   <div className="sariva-slack-composer">
                     <span className="scenario-prompt prompt-1">@sariva why is orders-consumer falling behind?</span>
-                    <span className="scenario-prompt prompt-2">@sariva summarize checkout latency spike</span>
-                    <span className="scenario-prompt prompt-3">@sariva check enterprise-prod agents</span>
+                    <span className="scenario-prompt prompt-2">@sariva why has inventory-events gone quiet?</span>
+                    <span className="scenario-prompt prompt-3">@sariva is the orders retention change live?</span>
                     <span className="sariva-composer-cursor" />
                   </div>
                 </main>
@@ -707,9 +696,9 @@ function SlackProductDemo() {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
-                ["Platform", "Kafka health and lag"],
-                ["Incidents", "Timeline and escalation"],
-                ["Deployments", "Agent and PR status"],
+                ["Platform", "Lag: traffic or slowdown"],
+                ["Incidents", "Silent or failing producers"],
+                ["Changes", "Merged, applied, live"],
               ].map(([title, body]) => (
                 <div key={title} className="sariva-demo-mini rounded-2xl p-3">
                   <strong>{title}</strong>
@@ -728,7 +717,7 @@ function IntegrationsAndScope() {
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
       <div className="sariva-card rounded-[1.7rem] p-6">
-        <h3 className="text-xl font-extrabold text-white">Supported clients and integrations</h3>
+        <h3 className="text-xl font-extrabold text-white">What Sariva is being built to do</h3>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {supportedClients.map(([title, body], index) => (
             <div key={title} className="sariva-client-card rounded-2xl p-4">
@@ -753,9 +742,9 @@ function IntegrationsAndScope() {
         </div>
       </div>
       <div className="sariva-section-panel rounded-[1.7rem] p-6">
-        <h3 className="text-xl font-extrabold text-white">Near-term expansion scope</h3>
+        <h3 className="text-xl font-extrabold text-white">Current stage</h3>
         <p className="mt-3 text-sm leading-7 text-slate-300">
-          The landing page is structured so new deployment patterns and integrations can be added without redesigning the whole site.
+          Sariva is in development and not yet generally available. We would rather be clear about what it is being built to do than list integrations we have not confirmed.
         </p>
         <div className="mt-6 space-y-3">
           {nearScope.map(([title, body]) => (
@@ -782,7 +771,7 @@ export default function Home() {
               <LogoMark />
               <div>
                 <div className="font-display text-lg font-extrabold tracking-[-0.02em] text-white">Sariva</div>
-                <div className="hidden text-xs text-slate-500 sm:block">AI operations layer</div>
+                <div className="hidden text-xs text-slate-500 sm:block">AI SRE for Kafka</div>
               </div>
             </a>
             <nav className="hidden items-center gap-6 md:flex">
@@ -799,7 +788,7 @@ export default function Home() {
               ))}
             </nav>
             <a href="#contact" className="rounded-xl border border-blue-300/25 bg-blue-500/15 px-4 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-blue-500/25">
-              Get early access
+              Request early access
             </a>
           </div>
         </Container>
@@ -810,15 +799,15 @@ export default function Home() {
           <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr]">
             <div>
               <div className="mb-5 flex flex-wrap gap-3">
-                <Pill>Kafka & Flink AI operator</Pill>
-                <Pill tone="green">Enterprise-safe GitOps</Pill>
-                <Pill tone="cyan">Self-hosted in your VPC</Pill>
+                <Pill>Kafka-first AI SRE</Pill>
+                <Pill tone="green">Human approval for changes</Pill>
+                <Pill tone="cyan">In development</Pill>
               </div>
               <h1 className="max-w-4xl text-[2.35rem] font-extrabold leading-[1.04] text-white sm:text-[3rem] lg:text-[3.55rem]">
-                Operate streaming infrastructure with confidence and control.
+                AI-powered SRE for Kafka and streaming infrastructure.
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
-                Sariva gives platform teams an AI operations layer for Kafka, Flink, Confluent Cloud, MSK, and cloud-native streaming platforms — turning incidents, runbooks, and GitOps changes into one governed workflow.
+                Sariva is in development. It is being built to help Kafka, platform and SRE teams investigate Kafka incidents using operational evidence, understand application health, and plan GitOps changes that people review and approve.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a href="#contact" className="rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3.5 text-center text-sm font-extrabold text-white shadow-[0_18px_54px_rgba(50,103,255,0.30)] transition hover:-translate-y-0.5">
@@ -845,8 +834,8 @@ export default function Home() {
       <section id="platform" className="relative z-10 py-14 sm:py-16">
         <Container>
           <div className="sariva-section-panel rounded-[2rem] p-6 sm:p-8 lg:p-10">
-            <SectionHeader eyebrow="Platform" title="A controlled operations layer, not another dashboard.">
-              Sariva connects live telemetry, Kafka/Flink expertise, cloud runbooks, Git history, and approval workflows so teams can move faster without bypassing control.
+            <SectionHeader eyebrow="Platform" title="Evidence for investigations. Approval for changes.">
+              Sariva is being built to bring Kafka signals, application health and runbook context together, so teams can work from evidence and decide what to do next.
             </SectionHeader>
             <div className="mt-10 grid gap-4 lg:grid-cols-3">
               {platformCards.map((item) => (
@@ -867,8 +856,8 @@ export default function Home() {
 
       <section id="patterns" className="relative z-10 py-14 sm:py-16">
         <Container>
-          <SectionHeader center eyebrow="Reference patterns" title="Designed for real deployment and observability paths.">
-            Start with the AWS reference pattern, then expand the same section later with additional deployment models and integrations as Sariva grows.
+          <SectionHeader center eyebrow="Concept overview" title="Designed to sit alongside the tools you already use.">
+            An illustrative view of where Sariva is intended to fit. It is not a supported reference architecture or a list of integrations.
           </SectionHeader>
           <ArchitecturePattern />
         </Container>
@@ -876,8 +865,8 @@ export default function Home() {
 
       <section id="scenarios" className="relative z-10 py-14 sm:py-16">
         <Container>
-          <SectionHeader center eyebrow="Operational scenarios" title="Real production questions, answered with evidence.">
-            Each scenario shows how a platform team can ask a practical operations question, review the relevant signals, understand the impact, and move toward a safe, auditable resolution.
+          <SectionHeader center eyebrow="Illustrative scenarios" title="The kinds of Kafka questions Sariva is being built to answer.">
+            These examples are illustrative and use no real customer or production data. Each one shows how a team could ask an operations question, review the evidence and choose a next step that people approve.
           </SectionHeader>
           <RotatingExamples />
         </Container>
@@ -885,8 +874,8 @@ export default function Home() {
 
       <section id="use-cases" className="relative z-10 py-14 sm:py-16">
         <Container>
-          <SectionHeader center eyebrow="Use cases" title="Built around the moments that slow platform teams down.">
-            Sariva is aimed at production owners: Kafka admins, platform engineers, SRE teams, and cloud infrastructure leads.
+          <SectionHeader center eyebrow="Use cases" title="Designed around the moments that slow Kafka teams down.">
+            Sariva is being built for Kafka admins, platform engineers and SRE teams.
           </SectionHeader>
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {useCases.map(([title, body]) => (
@@ -903,14 +892,14 @@ export default function Home() {
         <Container>
           <div className="sariva-section-panel rounded-[2rem] p-6 sm:p-8 lg:p-10">
             <div className="grid gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-              <SectionHeader eyebrow="How it works" title="Fast answers for reads. Governed pull requests for writes.">
-                Sariva is intentionally conservative. It helps teams diagnose quickly, then routes production changes through the systems they already trust.
+              <SectionHeader eyebrow="How it works" title="Read-first answers. Reviewed pull requests for changes.">
+                Sariva is being designed to be conservative: investigate with evidence first, then hand proposed changes to people to review through the GitOps process they already trust.
               </SectionHeader>
               <div className="space-y-4">
                 {[
-                  ["01", "Register scope", "Connect only the clusters, topics, Flink jobs, repositories, observability sources, deployment agents, and runbook domains Sariva is allowed to access."],
-                  ["02", "Ask naturally", "Use Slack, CLI, REST, or MCP while Sariva translates operational intent into Kafka, Flink, cloud, observability, and GitOps context."],
-                  ["03", "Approve safely", "Read answers return with evidence. Write actions become PRs with diffs, rationale, RBAC checks, and rollback notes."],
+                  ["01", "Define scope", "Choose which Kafka clusters, applications and runbooks Sariva is allowed to read."],
+                  ["02", "Ask a question", "Ask about lag, producer errors or application health. Sariva is being built to answer with the evidence it used and to say what it could not confirm."],
+                  ["03", "Approve changes", "Proposed changes are intended to arrive as pull requests with rationale, validation steps and rollback notes, for a person to approve."],
                 ].map(([step, title, body]) => (
                   <article key={step} className="sariva-card grid gap-5 rounded-[1.45rem] p-5 sm:grid-cols-[68px_1fr]">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-300/25 bg-blue-500/15 font-mono text-sm font-bold text-cyan-200">
@@ -930,8 +919,8 @@ export default function Home() {
 
       <section id="integrations" className="relative z-10 py-14 sm:py-16">
         <Container>
-          <SectionHeader center eyebrow="Integrations" title="Supported clients, platform integrations, and expansion path.">
-            Sariva is built to meet platform teams where they already work while keeping future deployment patterns easy to add.
+          <SectionHeader center eyebrow="Focus" title="Where Sariva is focused today.">
+            Sariva is Kafka-first and in development. This section describes intent, not a list of supported integrations.
           </SectionHeader>
           <IntegrationsAndScope />
         </Container>
@@ -941,8 +930,8 @@ export default function Home() {
         <Container>
           <div className="sariva-card rounded-[2rem] p-6 sm:p-8 lg:p-10">
             <div className="grid gap-9 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-              <SectionHeader eyebrow="Security & control" title="Enterprise authority without slowing teams down.">
-                The design keeps a serious enterprise foundation with controlled blue, cyan, and green accents for progress, confidence, and growth.
+              <SectionHeader eyebrow="Control by design" title="Designed to keep people in control.">
+                Sariva is being designed around explicit scope, read-first investigation and human approval for changes. These are design principles, not certifications or security guarantees.
               </SectionHeader>
               <div className="grid gap-3 sm:grid-cols-2">
                 {security.map((item) => (
@@ -963,17 +952,14 @@ export default function Home() {
             <div>
               <Eyebrow>Contact</Eyebrow>
               <h2 className="text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-                Bring Sariva into your streaming operations workflow.
+                Interested in Sariva for your Kafka operations?
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-8 text-slate-300">
-                We are onboarding design partners who run Kafka, Flink, Confluent Cloud, MSK, or hybrid streaming platforms and want safer operational automation.
+                Sariva is in development and not yet generally available. If your team runs Kafka and you would like to express interest in early access, email us and tell us what slows down your incident response.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a href="mailto:hello@sariva.ai" className="rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3.5 text-center text-sm font-extrabold text-white transition hover:-translate-y-0.5">
-                  hello@sariva.ai
-                </a>
-                <a href="mailto:sales@sariva.ai" className="rounded-xl border border-white/12 bg-white/[0.045] px-6 py-3.5 text-center text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/[0.07]">
-                  sales@sariva.ai
+                  Request early access
                 </a>
               </div>
             </div>
@@ -981,10 +967,10 @@ export default function Home() {
               <h3 className="text-xl font-extrabold text-white">Best fit</h3>
               <div className="mt-5 space-y-4">
                 {[
-                  "Kafka, Flink, Confluent Cloud, or MSK platform teams",
-                  "SRE teams that need diagnosis plus a safe path to action",
-                  "Organizations standardizing Terraform-backed streaming operations",
-                  "Migration programs where repeatable runbooks and auditability matter",
+                  "Platform teams running Kafka",
+                  "SRE teams that want evidence-led incident investigation",
+                  "Teams that require human approval for infrastructure changes",
+                  "Teams using Confluent Cloud, our current development focus",
                 ].map((item) => (
                   <div key={item} className="flex gap-3 text-sm leading-7 text-slate-300">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" />
@@ -1004,7 +990,7 @@ export default function Home() {
               <LogoMark />
               <div>
                 <div className="font-display font-extrabold text-white">Sariva</div>
-                <div className="text-xs text-slate-500">AI operations layer for streaming infrastructure</div>
+                <div className="text-xs text-slate-500">AI-powered SRE for Kafka and streaming infrastructure</div>
               </div>
             </div>
             <div className="text-sm text-slate-500">© 2026 Sariva Inc. · Ontario, Canada</div>

@@ -4,23 +4,23 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   icons: { icon: "/sariva-favicon.svg" },
-  title: "Sariva — AI operations layer for Kafka and Flink",
+  title: "Sariva — AI-powered SRE for Kafka and streaming infrastructure",
   description:
-    "Sariva helps platform teams observe, diagnose, and safely operate Kafka, Flink, Confluent Cloud, MSK, and cloud-native streaming infrastructure through Slack, CLI, REST, and MCP.",
+    "Sariva is in development: an AI-powered SRE being built to help Kafka, platform and SRE teams investigate incidents with operational evidence, understand application health, and plan changes with human approval.",
   metadataBase: new URL("https://sariva.ai"),
   openGraph: {
-    title: "Sariva — AI operations layer for Kafka and Flink",
+    title: "Sariva — AI-powered SRE for Kafka and streaming infrastructure",
     description:
-      "A self-hosted AI operations layer for streaming infrastructure: live diagnosis, runbooks, GitOps changes, RBAC, and audit control.",
+      "In development: an AI-powered SRE for Kafka, being built to investigate incidents with operational evidence and plan GitOps changes for human approval.",
     url: "https://sariva.ai",
     siteName: "Sariva",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sariva — AI operations layer for Kafka and Flink",
+    title: "Sariva — AI-powered SRE for Kafka and streaming infrastructure",
     description:
-      "Observe, diagnose, and safely operate streaming infrastructure with GitOps-first AI automation.",
+      "In development: evidence-led Kafka incident investigation and GitOps change plans that people approve.",
   },
 };
 
