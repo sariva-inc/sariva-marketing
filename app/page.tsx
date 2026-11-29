@@ -151,10 +151,9 @@ function SectionHeader({ eyebrow, title, children, center = false }: { eyebrow: 
 
 function LogoMark() {
   return (
-    <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-500/15 ring-1 ring-blue-300/25 sariva-glow">
-      <span className="absolute h-6 w-6 rounded-full border border-cyan-300/30" />
-      <span className="absolute h-3.5 w-3.5 rounded-full border border-blue-200/45" />
-      <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.8)]" />
+    <span className="sariva-logo-mark" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/sariva-mark.svg" alt="" width={52} height={52} />
     </span>
   );
 }
@@ -170,37 +169,34 @@ function Pill({ children, tone = "blue" }: { children: ReactNode; tone?: "blue" 
 
 function CommandPanel() {
   return (
-    <div className="sariva-card relative overflow-hidden rounded-[1.75rem] p-4">
-      <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl" />
-      <div className="absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-cyan-400/15 blur-3xl" />
-      <div className="relative overflow-hidden rounded-[1.25rem] border border-white/10 bg-slate-950/55">
+    <div className="sariva-command-panel relative w-full overflow-hidden rounded-[1.5rem] p-3 sm:p-4">
+      <div className="relative overflow-hidden rounded-[1.1rem] border border-white/10 bg-slate-950/60">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <div className="flex gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
           </div>
-          <div className="font-mono text-[0.7rem] text-slate-400">sariva / example</div>
+          <div className="font-mono text-[0.7rem] text-slate-400">sariva / illustrative example</div>
         </div>
-        <div className="p-5">
-          <div className="rounded-2xl border border-blue-300/20 bg-blue-500/10 p-4">
+        <div className="p-4 sm:p-5">
+          <div className="rounded-xl border border-blue-300/20 bg-blue-500/10 px-4 py-3">
             <div className="font-mono text-xs leading-6 text-cyan-200">@sariva why is orders-consumer falling behind?</div>
           </div>
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 divide-y divide-white/[0.07] rounded-xl border border-white/10 bg-white/[0.025]">
             {[
               ["Signal", "Lag rising · input rate up 3x · per-record processing time unchanged"],
               ["Possible explanation", "More traffic rather than slower processing, for the team to confirm"],
               ["Next step", "Draft a GitOps scaling plan for human approval"],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+              <div key={label} className="px-4 py-3.5">
                 <div className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-slate-500">{label}</div>
                 <div className="mt-1 text-sm font-medium leading-6 text-slate-100">{value}</div>
               </div>
             ))}
           </div>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Pill tone="green">Illustrative example</Pill>
-            <Pill tone="cyan">Evidence attached</Pill>
             <Pill>Awaiting approval</Pill>
           </div>
         </div>
@@ -216,7 +212,7 @@ function RotatingExamples() {
         {rotatingExamples.map((item, index) => (
           <article key={item.title} className="sariva-example-card rounded-[1.6rem] p-5 sm:p-6" style={{ "--card-index": index } as CSSProperties}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="rounded-full border border-blue-300/25 bg-blue-500/12 px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.16em] text-blue-100">
+              <span className="text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-cyan-300/90">
                 {item.category}
               </span>
               <span className="sariva-card-arrow text-cyan-300">→</span>
@@ -257,19 +253,17 @@ function RotatingExamples() {
 function ArchitecturePattern() {
   return (
     <div className="sariva-architecture mt-10 rounded-[2rem] p-5 sm:p-7 lg:p-8">
-      <div className="grid gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-start">
         <div>
-          <div className="inline-flex rounded-full border border-cyan-300/25 bg-cyan-400/10 px-3 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.18em] text-cyan-200">
-            Illustrative concept
-          </div>
-          <h3 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
+          <h3 className="text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">
             Evidence from Sariva. Changes through GitOps. Approval from your team.
           </h3>
-          <p className="mt-4 text-sm leading-7 text-slate-300">
+          <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-[0.95rem]">
             An illustrative view of where Sariva is intended to sit. Your existing pipeline stays in charge of applying changes. Sariva is being built to read Kafka and application signals and to prepare change plans as pull requests for people to review.
           </p>
+        </div>
 
-          <div className="mt-6 grid gap-3">
+          <div className="grid gap-3">
             {[
               ["Your pipeline applies changes", "Approved changes go through the review and deployment path your team already uses."],
               ["Sariva supplies operational evidence", "Designed to read Kafka metrics, metadata and application signals. Confluent Cloud is the current development focus."],
@@ -281,9 +275,9 @@ function ArchitecturePattern() {
               </div>
             ))}
           </div>
-        </div>
+      </div>
 
-        <div className="sariva-marketing-diagram rounded-[1.6rem] p-4 sm:p-5">
+        <div className="sariva-marketing-diagram mt-8 rounded-[1.4rem]" tabIndex={0} role="region" aria-label="Concept diagram (scrolls horizontally on small screens)">
           <svg className="sariva-marketing-svg" viewBox="0 0 980 560" role="img" aria-label="Illustrative concept diagram of where Sariva is intended to sit alongside an existing pipeline, Kafka and your team">
             <defs>
               <linearGradient id="mPanel" x1="0" x2="1" y1="0" y2="1">
@@ -382,9 +376,9 @@ function ArchitecturePattern() {
             <text x="145" y="489" className="m-micro">Read path</text>
           </svg>
         </div>
-      </div>
+        <p className="mt-2 text-center text-xs text-slate-500 sm:hidden" aria-hidden="true">Swipe to see the full diagram →</p>
 
-      <div className="mt-6 grid gap-3 md:grid-cols-4">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Change review", "Change plans are intended to include rationale, validation steps and rollback notes."],
           ["Change status", "PR merged, apply completed and live state are meant to be checked as separate facts."],
@@ -767,11 +761,11 @@ export default function Home() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#06101f]/80 backdrop-blur-xl">
         <Container>
           <div className="flex h-[4.5rem] items-center justify-between gap-5">
-            <a href="#top" className="flex items-center gap-3">
+            <a href="#top" className="flex items-center gap-3 rounded-lg" aria-label="Sariva home">
               <LogoMark />
               <div>
-                <div className="font-display text-lg font-extrabold tracking-[-0.02em] text-white">Sariva</div>
-                <div className="hidden text-xs text-slate-500 sm:block">AI SRE for Kafka</div>
+                <div className="font-display text-lg font-extrabold leading-tight tracking-[-0.02em] text-white">Sariva</div>
+                <div className="hidden text-xs text-slate-400 sm:block">AI SRE for Kafka</div>
               </div>
             </a>
             <nav className="hidden items-center gap-6 md:flex">
@@ -787,7 +781,7 @@ export default function Home() {
                 </a>
               ))}
             </nav>
-            <a href="#contact" className="rounded-xl border border-blue-300/25 bg-blue-500/15 px-4 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-blue-500/25">
+            <a href="#contact" className="whitespace-nowrap rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold text-white transition hover:border-blue-300/40 hover:bg-white/[0.06]">
               Request early access
             </a>
           </div>
@@ -796,51 +790,52 @@ export default function Home() {
 
       <section id="top" className="relative z-10 py-14 sm:py-16 lg:py-20">
         <Container>
-          <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr]">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
             <div>
-              <div className="mb-5 flex flex-wrap gap-3">
-                <Pill>Kafka-first AI SRE</Pill>
-                <Pill tone="green">Human approval for changes</Pill>
-                <Pill tone="cyan">In development</Pill>
+              <div className="sariva-status mb-6">
+                <span className="sariva-status-dot" aria-hidden="true" />
+                <span>In development</span>
+                <span className="text-slate-500" aria-hidden="true">·</span>
+                <span className="text-slate-300">Kafka-first AI SRE</span>
               </div>
-              <h1 className="max-w-4xl text-[2.35rem] font-extrabold leading-[1.04] text-white sm:text-[3rem] lg:text-[3.55rem]">
+              <h1 className="max-w-[15ch] text-[2.3rem] font-extrabold leading-[1.06] text-white sm:text-[3rem] lg:text-[3.15rem] xl:text-[3.5rem]">
                 AI-powered SRE for Kafka and streaming infrastructure.
               </h1>
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+              <p className="mt-6 max-w-[36rem] text-base leading-7 text-slate-300 sm:text-[1.075rem] sm:leading-8">
                 Sariva is in development. It is being built to help Kafka, platform and SRE teams investigate Kafka incidents using operational evidence, understand application health, and plan GitOps changes that people review and approve.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <a href="#contact" className="rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3.5 text-center text-sm font-extrabold text-white shadow-[0_18px_54px_rgba(50,103,255,0.30)] transition hover:-translate-y-0.5">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a href="#contact" className="sariva-cta-primary rounded-xl px-7 py-3.5 text-center text-[0.95rem] font-extrabold">
                   Request early access
                 </a>
-                <a href="#platform" className="rounded-xl border border-white/12 bg-white/[0.045] px-6 py-3.5 text-center text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/[0.07]">
-                  View platform
+                <a href="#platform" className="rounded-xl px-5 py-3.5 text-center text-sm font-bold text-slate-200 transition hover:text-white">
+                  View platform <span aria-hidden="true">→</span>
                 </a>
-              </div>
-              <div className="mt-9 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-                {metrics.map(([value, label]) => (
-                  <div key={value} className="sariva-card-soft rounded-2xl p-4">
-                    <div className="font-display text-lg font-extrabold text-white">{value}</div>
-                    <div className="mt-1 text-xs leading-5 text-slate-400">{label}</div>
-                  </div>
-                ))}
               </div>
             </div>
             <CommandPanel />
+          </div>
+          <div className="mt-12 grid grid-cols-2 gap-3 lg:mt-14 lg:grid-cols-4">
+            {metrics.map(([value, label]) => (
+              <div key={value} className="sariva-metric rounded-2xl px-4 py-4 sm:px-5">
+                <div className="font-display text-base font-extrabold text-white sm:text-lg">{value}</div>
+                <div className="mt-1 text-xs leading-5 text-slate-400 sm:text-[0.8rem]">{label}</div>
+              </div>
+            ))}
           </div>
         </Container>
       </section>
 
       <section id="platform" className="relative z-10 py-14 sm:py-16">
         <Container>
-          <div className="sariva-section-panel rounded-[2rem] p-6 sm:p-8 lg:p-10">
+          <div>
             <SectionHeader eyebrow="Platform" title="Evidence for investigations. Approval for changes.">
               Sariva is being built to bring Kafka signals, application health and runbook context together, so teams can work from evidence and decide what to do next.
             </SectionHeader>
             <div className="mt-10 grid gap-4 lg:grid-cols-3">
               {platformCards.map((item) => (
-                <article key={item.title} className="sariva-card rounded-[1.45rem] p-6">
-                  <div className="mb-4 inline-flex rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-cyan-200">
+                <article key={item.title} className="sariva-card rounded-[1.35rem] p-6">
+                  <div className="mb-3 text-[0.68rem] font-extrabold uppercase tracking-[0.18em] text-cyan-300/90">
                     {item.tag}
                   </div>
                   <h3 className="text-xl font-extrabold leading-tight text-white">{item.title}</h3>
@@ -936,7 +931,7 @@ export default function Home() {
               <div className="grid gap-3 sm:grid-cols-2">
                 {security.map((item) => (
                   <div key={item} className="sariva-card-soft flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-200">
-                    <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_18px_rgba(52,211,153,0.8)]" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
                     {item}
                   </div>
                 ))}
@@ -958,7 +953,7 @@ export default function Home() {
                 Sariva is in development and not yet generally available. If your team runs Kafka and you would like to express interest in early access, email us and tell us what slows down your incident response.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <a href="mailto:hello@sariva.ai" className="rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3.5 text-center text-sm font-extrabold text-white transition hover:-translate-y-0.5">
+                <a href="mailto:hello@sariva.ai" className="sariva-cta-primary rounded-xl px-7 py-3.5 text-center text-[0.95rem] font-extrabold">
                   Request early access
                 </a>
               </div>
