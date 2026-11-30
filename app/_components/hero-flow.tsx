@@ -141,7 +141,8 @@ function useWireGeometry(scenario: number) {
 }
 
 export function EvidenceFlow() {
-  const { evidenceCase: index, setEvidenceCase } = useDemo();
+  // selectGitopsExample: the walkthrough link opens the same proposal (Create topic, step 1).
+  const { evidenceCase: index, setEvidenceCase, selectGitopsExample } = useDemo();
   const item = evidenceCases[index];
   const deploy = !!item.deploy;
   const titles = deploy ? deploySourceTitles : sourceTitles;
@@ -266,7 +267,7 @@ export function EvidenceFlow() {
               <strong>{deploy ? "Next · team review" : "Suggested next check"}</strong>
               <p>{item.next}</p>
               {deploy ? (
-                <a className="answer-link" href="#gitops-demo">
+                <a className="answer-link" href="#gitops-demo" onClick={() => selectGitopsExample(0)}>
                   Open the deployment walkthrough <span aria-hidden="true">→</span>
                 </a>
               ) : null}

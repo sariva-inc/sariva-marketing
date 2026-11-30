@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useDemo } from "./demo-state";
 import { Icon } from "./icons";
 
 /**
@@ -19,7 +20,18 @@ type DeploymentExample = {
   diff: string[];
   desired: string;
   observed: string;
+  /** Independent read used at Verify, naming the authorized source for this resource type. */
   read: string;
+  /** System holding the record: Kafka (cluster metadata/ACLs) or Confluent Cloud (management/IAM API). */
+  system: "Kafka" | "Confluent Cloud";
+  /** Verify heading naming the record and its source. */
+  verifyTitle: string;
+  /** Verify comparison column: where the observed value comes from. */
+  observedVia: string;
+  /** Verify summary phrase: what was read, through which authorized source. */
+  verifySource: string;
+  /** What this record does not establish on its own. */
+  caveat?: string;
   check: string;
   /** Example repository path: Sariva's Terraform scaffold or an adopted existing repository. */
   path: "scaffold" | "adopted";
@@ -48,7 +60,11 @@ const examples: DeploymentExample[] = [
     diff: ["+ topic: orders.events.v1", "+ partitions: 3", "+ retention_ms: 604800000"],
     desired: "Topic present · 3 partitions · 7 days",
     observed: "Topic present · 3 partitions · 7 days",
-    read: "Kafka topic metadata and configuration",
+    read: "Kafka topic metadata and configuration (authorized Kafka metadata read)",
+    system: "Kafka",
+    verifyTitle: "Read topic metadata from Kafka",
+    observedVia: "Observed · Kafka topic metadata",
+    verifySource: "Kafka topic metadata and configuration",
     check: "Check naming, environment, partition count and retention policy.",
     path: "adopted",
     pr: "#214",
@@ -66,7 +82,11 @@ const examples: DeploymentExample[] = [
     diff: ["  topic: orders.events.v1", "- retention_ms: 604800000", "+ retention_ms: 1209600000"],
     desired: "retention = 14 days",
     observed: "retention = 14 days",
-    read: "Kafka topic retention setting",
+    read: "Kafka topic configuration · retention.ms (authorized Kafka metadata read)",
+    system: "Kafka",
+    verifyTitle: "Read the topic configuration from Kafka",
+    observedVia: "Observed · Kafka topic configuration",
+    verifySource: "Kafka topic configuration",
     check: "Review storage impact and retention policy. Reversing retention cannot restore expired records.",
     path: "adopted",
     pr: "#215",
@@ -83,7 +103,13 @@ const examples: DeploymentExample[] = [
     diff: ["+ service_account: orders-producer-sa", "+ description: Orders producer identity"],
     desired: "Service account exists",
     observed: "Service account exists",
-    read: "Service account metadata",
+    read: "Organization service-account record via the authorized Confluent Cloud management (IAM) API",
+    system: "Confluent Cloud",
+    verifyTitle: "Read the service-account record from Confluent Cloud",
+    observedVia: "Observed · Confluent Cloud IAM API",
+    verifySource: "the organization service-account record through the authorized Confluent Cloud management (IAM) API",
+    caveat:
+      "The record shows the identity exists. It does not show any Kafka access; grants are checked separately.",
     check:
       "Confirm the application owner and identity. A service account is an organization-wide identity; creating it grants no Kafka access. Scope grants separately.",
     path: "adopted",
@@ -107,7 +133,14 @@ const examples: DeploymentExample[] = [
     diff: ["+ api_key: orders-producer-test", "+ owner: orders-producer-sa", "+ scope: kafka", "+ cluster: test-kafka"],
     desired: "Kafka-scoped key for orders-producer-sa",
     observed: "Key metadata matches account and cluster",
-    read: "Authorized API key metadata (no secret)",
+    read: "API key management metadata via the authorized Confluent Cloud API · owner and scope, no secret values",
+    system: "Confluent Cloud",
+    verifyTitle: "Read API key metadata from Confluent Cloud",
+    observedVia: "Observed · Confluent Cloud key metadata",
+    verifySource:
+      "the key's management metadata (owner, cluster scope; no secret values) through the authorized Confluent Cloud API",
+    caveat:
+      "Key metadata shows owner and scope only. It does not prove the application can produce; test data-plane access separately.",
     check:
       "Confirm the account, target cluster and key scope. Customer Terraform creates and stores the secret; never display key values.",
     path: "adopted",
@@ -133,7 +166,11 @@ const examples: DeploymentExample[] = [
     ],
     desired: "Exact topic WRITE ACL",
     observed: "Matching ACL present",
-    read: "Authorized Kafka ACL read",
+    read: "Topic ACL listing via an authorized Kafka ACL read",
+    system: "Kafka",
+    verifyTitle: "Read the topic ACL from Kafka",
+    observedVia: "Observed · Kafka ACL read",
+    verifySource: "the topic's ACLs through an authorized Kafka ACL read",
     check:
       "Confirm the real producer identity, intended destination and least-privilege scope. Avoid blanket grants.",
     path: "adopted",
@@ -153,7 +190,13 @@ const examples: DeploymentExample[] = [
     diff: ["+ principal: orders-consumer-sa", "+ role: DeveloperRead", "+ scope: consumer-group/orders-consumer"],
     desired: "Scoped DeveloperRead binding",
     observed: "Matching role binding present",
-    read: "Authorized role-binding metadata",
+    read: "Role-binding record via the authorized Confluent Cloud management (IAM) API",
+    system: "Confluent Cloud",
+    verifyTitle: "Read the role binding from Confluent Cloud",
+    observedVia: "Observed · Confluent Cloud role bindings",
+    verifySource: "the role-binding record through the authorized Confluent Cloud management (IAM) API",
+    caveat:
+      "The binding record shows the grant exists. It does not prove the consumer can read; test data-plane access separately.",
     check:
       "Confirm the cluster tier supports the role and the identity and group scope are correct. Basic clusters use ACLs for topic and group access.",
     path: "adopted",
@@ -171,8 +214,12 @@ const examples: DeploymentExample[] = [
     before: "Cluster not declared",
     diff: ["+ environment: test", "+ cluster: analytics-test", "+ type: STANDARD"],
     desired: "Standard Kafka cluster in test",
-    observed: "Not established",
-    read: "Cluster inventory would be checked after an apply",
+    observed: "Not checked",
+    read: "Current cluster inventory · not checked",
+    system: "Confluent Cloud",
+    verifyTitle: "Proposal not applied",
+    observedVia: "Observed · not checked",
+    verifySource: "current cluster inventory",
     check:
       "Confirm the environment, cloud/region, tier and cost before review. Unknowns: region, networking and cost approval.",
     path: "scaffold",
@@ -187,7 +234,7 @@ const stageNav = [
   { name: "Proposal", hint: "Inspect the Git diff" },
   { name: "Team review", hint: "Approval and merge" },
   { name: "Pipeline", hint: "Match the apply record" },
-  { name: "Verify", hint: "Inspect live Kafka state" },
+  { name: "Verify", hint: "Inspect observed state" },
 ];
 
 const nextLabels = [
@@ -321,7 +368,7 @@ function stagesFor(e: DeploymentExample): Stage[] {
       label: "Step 2 · Proposal",
       title: "Review the configuration diff",
       status: "Awaiting approval",
-      summary: `Sariva opens ${prRef} with the proposed change. Nothing in Kafka changes at this stage.`,
+      summary: `Sariva opens ${prRef} with the proposed change. Nothing in ${e.system} changes at this stage.`,
       content: (
         <>
           <div className="code-window">
@@ -359,7 +406,7 @@ function stagesFor(e: DeploymentExample): Stage[] {
       status: po ? `${prRef} awaits review` : `${prRef} merged`,
       summary: po
         ? "This scaffold proposal stops at a reviewable PR. It has not been approved, merged or applied."
-        : `Your team approved rev ${e.rev} and merged ${prRef}. Merge records intent; it does not prove a change reached Kafka.`,
+        : `Your team approved rev ${e.rev} and merged ${prRef}. Merge records intent; it does not prove a change reached ${e.system}.`,
       content: (
         <Events
           rows={[
@@ -408,34 +455,34 @@ function stagesFor(e: DeploymentExample): Stage[] {
       ),
       nextTitle: "Next evidence",
       next: ok
-        ? "The apply record says what the pipeline did, not what Kafka now holds. Inspect the resource independently."
+        ? `The apply record says what the pipeline did, not what ${e.system} now holds. Inspect the resource independently.`
         : po
           ? "Unknowns remain: approval, region and networking choices, cost, plan output and any apply."
           : "If CI evidence is unavailable or not authorized, keep apply unverified. Inspect live state as a separate fact.",
     },
     {
       label: "Step 5 · Verify",
-      title: "Inspect the target resource",
-      status: ok ? "Apply and live state agree" : po ? "Live state not established" : "Live state observed · apply unverified",
+      title: e.verifyTitle,
+      status: ok ? "Apply and observed state agree" : po ? "Not applied · inventory not checked" : "Live state observed · apply unverified",
       summary: ok
-        ? `An independent read of Kafka matches the requested state, alongside apply ${e.run} for rev ${e.rev}. Two separate facts agree.`
+        ? `An independent read of ${e.verifySource} matches the requested state. Apply ${e.run} for rev ${e.rev} is a separate fact, and the two agree.`
         : po
-          ? "No cluster exists from this proposal. The next check would inspect the target environment after an approved apply."
-          : "Kafka shows the requested setting, but no matching apply record explains how or when it changed.",
+          ? "No independent read was run: nothing was applied, so there is no observed state to compare. Inspecting the target environment would follow an approved apply."
+          : `An independent read of the ${e.verifySource} shows the requested setting, but no matching apply record explains how or when it changed.`,
       content: (
         <>
           <Compare
             caption={`Requested vs. independently observed state for ${e.resource} (synthetic)`}
             left="Requested"
-            right="Observed in Kafka"
+            right={e.observedVia}
             rows={[
-              ["Resource", e.resource, po ? "Not established" : e.resource, po ? "unknown" : "match"],
+              ["Resource", e.resource, po ? "Not checked" : e.resource, po ? "unknown" : "match"],
               ["State", e.desired, e.observed, po ? "unknown" : "match"],
             ]}
           />
           <Events
             rows={[
-              ["Independent read", `${e.read} · previously: ${e.before}`, po ? "Not run" : "Observed", po],
+              ["Independent read", po ? e.read : `${e.read} · previously: ${e.before}`, po ? "Not run" : "Observed", po],
               [
                 "Apply record",
                 ok ? `${e.run} · rev ${e.rev} · test · succeeded` : po ? "No apply executed" : `None found for rev ${e.rev}`,
@@ -448,25 +495,23 @@ function stagesFor(e: DeploymentExample): Stage[] {
       ),
       nextTitle: "A grounded conclusion",
       next: ok
-        ? "Matching apply evidence and observed state support the change. Application health is a separate check."
+        ? `Matching apply evidence and the observed record support the change.${e.caveat ? ` ${e.caveat}` : ""} Application health is a separate check.`
         : po
-          ? "No deployment or live resource exists in this example. Do not claim success."
+          ? "This proposal was never applied. Current cluster inventory was not checked. Do not claim success."
           : "The setting is live, but do not attribute it to the PR without matching apply evidence.",
     },
   ];
 }
 
 export function GitOpsWalkthrough() {
-  const [exampleIndex, setExampleIndex] = useState(0);
-  const [step, setStep] = useState(0);
+  // Example and stage live in the shared demo state so contextual links elsewhere on the
+  // page (e.g. the evidence explorer's "Deploy a topic") can open a specific example at step 1.
+  const { gitopsExample: exampleIndex, gitopsStep: step, setGitopsStep: setStep, selectGitopsExample } = useDemo();
   const nextRef = useRef<HTMLButtonElement>(null);
   const example = examples[exampleIndex];
   const stage = stagesFor(example)[step];
 
-  const selectExample = (index: number) => {
-    setExampleIndex(index);
-    setStep(0);
-  };
+  const selectExample = selectGitopsExample;
 
   return (
     <div className="demo-shell" id="gitops-demo">

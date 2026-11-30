@@ -3,15 +3,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 /**
- * Local, synthetic page state shared between sections: which evidence-flow scenario
- * and which SRE investigation are selected (so use-case links can open the right demo),
- * plus a single motion preference. Nothing here talks to a network or a real system.
+ * Local, synthetic page state shared between sections: which evidence-flow scenario,
+ * SRE investigation and GitOps walkthrough example/stage are selected (so contextual links
+ * can open the right demo), plus a single motion preference. Nothing here talks to a
+ * network or a real system.
  */
 type DemoState = {
   evidenceCase: number;
   setEvidenceCase: (index: number) => void;
   incident: number;
   setIncident: (index: number) => void;
+  gitopsExample: number;
+  gitopsStep: number;
+  setGitopsStep: (step: number | ((step: number) => number)) => void;
+  /** Select a GitOps walkthrough example and reset it to step 1 (Request). */
+  selectGitopsExample: (index: number) => void;
   paused: boolean;
   togglePaused: () => void;
 };
@@ -21,6 +27,8 @@ const DemoContext = createContext<DemoState | null>(null);
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [evidenceCase, setEvidenceCase] = useState(0);
   const [incident, setIncident] = useState(0);
+  const [gitopsExample, setGitopsExample] = useState(0);
+  const [gitopsStep, setGitopsStep] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -29,10 +37,25 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const togglePaused = useCallback(() => setPaused((value) => !value), []);
+  const selectGitopsExample = useCallback((index: number) => {
+    setGitopsExample(index);
+    setGitopsStep(0);
+  }, []);
 
   const value = useMemo(
-    () => ({ evidenceCase, setEvidenceCase, incident, setIncident, paused, togglePaused }),
-    [evidenceCase, incident, paused, togglePaused],
+    () => ({
+      evidenceCase,
+      setEvidenceCase,
+      incident,
+      setIncident,
+      gitopsExample,
+      gitopsStep,
+      setGitopsStep,
+      selectGitopsExample,
+      paused,
+      togglePaused,
+    }),
+    [evidenceCase, incident, gitopsExample, gitopsStep, selectGitopsExample, paused, togglePaused],
   );
 
   return (

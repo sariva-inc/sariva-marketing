@@ -37,7 +37,7 @@ export const incidents: Incident[] = [
   {
     tab: "Consumer lag",
     question: "Why is orders-consumer falling behind?",
-    window: "Same 5-minute window · 10:00–10:04",
+    window: "Five samples · 10:00–10:04 (4 elapsed minutes)",
     x: ["10:00", "10:01", "10:02", "10:03", "10:04"],
     charts: [
       {
@@ -66,7 +66,7 @@ export const incidents: Incident[] = [
       ["Earlier healthy window", "Not available"],
     ],
     title: "Backlog grows because arrivals exceed processing.",
-    summary: "In the same window, about 1,600 more records arrived than were processed.",
+    summary: "Over the 4 elapsed minutes, about 1,600 more records arrived than were processed.",
     supports:
       "Backlog rises by 400 records per minute, matching the gap between the incoming and processed counters.",
     unknown:
