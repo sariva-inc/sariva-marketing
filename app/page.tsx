@@ -200,36 +200,54 @@ const useCases: UseCase[] = [
   },
 ];
 
-type Integration = { title: string; role: string; items: [string, string][] };
+type IntegrationTool = { name: string; status: string; note?: string };
+type IntegrationGroup = { title: string; role: string; tools: IntegrationTool[] };
 
-const integrations: Integration[] = [
+/*
+ * Integration names are shown as text tiles. No third-party logo files are included: official brand
+ * asset sources could not be retrieved in the preview build environment, so no mark is approximated.
+ */
+const integrationGroups: IntegrationGroup[] = [
   {
-    title: "Git, Terraform & your CI",
+    title: "Streaming infrastructure",
+    role: "Confluent Cloud with GitHub, Terraform, customer CI and New Relic is the most exercised combination today. No complete deployment path is yet designated as tested. Available operations depend on your repository, cluster tier, permissions and installation.",
+    tools: [
+      {
+        name: "Confluent Cloud",
+        status: "Supported focus · full deployment-path validation ongoing",
+        note: "Named operations live-exercised as documented",
+      },
+    ],
+  },
+  {
+    title: "Infrastructure & GitOps",
     role: "Terraform pull requests in GitHub; your existing CI applies. Apply evidence is read only when your CI exposes and authorizes it — otherwise apply stays unverified.",
-    items: [["GitHub · Terraform · customer CI", "Most exercised · full-path validation ongoing"]],
-  },
-  {
-    title: "Logs & metrics",
-    role: "One configured log source per install, alongside authorized Kafka metadata and metrics.",
-    items: [
-      ["New Relic", "Lead log source · most exercised"],
-      ["CloudWatch Logs Insights", "Implemented · in validation"],
+    tools: [
+      { name: "GitHub", status: "Most exercised · full-path validation ongoing", note: "Reviewable pull requests" },
+      { name: "Terraform", status: "Most exercised · full-path validation ongoing", note: "Applied by your existing CI" },
+      {
+        name: "AWS",
+        status: "Deployment environment",
+        note: "Customer-hosted VM install context; not AWS resource management",
+      },
     ],
   },
   {
-    title: "Chat & requests",
-    role: "Natural-language requests and investigation summaries in a configured chat or API context.",
-    items: [
-      ["Microsoft Teams", "In validation"],
-      ["Slack", "Implemented · validation pending"],
+    title: "Observability",
+    role: "One configured log source per install, alongside authorized Kafka metadata and metrics. Metrics use separately authorized Cloud credentials.",
+    tools: [
+      { name: "New Relic", status: "Lead log source · most exercised" },
+      { name: "Amazon CloudWatch Logs Insights", status: "Implemented · in validation" },
     ],
   },
   {
-    title: "Paging",
-    role: "Optional application-level alert routing.",
-    items: [
-      ["xMatters", "Live-exercised"],
-      ["PagerDuty", "Implemented · in validation"],
+    title: "Collaboration & incident management",
+    role: "Natural-language requests and investigation summaries in a configured chat or API context, with optional application-level alert routing.",
+    tools: [
+      { name: "Microsoft Teams", status: "Chat · in validation" },
+      { name: "Slack", status: "Chat · implemented, validation pending" },
+      { name: "xMatters", status: "Paging · live-exercised" },
+      { name: "PagerDuty", status: "Paging · implemented, in validation" },
     ],
   },
 ];
@@ -589,38 +607,32 @@ export default function Home() {
                 early-access status.
               </p>
             </div>
-            <div className="integration-grid">
-              <article className="focus-cell">
-                <div className="uc-kind">Kafka-first</div>
-                <h3>Confluent Cloud first</h3>
-                <p>
-                  Confluent Cloud with GitHub, Terraform, customer CI and New Relic is the most exercised combination
-                  today. No complete deployment path is yet designated as tested. Available operations depend on your
-                  repository, cluster tier, permissions and installation.
-                </p>
-                <a className="text-link-rich" href={DOCS_URL}>
-                  Explore documentation <span aria-hidden="true">↗</span>
-                </a>
-              </article>
-              <div className="integration-rows">
-                {integrations.map((item) => (
-                  <article key={item.title}>
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.role}</p>
-                    </div>
-                    <ul className="integration-status">
-                      {item.items.map(([name, status]) => (
-                        <li key={name}>
-                          <span>{name}</span>
-                          <span className="status-chip">{status}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
+            <div className="integration-groups">
+              {integrationGroups.map((group) => (
+                <article key={group.title} className="integration-group">
+                  <div className="integration-group-head">
+                    <h3>{group.title}</h3>
+                    <p>{group.role}</p>
+                  </div>
+                  <ul className="integration-tiles">
+                    {group.tools.map((tool) => (
+                      <li key={tool.name} className="integration-tile">
+                        <span className="integration-name">{tool.name}</span>
+                        <span className="integration-state">{tool.status}</span>
+                        {tool.note ? <span className="integration-note">{tool.note}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
             </div>
+            <p className="integration-foot">
+              Statuses describe individual features, not a complete tested deployment path. Listing a product does not
+              imply a partnership or endorsement.{" "}
+              <a className="text-link-rich" href={DOCS_URL}>
+                Explore documentation <span aria-hidden="true">↗</span>
+              </a>
+            </p>
           </div>
         </section>
 
