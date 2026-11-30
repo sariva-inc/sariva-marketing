@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Sariva — AI-powered SRE for Kafka and streaming infrastructure. Evidence-led incident investigation and GitOps changes your team approves. Request early access at www.sariva.ai.";
+  "Sariva — Deploy with control. Operate with evidence. AI-powered SRE and GitOps for Kafka and streaming infrastructure. Request early access at www.sariva.ai.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -44,10 +44,10 @@ export default async function Image() {
               maxWidth: 980,
             }}
           >
-            AI-powered SRE for Kafka and streaming infrastructure.
+            Deploy with control. Operate with evidence.
           </div>
           <div style={{ marginTop: 28, fontSize: 30, color: "#CBD5E1", lineHeight: 1.35, maxWidth: 980 }}>
-            Evidence-led incident investigation and GitOps changes your team reviews and approves.
+            AI-powered SRE and GitOps for Kafka and streaming infrastructure.
           </div>
         </div>
 

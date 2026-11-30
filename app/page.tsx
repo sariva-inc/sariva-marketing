@@ -10,26 +10,26 @@ import { LifecycleDiagram } from "./_components/workflow-diagram";
 const highlights = [
   {
     icon: "git" as IconName,
-    index: "01 / Infrastructure lifecycle",
+    tag: "Infrastructure changes",
     title: "GitOps deployment",
-    body: "Plan Confluent Cloud infrastructure and access changes as reviewable Terraform pull requests, using your team's existing deployment workflow.",
+    body: "Describe a Confluent Cloud change in your configured chat or API context. Sariva prepares a reviewable Terraform pull request; your team approves and your CI applies.",
     points: [
-      "Manage clusters, topics, identities and access through GitOps",
-      "Review proposed changes before deployment",
-      "Check pipeline and actual Kafka state separately",
+      "New infrastructure: plan environments and Kafka clusters with Sariva’s Terraform scaffold",
+      "Existing repository: change topics, service accounts, API keys, ACLs and role bindings for resource types adopted at setup",
+      "Merge, apply and live state checked as separate facts",
     ],
     href: "#gitops",
     link: "Explore GitOps deployment",
   },
   {
     icon: "pulse" as IconName,
-    index: "02 / Operational intelligence",
+    tag: "Operational investigation",
     title: "AI-powered SRE",
-    body: "Connect Kafka metrics, application logs and configuration to understand operational problems and the evidence behind them.",
+    body: "Investigate producer, consumer and access incidents using Kafka metadata, offsets and lag, application logs, metrics and configuration — with what is still unknown stated plainly.",
     points: [
-      "Investigate Kafka health, producer and consumer incidents",
-      "Understand application health beyond lag",
-      "Correlate alerts, access and recovery evidence",
+      "Zero lag is not proof of health: check that producers are writing",
+      "Tell a wrong destination apart from a missing permission",
+      "Confirm recovery against a comparable baseline before closing",
     ],
     href: "#sre",
     link: "Explore AI SRE",
@@ -70,26 +70,30 @@ const catalog = [
   {
     icon: <EnvironmentIcon />,
     title: "Environments & clusters",
-    body: "Plan new environments and Basic, Standard or Dedicated Kafka clusters with Sariva’s Terraform scaffold. Organize deployment stages.",
-    scope: "Scaffold workflow",
+    body: "Plan new environments, deployment stages and Basic, Standard or Dedicated Kafka clusters with Sariva’s Terraform scaffold. Creating environments or private networking in an existing adopted repository is not supported.",
+    path: "Sariva Terraform scaffold",
+    status: "Scaffold path · validation ongoing",
   },
   {
     icon: <Icon name="config" className="icon" />,
     title: "Kafka topics & configuration",
-    body: "Add or remove topics, increase partitions and adjust supported settings such as retention, cleanup, compaction and minimum in-sync replicas.",
-    scope: "Adopted resources · supported settings",
+    body: "Add or remove topics, increase partitions and adjust 14 allowlisted settings, including retention, cleanup policy, compaction, segments, timestamps, maximum message size and minimum in-sync replicas.",
+    path: "Adopted repository",
+    status: "Live-exercised: topic creation, retention change",
   },
   {
     icon: <IdentityIcon />,
     title: "Service accounts & API keys",
-    body: "Add or remove service accounts and Cloud, Kafka or Schema Registry API key entries. Customer Terraform creates and stores key secrets.",
-    scope: "Adopted identities & key scopes",
+    body: "Add or remove service accounts and Cloud, Kafka or Schema Registry API key entries. Customer Terraform creates and stores key secrets; Sariva never displays secret values.",
+    path: "Adopted repository",
+    status: "Live-exercised: service account, Kafka API key creation",
   },
   {
     icon: <Icon name="shield" className="icon" />,
     title: "RBAC & Kafka ACLs",
-    body: "Grant or revoke scoped role bindings and Kafka ACLs for supported resources, including topic, consumer-group and transactional ID access.",
-    scope: "Cluster tier & permission aware",
+    body: "Grant or revoke role bindings and Kafka ACLs, including topic, consumer-group and transactional-ID access. Role scopes depend on cluster tier and permissions; Basic clusters use ACLs for topic and group access.",
+    path: "Adopted repository",
+    status: "Live-exercised: topic WRITE ACL, consumer-group DeveloperRead",
   },
 ];
 
@@ -112,18 +116,19 @@ const features = [
 ];
 
 const coverage = [
-  "Cluster & topic health",
-  "Consumer groups & lag",
+  "Topic, partition & replica metadata",
+  "Consumer groups, offsets & lag",
   "Producer activity & errors",
-  "ACL & RBAC investigation",
-  "App-level alerts & paging",
-  "Configured Kubernetes app health",
+  "ACL & RBAC access investigation",
+  "Config-based delivery-risk checks",
+  "Application logs & metrics",
+  "Kubernetes pod health · configured reader, validation pending",
 ];
 
 const outcomes = [
   {
     title: "Correlate symptoms",
-    body: "Link cluster health, producer errors, consumer-group membership and offsets to the affected application.",
+    body: "Link producer errors, consumer-group membership, offsets and access to the affected application.",
   },
   { title: "Explain the evidence", body: "Make the basis for a suggested diagnosis visible." },
   { title: "Know what is unknown", body: "Identify missing evidence before taking action." },
@@ -144,8 +149,8 @@ const useCases: UseCase[] = [
     icon: "git",
     kind: "Infrastructure",
     title: "Provision & configure",
-    body: "Review infrastructure, topic, identity and access changes in Git before applying them.",
-    href: "#gitops",
+    body: "Review infrastructure, topic, identity and access changes in Git before your CI applies them.",
+    href: "#gitops-demo",
     link: "Explore GitOps",
   },
   {
@@ -162,7 +167,7 @@ const useCases: UseCase[] = [
     kind: "Consumer",
     title: "Rising lag",
     body: "Distinguish input growth from processing shortfalls using comparable time windows.",
-    href: "#sre",
+    href: "#sre-demo",
     demo: { target: "incident", index: 0 },
     link: "Explore example",
   },
@@ -171,7 +176,7 @@ const useCases: UseCase[] = [
     kind: "Data format",
     title: "Deserialization errors",
     body: "Relate failures to recent producer changes and examine where the consumer stops progressing.",
-    href: "#sre",
+    href: "#sre-demo",
     demo: { target: "incident", index: 1 },
     link: "Explore example",
   },
@@ -188,51 +193,77 @@ const useCases: UseCase[] = [
     icon: "inspect",
     kind: "Verification",
     title: "Recovery & change status",
-    body: "Inspect application recovery, pipeline execution and live configuration as distinct facts.",
-    href: "#sre",
+    body: "Check recovery against a comparable baseline, and keep pipeline apply and live configuration as distinct facts.",
+    href: "#sre-demo",
     demo: { target: "incident", index: 2 },
     link: "Explore example",
   },
 ];
 
-const integrations = [
+type Integration = { title: string; role: string; items: [string, string][] };
+
+const integrations: Integration[] = [
   {
-    icon: "kafka" as IconName,
-    title: "Kafka & application signals",
-    body: "Topic metadata, consumer-group offsets, throughput, lag and application logs provide operational context. Configure New Relic or CloudWatch Logs Insights as the log source.",
+    title: "Git, Terraform & your CI",
+    role: "Terraform pull requests in GitHub; your existing CI applies. Apply evidence is read only when your CI exposes and authorizes it — otherwise apply stays unverified.",
+    items: [["GitHub · Terraform · customer CI", "Most exercised · full-path validation ongoing"]],
   },
   {
-    icon: "git" as IconName,
-    title: "Git & infrastructure configuration",
-    body: "GitHub repository context and Terraform pull requests make infrastructure intent reviewable. Your CI applies approved changes.",
+    title: "Logs & metrics",
+    role: "One configured log source per install, alongside authorized Kafka metadata and metrics.",
+    items: [
+      ["New Relic", "Lead log source · most exercised"],
+      ["CloudWatch Logs Insights", "Implemented · in validation"],
+    ],
   },
   {
-    icon: "config" as IconName,
-    title: "Existing GitOps pipeline",
-    body: "Work with your team’s GitHub Actions or existing CI; verify apply evidence when available. Slack or Teams and optional paging through xMatters or PagerDuty depend on configuration.",
+    title: "Chat & requests",
+    role: "Natural-language requests and investigation summaries in a configured chat or API context.",
+    items: [
+      ["Microsoft Teams", "In validation"],
+      ["Slack", "Implemented · validation pending"],
+    ],
+  },
+  {
+    title: "Paging",
+    role: "Optional application-level alert routing.",
+    items: [
+      ["xMatters", "Live-exercised"],
+      ["PagerDuty", "Implemented · in validation"],
+    ],
   },
 ];
 
 const controls = [
   {
-    icon: "shield" as IconName,
-    title: "Scoped access",
-    body: "Define which clusters, applications and operational context an investigation can use.",
+    icon: "kafka" as IconName,
+    title: "Customer-controlled deployment",
+    body: "Self-hosted in your environment on a VM. A Kubernetes install path is implemented and in validation.",
   },
   {
     icon: "inspect" as IconName,
-    title: "Read-first investigation",
-    body: "Explain the evidence and uncertainty without treating an assessment as an instruction to change infrastructure.",
+    title: "Explicitly scoped reads",
+    body: "Kafka metadata, metrics and approved application logs for the clusters and applications you register. Metrics use separately authorized Cloud credentials.",
   },
   {
     icon: "git" as IconName,
-    title: "Reviewable changes",
-    body: "Review the intended change, rationale, validation and rollback considerations in the team's process.",
+    title: "Separate Git permissions",
+    body: "Repository read access is authorized separately from writing Terraform pull requests for approved changes.",
+  },
+  {
+    icon: "shield" as IconName,
+    title: "Team review, customer CI apply",
+    body: "Your team reviews and merges. Your existing pipeline applies, using credentials you manage.",
   },
   {
     icon: "check" as IconName,
     title: "Independent verification",
-    body: "Distinguish Git merge, apply evidence, observed configuration and application health.",
+    body: "Live state is read separately from apply evidence. Missing apply evidence stays unverified, never assumed.",
+  },
+  {
+    icon: "config" as IconName,
+    title: "Customer-managed secrets",
+    body: "Customer Terraform creates and stores API key secrets. Sariva does not display secret values.",
   },
 ];
 
@@ -248,17 +279,20 @@ export default function Home() {
         {/* 1 · Highlights-first hero */}
         <section className="hero overview-hero" id="top" aria-labelledby="overview-title">
           <div className="wrap">
-            <div className="eyebrow">
-              <i /> Kafka infrastructure &amp; operations
-            </div>
             <div className="herohead overview-head">
-              <h1 id="overview-title">
-                AI-powered SRE for Kafka and streaming <span>infrastructure.</span>
-              </h1>
+              <div>
+                <p className="hero-descriptor">AI-powered SRE and GitOps for Kafka and streaming infrastructure</p>
+                <h1 id="overview-title">
+                  Deploy with control. <span>Operate with evidence.</span>
+                </h1>
+              </div>
               <div>
                 <p className="lede">
-                  One platform to plan and deploy Kafka infrastructure through GitOps, investigate incidents, and
-                  understand application health — with your team in control.
+                  Plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence.
+                  Your team controls approval and apply.
+                </p>
+                <p className="hero-audience">
+                  For Kafka platform engineers, SREs and application teams. Early access · Confluent Cloud first.
                 </p>
                 <div className="overview-actions">
                   <a className="cta" href={MAILTO}>
@@ -273,7 +307,7 @@ export default function Home() {
             <div className="overview-highlights" id="capabilities" role="region" aria-label="Sariva product highlights">
               <div className="overview-highlights-head">
                 <span>One platform. Two core capabilities.</span>
-                <span className="overview-scope">Kafka-first · Evidence-led · Human-controlled</span>
+                <span className="overview-scope">Kafka-first · evidence-led · human-approved</span>
               </div>
               <div className="overview-highlight-grid">
                 {highlights.map((item) => (
@@ -282,7 +316,7 @@ export default function Home() {
                       <span className="overview-glyph">
                         <Icon name={item.icon} />
                       </span>
-                      <span className="overview-index">{item.index}</span>
+                      <span className="overview-index">{item.tag}</span>
                     </div>
                     <h2>{item.title}</h2>
                     <p>{item.body}</p>
@@ -309,7 +343,7 @@ export default function Home() {
                 <Icon name="shield" /> Your team approves changes
               </span>
               <span role="listitem">
-                <Icon name="git" /> Your existing GitOps pipeline
+                <Icon name="git" /> Your existing GitOps pipeline applies
               </span>
             </div>
           </div>
@@ -322,26 +356,25 @@ export default function Home() {
               <div>
                 <div className="eyebrow">
                   <i />
-                  01 / Infrastructure lifecycle
+                  GitOps for Confluent Cloud
                 </div>
                 <h2 id="gitops-title">
                   Manage Confluent Cloud through <span>GitOps.</span>
                 </h2>
               </div>
               <p>
-                Manage infrastructure, Kafka resources, application identities and permissions through reviewable
-                Terraform changes. Your team approves the change; your pipeline applies it.
+                Two bounded paths: Sariva’s Terraform scaffold for new environments and clusters, or your adopted
+                repository for topic, identity and access changes. Your team approves; your CI applies.
               </p>
             </div>
             <div className="resource-catalog" role="region" aria-labelledby="resource-catalog-title">
               <div className="catalog-head">
                 <div>
-                  <div className="mini-label">Confluent Cloud resource coverage</div>
                   <h3 id="resource-catalog-title">From environments to application access.</h3>
                 </div>
                 <p>
-                  Use the scaffold for new infrastructure, or adopt supported resource types in your existing Terraform
-                  repository.
+                  Existing-repository changes are limited to the resource types adopted during setup and the scope you
+                  authorize. Discovering a resource does not mean Sariva can change it.
                 </p>
               </div>
               <div className="catalog-grid">
@@ -351,18 +384,34 @@ export default function Home() {
                     <div>
                       <h4>{item.title}</h4>
                       <p>{item.body}</p>
-                      <span className="catalog-scope">{item.scope}</span>
+                      <div className="catalog-scope">
+                        <span className="catalog-path">{item.path}</span>
+                        <span className="status-chip">{item.status}</span>
+                      </div>
                     </div>
                   </article>
                 ))}
               </div>
-              <div className="catalog-note">
-                <Icon name="inspect" className="icon" />
-                <p>
-                  <strong>Read-only observation setup.</strong> The scaffold can prepare an observer API key and
-                  describe-only ACLs. Existing repositories are limited to resource types adopted during setup. See the{" "}
-                  <a href={DOCS_URL}>documentation</a> for applicable paths and prerequisites.
-                </p>
+              <div className="catalog-notes">
+                <div className="catalog-note">
+                  <Icon name="inspect" className="icon" />
+                  <p>
+                    <strong>Observer credential · Kafka metadata only.</strong> The scaffold can provision a Kafka API
+                    key with describe-only ACLs for an existing observer service account. It does not authorize the
+                    Confluent Cloud Metrics API, which needs separately authorized Cloud credentials. VM installs can
+                    reference an existing authorized credential.
+                  </p>
+                </div>
+                <div className="catalog-note">
+                  <Icon name="check" className="icon" />
+                  <p>
+                    <strong>What the status labels mean.</strong> Live-exercised: that individual operation has been
+                    applied against Confluent Cloud. Other operations are implemented with validation pending, and no
+                    complete deployment path is yet designated as tested. Connectors, networking, Schema Registry
+                    configuration, cluster links, Flink and offset resets are not changed. See the{" "}
+                    <a href={DOCS_URL}>documentation</a> for paths and prerequisites.
+                  </p>
+                </div>
               </div>
             </div>
             <GitOpsWalkthrough />
@@ -385,20 +434,20 @@ export default function Home() {
               <div>
                 <div className="eyebrow">
                   <i />
-                  02 / Operational intelligence
+                  AI SRE for Kafka
                 </div>
                 <h2 id="sre-title">
                   Investigate beyond <span>the alert.</span>
                 </h2>
               </div>
               <p>
-                Investigate cluster, producer and consumer health using Kafka metadata, lag and offset trends,
-                application logs and configuration. Understand what evidence supports and what remains unknown.
+                Investigate producer, consumer and access incidents using authorized Kafka metadata, offsets and lag,
+                application logs, metrics and configuration. See what the evidence supports and what remains unknown.
               </p>
             </div>
             <IncidentExplorer />
             <div className="sre-coverage">
-              <div className="mini-label">Operational coverage</div>
+              <h3 className="sub-label">Operational coverage</h3>
               <div>
                 {coverage.map((item) => (
                   <span key={item}>{item}</span>
@@ -423,15 +472,15 @@ export default function Home() {
               <div>
                 <div className="eyebrow">
                   <i />
-                  Operational use cases
+                  Use cases
                 </div>
                 <h2 id="use-cases-title">
                   Built around the questions <span>Kafka teams ask.</span>
                 </h2>
               </div>
               <p>
-                Explore common deployment and troubleshooting workflows, from a producer error to a configuration
-                change or recovery check.
+                From a producer error to a configuration change or recovery check. Each link opens the matching
+                example.
               </p>
             </div>
             <div className="usecase-grid">
@@ -440,19 +489,19 @@ export default function Home() {
                   <span className="uc-icon">
                     <Icon name={item.icon} />
                   </span>
-                  <div className="mini-label">{item.kind}</div>
+                  <div className="uc-kind">{item.kind}</div>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   {item.demo ? (
                     <DemoLink href={item.href} target={item.demo.target} index={item.demo.index}>
                       {item.link}
                       <span className="sr-only">: {item.title}</span>
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">→</span>
                     </DemoLink>
                   ) : (
                     <a href={item.href}>
                       {item.link}
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">→</span>
                     </a>
                   )}
                 </article>
@@ -461,14 +510,11 @@ export default function Home() {
             <div className="scenario-explorer">
               <div className="scenario-explorer-head">
                 <div>
-                  <div className="eyebrow">
-                    <i /> Interactive scenario explorer
-                  </div>
                   <h3>Follow the evidence.</h3>
                 </div>
                 <p>
-                  Choose an illustrative Kafka scenario to see the signals, assessment and next check. These are
-                  examples, not live system activity.
+                  Choose a scenario to see which signals Sariva combines, the assessment and the next check. All
+                  examples on this page use synthetic data, not live system activity.
                 </p>
               </div>
               <EvidenceFlow />
@@ -476,94 +522,101 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 5 · Architecture (A+C lifecycle blueprint) */}
+        {/* 5 · How it works (lifecycle blueprint) */}
         <section className="workflow" id="workflow" aria-labelledby="workflow-title">
           <span id="how-it-works" className="anchor-alias" aria-hidden="true" />
           <div className="wrap">
             <div className="lifecycle">
               <div className="lifecycle-copy">
                 <div className="eyebrow">
-                  <i /> THE INFRASTRUCTURE LIFECYCLE
+                  <i /> How it works
                 </div>
                 <h2 id="workflow-title">
                   Build. Deploy.
                   <br /> <span>Understand.</span>
                 </h2>
                 <p className="lifecycle-lede">
-                  From a deployment request to a live Kafka estate, keep changes reviewable and investigate what
-                  actually happens.
+                  Sariva runs in your environment. It reads the evidence you authorize and proposes changes; people and
+                  your pipeline do the rest.
                 </p>
                 <div className="life-notes">
                   <div>
-                    <b>01</b>
+                    <b>1</b>
                     <div>
-                      <h3>Plan &amp; investigate</h3>
-                      <p>Prepare a Git change or assess operational evidence.</p>
+                      <h3>Sariva plans &amp; investigates</h3>
+                      <p>Reads scoped Kafka metadata, metrics and approved logs. Writes Terraform pull requests.</p>
                     </div>
                   </div>
                   <div>
-                    <b>02</b>
+                    <b>2</b>
                     <div>
-                      <h3>Review &amp; deploy</h3>
-                      <p>Your team approves changes. Your GitOps pipeline applies them.</p>
+                      <h3>Your team approves, your CI applies</h3>
+                      <p>Review and merge happen in Git. Apply runs in your pipeline with your credentials.</p>
                     </div>
                   </div>
                   <div>
-                    <b>03</b>
+                    <b>3</b>
                     <div>
-                      <h3>Verify independently</h3>
+                      <h3>Live state is checked independently</h3>
                       <p>A merged PR is not proof of apply, live configuration or application recovery.</p>
                     </div>
                   </div>
                 </div>
                 <a className="text-link-rich" href="#gitops-demo">
-                  Explore the deployment walkthrough ↗
+                  See all five stages in the deployment walkthrough <span aria-hidden="true">→</span>
                 </a>
-                <p className="illustration-note">Conceptual architecture · no live changes</p>
               </div>
               <LifecycleDiagram />
             </div>
           </div>
         </section>
 
-        {/* 6 · Platform / integrations */}
+        {/* 6 · Platform & integrations */}
         <section className="product-section integration-section" id="integrations" aria-labelledby="integrations-title">
           <div className="wrap">
             <div className="section-head">
               <div>
                 <div className="eyebrow">
                   <i />
-                  Platform context
+                  Platform &amp; integrations
                 </div>
                 <h2 id="integrations-title">
                   Connect the evidence. <span>Keep your workflow.</span>
                 </h2>
               </div>
               <p>
-                Sariva brings Kafka operations and infrastructure change planning together, alongside the tools your
-                teams already use.
+                Sariva works alongside the tools your teams already use. Each integration is labelled with its current
+                early-access status.
               </p>
             </div>
             <div className="integration-grid">
               <article className="focus-cell">
-                <div className="mini-label">Kafka-first</div>
-                <h3>Apache Kafka &amp; streaming infrastructure</h3>
+                <div className="uc-kind">Kafka-first</div>
+                <h3>Confluent Cloud first</h3>
                 <p>
-                  Confluent Cloud is the focus of our demonstrated Kafka workflows. Available operations depend on your
-                  repository, cluster tier, permissions and installation configuration.
+                  Confluent Cloud with GitHub, Terraform, customer CI and New Relic is the most exercised combination
+                  today. No complete deployment path is yet designated as tested. Available operations depend on your
+                  repository, cluster tier, permissions and installation.
                 </p>
                 <a className="text-link-rich" href={DOCS_URL}>
-                  Explore documentation ↗
+                  Explore documentation <span aria-hidden="true">↗</span>
                 </a>
               </article>
               <div className="integration-rows">
                 {integrations.map((item) => (
                   <article key={item.title}>
-                    <Icon name={item.icon} className="icon" />
                     <div>
                       <h3>{item.title}</h3>
-                      <p>{item.body}</p>
+                      <p>{item.role}</p>
                     </div>
+                    <ul className="integration-status">
+                      {item.items.map(([name, status]) => (
+                        <li key={name}>
+                          <span>{name}</span>
+                          <span className="status-chip">{status}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </article>
                 ))}
               </div>
@@ -578,16 +631,16 @@ export default function Home() {
               <div>
                 <div className="eyebrow">
                   <i />
-                  Human control
+                  Enterprise controls
                 </div>
                 <h2 id="control-title">
-                  Evidence first.
+                  Your environment.
                   <br />
-                  <span>People decide.</span>
+                  <span>Your approval.</span>
                 </h2>
                 <p>
-                  Operational intelligence and infrastructure delivery should share the same discipline: appropriate
-                  scope, clear reasoning and explicit approval.
+                  Sariva is designed for teams that need to know where it runs, what it reads, what it can write and who
+                  applies the change.
                 </p>
                 <a className="cta" href={DOCS_URL}>
                   Read the documentation <Icon name="arrow" />
@@ -634,8 +687,14 @@ export default function Home() {
         <section className="final-cta" id="contact" aria-labelledby="contact-title">
           <div className="wrap">
             <div>
-              <h2 id="contact-title">Deploy and operate Kafka with confidence.</h2>
-              <p>AI-powered SRE and infrastructure lifecycle management.</p>
+              <div className="eyebrow">
+                <i /> Early access
+              </div>
+              <h2 id="contact-title">Tell us about your Kafka setup.</h2>
+              <p>
+                Early access is open to Kafka platform, SRE and application teams, starting with Confluent Cloud. Share
+                your environment and the deployment or incident challenges you want to solve.
+              </p>
             </div>
             <a className="cta" href={MAILTO}>
               Request early access <Icon name="arrow" />
@@ -649,6 +708,7 @@ export default function Home() {
           <nav className="foot-links" aria-label="Footer">
             <a href="#gitops">GitOps</a>
             <a href="#sre">AI SRE</a>
+            <a href="#control">Trust</a>
             <a href={DOCS_URL}>Docs</a>
             <a href={MAILTO}>Contact</a>
             <span>© 2026 Sariva Inc.</span>

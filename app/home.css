@@ -719,3 +719,163 @@ to{opacity:1;transform:translateY(0)}
 @media (max-width:760px){
 .sv-site .bp-head .bp-motion{display:none}
 }
+
+/* ---- Consolidated improvement batch (issue #17): positioning, accuracy, evidence, accessibility ---- */
+/* Skip link sits above the sticky header when focused. */
+.sv-site .skip{position:fixed;top:-120px;left:12px;z-index:100;padding:10px 14px;background:#fff;color:#1b2f8f;border:2px solid #2a48f0;border-radius:6px;font-size:14px;font-weight:600;box-shadow:0 6px 18px #0b1a3a30}
+.sv-site .skip:focus{top:12px}
+/* Anchor targets clear the sticky header (80px desktop, 65px ≤760px). The document element is the
+   scroll root, so offsets live on the targets themselves. */
+.sv-site [id]{scroll-margin-top:96px}
+.sv-site .anchor-alias{scroll-margin-top:96px}
+/* Readable small labels. */
+.sv-site .mini-label{font-size:11px;color:#4f6788}
+.sv-site .example-tag{font:11px/1.45 var(--mono);letter-spacing:.2px;text-transform:none;color:#4e6280}
+.sv-site .investigate-head .example-tag{color:#b3c4dc}
+.sv-site .stagehead .right{font:11px var(--mono);letter-spacing:.2px;color:#b3c3da}
+.sv-site .casebar .label{font:12px var(--font);font-weight:600;color:#a9bcd6;letter-spacing:0}
+.sv-site .stagefoot .note{font-size:11px}
+.sv-site .source-cap,.sv-site .outcap{font-size:11px;letter-spacing:1px}
+.sv-site .hub p{font-size:11px}
+.sv-site .signal small{font-size:11px}
+.sv-site .answer .next strong{font-size:11px}
+.sv-site .answer .evidence-list li{font-size:12px}
+.sv-site .answer .next p{font-size:12px}
+.sv-site .answer-link{display:inline-flex;gap:6px;margin-top:8px;font-size:12px;font-weight:600;color:#2a48f0}
+.sv-site .answer-link:hover{text-decoration:underline}
+.sv-site .bp-art .tiny{font-size:11px}
+.sv-site .bp-head .micro{font-size:11px;letter-spacing:.4px;text-transform:none}
+/* Hero: explicit category descriptor, balanced H1, audience. */
+.sv-site .hero-descriptor{font-size:15px;font-weight:600;color:#2a48f0;letter-spacing:-.1px;line-height:1.45;margin-bottom:14px}
+.sv-site .overview-head{align-items:end}
+.sv-site .overview-head h1{font-size:clamp(38px,4.3vw,58px);line-height:1.06;max-width:760px}
+.sv-site .overview-head h1 span{display:block}
+.sv-site .hero-audience{font-size:13px;line-height:1.55;color:#40536e;margin:-6px 0 18px;padding-left:10px;border-left:2px solid #22d3ee}
+.sv-site .overview-index{font:600 12px/1.4 var(--font);letter-spacing:0;text-transform:none;color:#c2d2ea}
+.sv-site .overview-scope{font:12px/1.5 var(--font);letter-spacing:0;text-transform:none;color:#b3c5df}
+.sv-site .overview-highlight-grid li{font-size:13.5px;line-height:1.45}
+/* Catalog: path + status chips and notes. */
+.sv-site .catalog-scope{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:11px;font-weight:500}
+.sv-site .catalog-path{font-size:12px;font-weight:600;color:#2b3f62}
+.sv-site .status-chip{display:inline-block;font-size:11.5px;line-height:1.35;font-weight:550;color:#1f4f7a;background:#e8f6fb;border:1px solid #bfe3f0;border-radius:4px;padding:3px 7px}
+.sv-site .catalog-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:14px}
+.sv-site .catalog-note{margin:0}
+.sv-site .catalog-note strong{color:#21334f}
+/* GitOps: mobile select, comparison table. */
+.sv-site .demo-selector-mobile{display:none}
+.sv-site .mono{font-family:var(--mono)}
+.sv-site .compare{border:1px solid #dce4f0;border-radius:8px;overflow:hidden}
+.sv-site .compare table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.sv-site .compare caption{caption-side:top;text-align:left;font:11px/1.4 var(--mono);color:#4f6788;padding:9px 12px;background:#f6f8fc;border-bottom:1px solid #e3e9f2}
+.sv-site .compare th,.sv-site .compare td{padding:9px 12px;text-align:left;vertical-align:top;border-top:1px solid #e9eef5;overflow-wrap:anywhere}
+.sv-site .compare thead th{font-size:11px;font-weight:600;color:#4f6788;border-top:0;background:#fbfcfe}
+.sv-site .compare thead th:first-child,.sv-site .compare tbody th{width:22%}
+.sv-site .compare thead th:last-child{width:92px}
+.sv-site .compare tbody th{font-weight:600;color:#203450;font-size:12px}
+.sv-site .compare td{color:#203450;font-family:var(--mono);font-size:12px}
+.sv-site .compare td.gap{color:#8a5a1f}
+.sv-site .cmp{display:inline-block;font:11px/1.3 var(--font);font-weight:600;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.sv-site .cmp-match{color:#16603e;background:#e3f6ec}
+.sv-site .cmp-missing{color:#7a4d19;background:#fff1d9}
+.sv-site .cmp-unknown{color:#4b5c75;background:#edf1f6}
+/* SRE: window bar, compact charts, comparison table. */
+.sv-site .chart-window{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:12px/1.4 var(--mono);color:#c3d3ea;padding-bottom:11px;border-bottom:1px solid #263b57;margin-bottom:12px}
+.sv-site .chart-synthetic{color:#f0c99c}
+.sv-site .chart-block+.chart-block{margin-top:14px;padding-top:12px;border-top:1px dashed #2a405d}
+.sv-site .chart-top h3{margin-top:0;font-size:16px}
+.sv-site .chart-unit{font-size:12px}
+.sv-site .chart-frame svg{margin-top:8px}
+.sv-site .chart-block.small svg{max-height:175px}
+.sv-site .chart-compact{display:none!important}
+.sv-site .chart-legend{font-size:12px}
+.sv-site .incident-table{margin-top:14px;background:#111f34;border:1px solid #2c425e;border-radius:6px;overflow:hidden}
+.sv-site .incident-table table{width:100%;border-collapse:collapse;font-size:13px}
+.sv-site .incident-table th,.sv-site .incident-table td{padding:9px 11px;text-align:left;border-top:1px solid #253a55;color:#e5eefc}
+.sv-site .incident-table thead th{border-top:0;font:12px var(--mono);color:#a9bdd8;font-weight:500}
+.sv-site .incident-table tbody th{font-weight:600}
+.sv-site .incident-table td:nth-child(3){color:#b9efd3}
+.sv-site .incident-table p{font-size:12px;line-height:1.5;color:#a9bdd8;padding:9px 11px;border-top:1px solid #253a55}
+.sv-site .incident-evidence small{font-size:12px}
+.sv-site .answer-disclaimer{font-size:12px}
+.sv-site .sub-label{font:600 13px/1.4 var(--font);color:#2b3f62;letter-spacing:0}
+/* Use cases: plain-case kind labels. */
+.sv-site .uc-kind{font-size:12px;font-weight:600;color:#3d5a92}
+.sv-site .usecase-grid a{font-size:13px}
+/* Integrations with status. */
+.sv-site .integration-rows article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:12px 22px;align-items:start}
+.sv-site .integration-status{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sv-site .integration-status li{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#1d2f4c}
+.sv-site .integration-status .status-chip{align-self:flex-start}
+/* Controls: six items. */
+.sv-site .control-items{gap:20px 26px}
+/* Final CTA: clearer next action. */
+.sv-site .final-cta{padding:60px 0;background:radial-gradient(ellipse at 85% 0%,#1d3d8a55,transparent 60%),#07111f}
+.sv-site .final-cta .eyebrow{color:#9fc0e6;margin-bottom:12px}
+.sv-site .final-cta h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.9px}
+.sv-site .final-cta p{font-size:15px;max-width:640px;margin-top:10px}
+.sv-site .final-cta .cta{padding:15px 22px;font-size:15px}
+@media(max-width:1100px){
+.sv-site .navlinks{gap:16px}
+}
+@media(max-width:1050px){
+.sv-site .integration-rows article{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+.sv-site .catalog-notes{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+.sv-site [id],.sv-site .anchor-alias{scroll-margin-top:78px}
+.sv-site .hero-descriptor{font-size:14px;margin-bottom:10px}
+.sv-site .overview-head h1{font-size:clamp(32px,8.6vw,44px);line-height:1.1}
+.sv-site .hero-audience{font-size:13px;margin:-4px 0 16px}
+.sv-site .overview-index,.sv-site .overview-scope{font-size:12px}
+.sv-site .overview-highlight-grid li{font-size:13px}
+.sv-site .demo-top .example-tag,.sv-site .investigate-head .example-tag{font-size:11px;max-width:150px}
+.sv-site .demo-selector{display:none}
+.sv-site .demo-selector-mobile{display:flex;flex-direction:column;gap:6px;padding:12px;background:#f8faff;border-bottom:1px solid #e0e6ef}
+.sv-site .demo-selector-mobile label{font:12px var(--mono);color:#40536e}
+.sv-site .demo-selector-mobile select{font:600 15px var(--font);color:#1d2f4c;min-height:44px;padding:8px 10px;border:1px solid #b8c6e4;border-radius:6px;background:#fff}
+.sv-site .demo-selector-mobile select:focus-visible{outline:3px solid #2a48f0;outline-offset:2px}
+.sv-site .deploy-step strong{font-size:11px}
+.sv-site .step-no{font-size:11px}
+.sv-site .state-tag{font-size:11px}
+.sv-site .event-status{font-size:11px}
+.sv-site .event-row p{font-size:12px}
+.sv-site .demo-actions .mini-label{font-size:11px}
+.sv-site .demo-actions .cta,.sv-site .text-action{font-size:12px}
+.sv-site .compare th,.sv-site .compare td{padding:8px 7px}
+.sv-site .compare thead th:first-child,.sv-site .compare tbody th{width:25%}
+.sv-site .compare thead th:last-child{width:74px}
+.sv-site .compare td,.sv-site .compare tbody th{font-size:11.5px}
+.sv-site .cmp{font-size:11px;padding:3px 4px}
+.sv-site .chart-wide{display:none!important}
+.sv-site .chart-compact{display:block!important}
+.sv-site .chart-top .mini-label,.sv-site .chart-unit{font-size:11px}
+.sv-site .chart-window{font-size:11px}
+.sv-site .chart-legend{font-size:12px}
+.sv-site .incident-table th,.sv-site .incident-table td{padding:8px 6px;font-size:12px}
+.sv-site .stagehead .right{font-size:11px}
+.sv-site .case{font-size:12px}
+.sv-site .bp-head .micro{font-size:11px}
+.sv-site .bp-foot .key span,.sv-site .bp-foot .caption{font-size:11px}
+.sv-site .final-cta{padding:40px 0}
+.sv-site .final-cta h2{font-size:25px}
+.sv-site .final-cta p{font-size:14px}
+}
+.sv-site .overview-head{align-items:center}
+.sv-site .incident-layout{align-items:start}
+.sv-site .incident-answer{position:sticky;top:96px}
+@media(max-width:900px){.sv-site .incident-answer{position:static}}
+@media(max-width:760px){
+/* Stack the comparison rows on phones so identifiers never break mid-word. */
+.sv-site .compare thead{display:none}
+.sv-site .compare table,.sv-site .compare tbody{display:block}
+.sv-site .compare tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:9px 10px;border-top:1px solid #e9eef5}
+.sv-site .compare tbody tr:first-child{border-top:0}
+.sv-site .compare tbody th,.sv-site .compare td{display:block;width:auto!important;padding:0;border:0;font-size:12.5px}
+.sv-site .compare tbody th{grid-column:1;grid-row:1}
+.sv-site .compare td:last-child{grid-column:2;grid-row:1;justify-self:end}
+.sv-site .compare td[data-label]{grid-column:1/-1;overflow-wrap:break-word;word-break:normal}
+.sv-site .compare td[data-label]::before{content:attr(data-label) ": ";font:11px var(--font);color:#5a6f8f}
+}
+@media(max-width:760px){.sv-site .compare caption{display:block;width:100%}}

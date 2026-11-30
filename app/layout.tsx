@@ -26,24 +26,24 @@ const structuredData = {
 
 export const metadata: Metadata = {
   icons: { icon: "/sariva-favicon.svg" },
-  title: "Sariva — AI-powered SRE for Kafka and streaming infrastructure",
+  title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
   description:
-    "Sariva helps Kafka, platform and SRE teams investigate incidents from operational evidence, understand application health, and prepare GitOps changes that people review and approve. Request early access.",
+    "Deploy with control. Operate with evidence. Sariva helps Kafka platform engineers, SREs and application teams plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence. Your team controls approval and apply. Early access.",
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Sariva — AI-powered SRE for Kafka and streaming infrastructure",
+    title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
     description:
-      "Evidence-led Kafka incident investigation, application health context, and GitOps changes that your team reviews and approves. Request early access.",
+      "Deploy with control. Operate with evidence. Plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence. Your team controls approval and apply.",
     url: "/",
     siteName: "Sariva",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sariva — AI-powered SRE for Kafka and streaming infrastructure",
+    title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
     description:
-      "Evidence-led Kafka incident investigation and GitOps changes that your team reviews and approves.",
+      "Deploy with control. Operate with evidence. Reviewable Confluent Cloud changes and evidence-led Kafka incident investigation.",
   },
 };
 

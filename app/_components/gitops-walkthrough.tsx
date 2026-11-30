@@ -3,7 +3,11 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
-/** Every value below is synthetic, for a local illustrative walkthrough only. */
+/**
+ * Every value below is synthetic, for a local illustrative walkthrough only. PR numbers,
+ * revisions and run IDs are invented so a reader can trace one change across stages; they are
+ * not records from a real repository, pipeline or Kafka cluster.
+ */
 type DeploymentExample = {
   label: string;
   title: string;
@@ -17,11 +21,20 @@ type DeploymentExample = {
   observed: string;
   read: string;
   check: string;
-  /** Whether the fictional example has matching apply evidence. */
-  matched: boolean;
+  /** Example repository path: Sariva's Terraform scaffold or an adopted existing repository. */
+  path: "scaffold" | "adopted";
+  pr: string;
+  /** Approved revision, or the proposed head revision when not approved. */
+  rev: string;
+  /** Synthetic apply run ID when the example has a matching apply record. */
+  run?: string;
+  /** Optional request facts replacing the default environment/resource/intent rows. */
+  requestFacts?: [string, string][];
   /** Scaffold example that stops at a reviewable proposal. */
   proposalOnly?: boolean;
 };
+
+const REPO = { adopted: "example-org/kafka-platform", scaffold: "example-org/kafka-scaffold" };
 
 const examples: DeploymentExample[] = [
   {
@@ -37,7 +50,10 @@ const examples: DeploymentExample[] = [
     observed: "Topic present · 3 partitions · 7 days",
     read: "Kafka topic metadata and configuration",
     check: "Check naming, environment, partition count and retention policy.",
-    matched: true,
+    path: "adopted",
+    pr: "#214",
+    rev: "3f9c2a1",
+    run: "apply-8841",
   },
   {
     label: "Change retention",
@@ -48,26 +64,37 @@ const examples: DeploymentExample[] = [
     config: "7 → 14 days",
     before: "7 days",
     diff: ["  topic: orders.events.v1", "- retention_ms: 604800000", "+ retention_ms: 1209600000"],
-    desired: "14 days",
-    observed: "14 days",
+    desired: "retention = 14 days",
+    observed: "retention = 14 days",
     read: "Kafka topic retention setting",
     check: "Review storage impact and retention policy. Reversing retention cannot restore expired records.",
-    matched: false,
+    path: "adopted",
+    pr: "#215",
+    rev: "7b41e0d",
   },
   {
     label: "Service account",
     title: "Create an application service account",
-    request: "Create orders-producer-sa for the orders application in the test environment.",
+    request: "Create orders-producer-sa for the orders application, which runs in the test environment.",
     resource: "orders-producer-sa",
     change: "Service account creation",
-    config: "Application identity",
+    config: "Organization-wide identity · no grants",
     before: "Account absent",
     diff: ["+ service_account: orders-producer-sa", "+ description: Orders producer identity"],
     desired: "Service account exists",
     observed: "Service account exists",
     read: "Service account metadata",
-    check: "Confirm the application owner and identity. Creating an account does not itself grant Kafka access.",
-    matched: true,
+    check:
+      "Confirm the application owner and identity. A service account is an organization-wide identity; creating it grants no Kafka access. Scope grants separately.",
+    path: "adopted",
+    pr: "#216",
+    rev: "c08d5f2",
+    run: "apply-8853",
+    requestFacts: [
+      ["Workload environment", "test"],
+      ["Identity scope", "Organization-wide service account"],
+      ["Grants", "None · added separately (ACL or RBAC)"],
+    ],
   },
   {
     label: "Kafka API key",
@@ -78,12 +105,15 @@ const examples: DeploymentExample[] = [
     config: "Kafka scope · existing account",
     before: "Key entry absent",
     diff: ["+ api_key: orders-producer-test", "+ owner: orders-producer-sa", "+ scope: kafka", "+ cluster: test-kafka"],
-    desired: "Kafka-scoped key associated with account",
+    desired: "Kafka-scoped key for orders-producer-sa",
     observed: "Key metadata matches account and cluster",
     read: "Authorized API key metadata (no secret)",
     check:
       "Confirm the account, target cluster and key scope. Customer Terraform creates and stores the secret; never display key values.",
-    matched: true,
+    path: "adopted",
+    pr: "#217",
+    rev: "91ae6b4",
+    run: "apply-8860",
   },
   {
     label: "Topic ACL",
@@ -106,7 +136,10 @@ const examples: DeploymentExample[] = [
     read: "Authorized Kafka ACL read",
     check:
       "Confirm the real producer identity, intended destination and least-privilege scope. Avoid blanket grants.",
-    matched: true,
+    path: "adopted",
+    pr: "#218",
+    rev: "5d2f7c9",
+    run: "apply-8872",
   },
   {
     label: "RBAC binding",
@@ -123,7 +156,10 @@ const examples: DeploymentExample[] = [
     read: "Authorized role-binding metadata",
     check:
       "Confirm the cluster tier supports the role and the identity and group scope are correct. Basic clusters use ACLs for topic and group access.",
-    matched: true,
+    path: "adopted",
+    pr: "#219",
+    rev: "e6a03b8",
+    run: "apply-8879",
   },
   {
     label: "New cluster",
@@ -135,10 +171,13 @@ const examples: DeploymentExample[] = [
     before: "Cluster not declared",
     diff: ["+ environment: test", "+ cluster: analytics-test", "+ type: STANDARD"],
     desired: "Standard Kafka cluster in test",
-    observed: "Live state not established",
-    read: "Cluster inventory would be checked after apply",
-    check: "Confirm the scaffold, environment, cloud/region, tier and cost before opening a reviewable change.",
-    matched: false,
+    observed: "Not established",
+    read: "Cluster inventory would be checked after an apply",
+    check:
+      "Confirm the environment, cloud/region, tier and cost before review. Unknowns: region, networking and cost approval.",
+    path: "scaffold",
+    pr: "#41",
+    rev: "b27d9e3",
     proposalOnly: true,
   },
 ];
@@ -147,7 +186,7 @@ const stageNav = [
   { name: "Request", hint: "Define the change" },
   { name: "Proposal", hint: "Inspect the Git diff" },
   { name: "Team review", hint: "Approval and merge" },
-  { name: "Pipeline", hint: "Check apply evidence" },
+  { name: "Pipeline", hint: "Match the apply record" },
   { name: "Verify", hint: "Inspect live Kafka state" },
 ];
 
@@ -201,16 +240,60 @@ function Events({ rows }: { rows: EventRow[] }) {
   );
 }
 
+type CompareState = "match" | "missing" | "unknown";
+/** [field, left value, right value, state] */
+type CompareRow = [string, string, string, CompareState];
+
+const compareText: Record<CompareState, string> = { match: "Matches", missing: "Not found", unknown: "Unknown" };
+
+/** Two-column evidence comparison, e.g. approved change vs. apply record. */
+function Compare({ left, right, rows, caption }: { left: string; right: string; rows: CompareRow[]; caption: string }) {
+  return (
+    <div className="compare">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">{left}</th>
+            <th scope="col">{right}</th>
+            <th scope="col">
+              <span className="sr-only">Comparison</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([field, a, b, state]) => (
+            <tr key={field}>
+              <th scope="row">{field}</th>
+              <td data-label={left}>{a}</td>
+              <td data-label={right} className={state === "match" ? undefined : "gap"}>
+                {b}
+              </td>
+              <td>
+                <span className={`cmp cmp-${state}`}>{compareText[state]}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function stagesFor(e: DeploymentExample): Stage[] {
-  const ok = e.matched;
+  const ok = !!e.run;
   const po = !!e.proposalOnly;
+  const repo = REPO[e.path];
+  const pathLabel = e.path === "scaffold" ? "Sariva Terraform scaffold" : "Adopted repository";
+  const prRef = `PR ${e.pr}`;
   return [
     {
-      label: "01 / Infrastructure request",
+      label: "Step 1 · Request",
       title: e.title,
       status: "Request captured",
       summary:
-        "Check the intended resource, environment and repository context before preparing a reviewable change.",
+        "A natural-language request from your configured chat or API context. Check the intended resource, environment and repository before a change is prepared.",
       content: (
         <>
           <div className="request-box">
@@ -218,28 +301,35 @@ function stagesFor(e: DeploymentExample): Stage[] {
             <p>“{e.request}”</p>
           </div>
           <Facts
-            rows={[
-              ["Environment", "Test"],
-              ["Resource", e.resource],
-              ["Intent", e.change],
-            ]}
+            rows={
+              e.requestFacts ?? [
+                ["Environment", "test"],
+                ["Resource", e.resource],
+                ["Intent", e.change],
+              ]
+            }
           />
+          <p className="code-note">
+            Path: {pathLabel} · <span className="mono">{repo}</span>
+          </p>
         </>
       ),
       nextTitle: "What to check",
       next: e.check,
     },
     {
-      label: "02 / Proposed change",
+      label: "Step 2 · Proposal",
       title: "Review the configuration diff",
       status: "Awaiting approval",
-      summary: "Inspect the proposed change to infrastructure configuration. This is not a live update.",
+      summary: `Sariva opens ${prRef} with the proposed change. Nothing in Kafka changes at this stage.`,
       content: (
         <>
           <div className="code-window">
             <div className="code-top">
-              <span>Example Git diff</span>
-              <span>Configuration</span>
+              <span>
+                {repo} · {prRef}
+              </span>
+              <span>rev {e.rev}</span>
             </div>
             <pre aria-label={`Example Git diff for ${e.resource}`}>
               {e.diff.map((line, i) => (
@@ -250,14 +340,12 @@ function stagesFor(e: DeploymentExample): Stage[] {
               ))}
             </pre>
           </div>
-          <p className="code-note">
-            Simplified illustrative configuration; not executable Terraform or an actual product response.
-          </p>
+          <p className="code-note">Simplified example, not executable Terraform. PR and revision IDs are synthetic.</p>
           <Facts
             rows={[
-              ["Target", "Test"],
+              ["Target", `test · ${pathLabel.toLowerCase()}`],
               ["Requested change", e.config],
-              ["Git state", "Proposed, not merged"],
+              ["Git state", `${prRef} open · rev ${e.rev}`],
             ]}
           />
         </>
@@ -266,82 +354,92 @@ function stagesFor(e: DeploymentExample): Stage[] {
       next: e.check,
     },
     {
-      label: "03 / Human review",
+      label: "Step 3 · Team review",
       title: "Separate approval from execution",
-      status: po ? "Example PR awaits review" : "Example PR merged",
+      status: po ? `${prRef} awaits review` : `${prRef} merged`,
       summary: po
-        ? "This fictional scaffold example stops at a reviewable PR. There is no established merge or deployment."
-        : "In this fictional example, the proposal was approved, the PR was opened and the team merged it. Merge alone does not prove an infrastructure change.",
+        ? "This scaffold proposal stops at a reviewable PR. It has not been approved, merged or applied."
+        : `Your team approved rev ${e.rev} and merged ${prRef}. Merge records intent; it does not prove a change reached Kafka.`,
       content: (
         <Events
           rows={[
-            ["Proposed Git change", `${e.change} · ${e.resource}`, "Prepared"],
-            ["Approval to open PR", "Example authorization recorded", "Authorized"],
-            ["Git merge", po ? "Awaiting team review" : "Merged in example repository", po ? "Pending" : "Merged", po],
-            ["Pipeline execution", "No apply established by the PR", "Unverified", true],
+            ["Pull request", `${prRef} · ${repo}`, "Opened"],
+            [
+              "Team approval",
+              po ? "No approval recorded" : `Approved at rev ${e.rev}`,
+              po ? "Pending" : "Approved",
+              po,
+            ],
+            ["Git merge", po ? "Awaiting team review" : `Merged rev ${e.rev} to main`, po ? "Pending" : "Merged", po],
+            ["Pipeline apply", "Not established by the PR", "Unverified", true],
           ]}
         />
       ),
       nextTitle: "What merge does not prove",
-      next: "Review and merge record repository intent. Check a matching successful pipeline apply before concluding deployment occurred.",
+      next: "Merge records repository intent. Look for a pipeline apply that matches this revision and environment before concluding a deployment occurred.",
     },
     {
-      label: "04 / Pipeline evidence",
-      title: ok ? "Inspect the apply record" : po ? "Deployment evidence unavailable" : "A green plan is not an apply",
-      status: ok ? "Example apply recorded" : "Apply unverified",
+      label: "Step 4 · Pipeline",
+      title: ok ? "Match the apply record" : po ? "Not executed" : "No matching apply record",
+      status: ok ? `Apply ${e.run} matches` : po ? "Proposal only" : "Apply unverified",
       summary: ok
-        ? "In this fictional walkthrough, the pipeline reports a successful apply matching the approved repository, revision and environment. Resource state still needs an independent check."
+        ? `Your CI reports run ${e.run}. Its repository, revision, environment and resource match the approved change.`
         : po
-          ? "The scaffold example has only a proposed PR. No matching apply record is established."
-          : "This fictional example has a successful plan after merge, but no matching apply record.",
+          ? "The proposal was never approved, so there is no plan or apply to compare."
+          : `The pipeline exposes no apply record for rev ${e.rev}. Apply stays unverified: not assumed failed, not assumed done.`,
       content: (
-        <Events
+        <Compare
+          caption={`Approved change vs. apply record for ${e.resource} (synthetic)`}
+          left={po ? "Proposed (not approved)" : `Approved · ${prRef}`}
+          right={ok ? `Apply record · ${e.run}` : "Apply record"}
           rows={[
-            ["Git PR", po ? "Awaiting review" : "Example PR merged", po ? "Pending" : "Merged", po],
+            ["Repository", repo, ok ? repo : "—", ok ? "match" : po ? "unknown" : "missing"],
+            ["Revision", e.rev, ok ? e.rev : "—", ok ? "match" : po ? "unknown" : "missing"],
+            ["Environment", "test", ok ? "test" : "—", ok ? "match" : po ? "unknown" : "missing"],
+            ["Resource", e.resource, ok ? e.resource : "—", ok ? "match" : po ? "unknown" : "missing"],
             [
-              "Terraform plan",
-              po ? "No plan result established" : "Synthetic plan reports intended changes",
-              po ? "Unverified" : "Plan passed",
-              po,
+              "Outcome",
+              po ? "Not approved" : "Merged",
+              ok ? "Apply succeeded" : po ? "Not executed" : "No record",
+              ok ? "match" : po ? "unknown" : "missing",
             ],
-            [
-              "Terraform apply",
-              ok ? "Example successful apply matches approved revision and environment" : "No matching apply evidence available",
-              ok ? "Apply recorded" : "Unverified",
-              !ok,
-            ],
-            ["Resource state", "Independent check required", "Unknown", true],
           ]}
         />
       ),
       nextTitle: "Next evidence",
-      next: "Check the apply record for the exact repository, revision and environment, then inspect the resource independently. If CI access is unavailable, keep apply status unverified.",
+      next: ok
+        ? "The apply record says what the pipeline did, not what Kafka now holds. Inspect the resource independently."
+        : po
+          ? "Unknowns remain: approval, region and networking choices, cost, plan output and any apply."
+          : "If CI evidence is unavailable or not authorized, keep apply unverified. Inspect live state as a separate fact.",
     },
     {
-      label: "05 / Independent verification",
+      label: "Step 5 · Verify",
       title: "Inspect the target resource",
-      status: ok ? "Example live state matches" : po ? "Live state unverified" : "Live state observed · apply unverified",
+      status: ok ? "Apply and live state agree" : po ? "Live state not established" : "Live state observed · apply unverified",
       summary: ok
-        ? "In this fictional example, an independent resource check matches the requested configuration. Apply evidence and observed state are separate facts."
+        ? `An independent read of Kafka matches the requested state, alongside apply ${e.run} for rev ${e.rev}. Two separate facts agree.`
         : po
-          ? "The scaffold proposal alone establishes no live resource. The next check would inspect the actual target environment."
-          : "The fictional live-state check shows the requested setting. It does not establish how or when the change was applied.",
+          ? "No cluster exists from this proposal. The next check would inspect the target environment after an approved apply."
+          : "Kafka shows the requested setting, but no matching apply record explains how or when it changed.",
       content: (
         <>
-          <Facts
+          <Compare
+            caption={`Requested vs. independently observed state for ${e.resource} (synthetic)`}
+            left="Requested"
+            right="Observed in Kafka"
             rows={[
-              ["Previously observed", e.before],
-              ["Requested state", e.desired],
-              ["Example observed state", e.observed],
+              ["Resource", e.resource, po ? "Not established" : e.resource, po ? "unknown" : "match"],
+              ["State", e.desired, e.observed, po ? "unknown" : "match"],
             ]}
           />
           <Events
             rows={[
-              ["Independent evidence", e.read, po ? "Unverified" : "Matches intent", po],
+              ["Independent read", `${e.read} · previously: ${e.before}`, po ? "Not run" : "Observed", po],
               [
                 "Apply record",
-                ok ? "Matching example apply record available" : "No matching pipeline apply evidence",
-                ok ? "Apply recorded" : "Unverified",
+                ok ? `${e.run} · rev ${e.rev} · test · succeeded` : po ? "No apply executed" : `None found for rev ${e.rev}`,
+                ok ? "Matches" : "Unverified",
                 !ok,
               ],
             ]}
@@ -350,10 +448,10 @@ function stagesFor(e: DeploymentExample): Stage[] {
       ),
       nextTitle: "A grounded conclusion",
       next: ok
-        ? "In this simulated example, matching apply evidence and observed resource state support the change. Application health is a separate check."
+        ? "Matching apply evidence and observed state support the change. Application health is a separate check."
         : po
-          ? "No deployment or live resource has been established in this example. Do not claim success."
-          : "The requested setting is present in this example; apply is still unverified. Do not attribute the live state to the PR without matching evidence.",
+          ? "No deployment or live resource exists in this example. Do not claim success."
+          : "The setting is live, but do not attribute it to the PR without matching apply evidence.",
     },
   ];
 }
@@ -376,7 +474,21 @@ export function GitOpsWalkthrough() {
         <div className="demo-title">
           <Icon name="git" className="icon" /> <strong>From intent to infrastructure</strong>
         </div>
-        <div className="example-tag">Interactive example · synthetic data</div>
+        <div className="example-tag">Illustrative example · synthetic data</div>
+      </div>
+      <div className="demo-selector-mobile">
+        <label htmlFor="gitops-example-select">Explore a resource</label>
+        <select
+          id="gitops-example-select"
+          value={exampleIndex}
+          onChange={(event) => selectExample(Number(event.target.value))}
+        >
+          {examples.map((item, i) => (
+            <option key={item.label} value={i}>
+              {item.label}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="demo-selector" role="group" aria-label="Choose deployment example">
         <span>Explore a resource</span>
@@ -414,7 +526,7 @@ export function GitOpsWalkthrough() {
             </button>
           ))}
           <p className="demo-side-note">
-            <Icon name="shield" className="icon" /> This walkthrough does not connect to Git, Kafka or a deployment
+            <Icon name="shield" className="icon" /> Synthetic walkthrough. It does not connect to Git, Kafka or a
             pipeline.
           </p>
         </div>

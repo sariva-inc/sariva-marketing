@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { MotionButton, useDemo } from "./demo-state";
 import { Icon } from "./icons";
 
@@ -38,13 +39,13 @@ export const evidenceCases: EvidenceCase[] = [
     label: "Rising lag",
     metric: "Consumer lag rises",
     log: "Processing warnings",
-    conf: "Consumer rate unknown",
+    conf: "Earlier window missing",
     wave: "M1 24l8-1 7-3 7-1 7-7 7-4 9-5",
     finding: "Find where lag is building.",
     result: "Rising lag means arrivals outpace processing. It does not establish why.",
-    e1: "The example shows a growing backlog.",
-    e2: "A comparable processing-rate window is missing.",
-    next: "Compare input and processing rates over the same time window.",
+    e1: "Backlog grows across the example window.",
+    e2: "No earlier healthy window to compare rates against.",
+    next: "Compare input and processing rates with a comparable healthy window.",
   },
   {
     label: "Zero lag",
@@ -61,14 +62,14 @@ export const evidenceCases: EvidenceCase[] = [
   {
     label: "Deploy a topic",
     metric: "Create orders.events.v1",
-    log: "Production settings in Git",
-    conf: "3 partitions · RF 3",
+    log: "Repository and environment: test",
+    conf: "3 partitions · 7-day retention",
     wave: "M1 23h10V15h12V7h23",
     finding: "Propose a Kafka topic.",
     result: "A deployment request becomes a reviewable infrastructure change, not an unapproved live action.",
-    e1: "Example topic settings: 3 partitions, replication factor 3.",
-    e2: "Proposed Git change awaits team review.",
-    next: "Review and approve the change before your GitOps pipeline applies it.",
+    e1: "Request names the topic, environment and settings.",
+    e2: "Output is a pull request for your team, not a live change.",
+    next: "Your team reviews; your CI applies. Follow every stage in the deployment walkthrough.",
     deploy: true,
   },
 ];
@@ -76,16 +77,75 @@ export const evidenceCases: EvidenceCase[] = [
 const sourceTitles = ["Kafka metrics", "Application logs", "Configuration"];
 const deploySourceTitles = ["Deployment intent", "Repository context", "Proposed configuration"];
 
-const WIRE_TOP = "M254 90 H310 Q339 90 353 119 T405 157 H440";
-const WIRE_MID = "M254 173H440";
-const WIRE_LOW = "M254 256 H310 Q339 256 353 213 T405 173 H440";
-const WIRE_OUT = "M592 157H650Q679 157 701 177 H834";
+type Geometry = {
+  w: number;
+  h: number;
+  cx: number;
+  cy: number;
+  r: number;
+  wires: string[];
+  out: string;
+  joints: [number, number][];
+};
+
+/** Smooth horizontal S-curve between two points. */
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const mx = (x1 + x2) / 2;
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}C${mx.toFixed(1)} ${y1.toFixed(1)} ${mx.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+};
+
+/**
+ * Measures the rendered signal cards, hub disc and answer card so every wire starts on a
+ * card edge and ends on the disc edge at any desktop width (the wires are hidden ≤760px).
+ */
+function useWireGeometry(scenario: number) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const [geo, setGeo] = useState<Geometry | null>(null);
+
+  useLayoutEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const measure = () => {
+      const box = scene.getBoundingClientRect();
+      const disc = scene.querySelector(".hubdisc")?.getBoundingClientRect();
+      const answer = scene.querySelector(".answer")?.getBoundingClientRect();
+      const signals = Array.from(scene.querySelectorAll(".signal")).map((el) => el.getBoundingClientRect());
+      if (!disc || !answer || signals.length !== 3 || box.width === 0) return;
+      const cx = disc.left + disc.width / 2 - box.left;
+      const cy = disc.top + disc.height / 2 - box.top;
+      const r = disc.width / 2;
+      const offsets = [-r * 0.42, 0, r * 0.42];
+      const wires = signals.map((sig, i) => {
+        const x1 = sig.right - box.left;
+        const y1 = sig.top + sig.height / 2 - box.top;
+        const y2 = cy + offsets[i];
+        const x2 = cx - Math.sqrt(r * r - offsets[i] * offsets[i]);
+        return curve(x1, y1, x2, y2);
+      });
+      const ax = answer.left - box.left;
+      const ay = Math.min(answer.top - box.top + 60, answer.bottom - box.top - 20);
+      const out = curve(cx + r, cy, ax, ay);
+      const joints: [number, number][] = signals.map((sig) => [sig.right - box.left, sig.top + sig.height / 2 - box.top]);
+      joints.push([ax, ay]);
+      setGeo({ w: box.width, h: box.height, cx, cy, r, wires, out, joints });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scene);
+    scene.querySelectorAll(".signal, .hubdisc, .answer").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+    // The answer card is re-keyed per scenario, so re-measure and re-observe on change.
+  }, [scenario]);
+
+  return { sceneRef, geo };
+}
 
 export function EvidenceFlow() {
   const { evidenceCase: index, setEvidenceCase } = useDemo();
   const item = evidenceCases[index];
   const deploy = !!item.deploy;
   const titles = deploy ? deploySourceTitles : sourceTitles;
+  const { sceneRef, geo } = useWireGeometry(index);
 
   return (
     <div className="stage" id="investigation">
@@ -94,52 +154,47 @@ export function EvidenceFlow() {
           <Icon name="pulse" /> Kafka deployment &amp; operations
         </div>
         <div className="right">
-          ILLUSTRATIVE EXAMPLE <MotionButton className="motion" />
+          Illustrative example <MotionButton className="motion" label="evidence flow" />
         </div>
       </div>
-      <div className="scene">
-        <svg aria-hidden="true" className="wires" preserveAspectRatio="none" viewBox="0 0 1248 352">
-          <defs>
-            <radialGradient id="sv-rad">
-              <stop stopColor="#79adf5" stopOpacity=".15" />
-              <stop offset="1" stopColor="#79adf5" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="516" cy="157" fill="url(#sv-rad)" r="190" />
-          <g className="orbit">
-            <circle cx="516" cy="157" r="113" />
-            <circle cx="516" cy="157" r="134" />
-            <circle cx="516" cy="157" r="155" strokeDasharray="2 8" />
-            <path d="M516 5v44m0 216v52M370 157h-47m339 0h47M409 50l-25-25m240 240 25 25M409 264l-25 25M623 50l25-25" />
-          </g>
-          <g className="wire">
-            <path d={WIRE_TOP} />
-            <path d={WIRE_MID} />
-            <path d={WIRE_LOW} />
-            <path d={WIRE_OUT} />
-            <path d="M592 165H654Q680 165 702 185H834" opacity=".32" />
-          </g>
-          <g className="beam">
-            <path d={WIRE_TOP} />
-          </g>
-          <g className="beam b2">
-            <path d={WIRE_MID} />
-          </g>
-          <g className="beam b3">
-            <path d={WIRE_LOW} />
-          </g>
-          <g className="beam out">
-            <path d={WIRE_OUT} />
-          </g>
-          <g fill="#789fd9">
-            <circle cx="310" cy="90" r="2" />
-            <circle cx="310" cy="256" r="2" />
-            <circle cx="310" cy="173" r="2" />
-            <circle cx="701" cy="177" r="2" />
-          </g>
-        </svg>
+      <div className="scene" ref={sceneRef}>
+        {geo ? (
+          <svg aria-hidden="true" className="wires" viewBox={`0 0 ${geo.w} ${geo.h}`}>
+            <defs>
+              <radialGradient id="sv-rad">
+                <stop stopColor="#79adf5" stopOpacity=".15" />
+                <stop offset="1" stopColor="#79adf5" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx={geo.cx} cy={geo.cy} fill="url(#sv-rad)" r={geo.r * 2.4} />
+            <g className="orbit">
+              <circle cx={geo.cx} cy={geo.cy} r={geo.r + 36} />
+              <circle cx={geo.cx} cy={geo.cy} r={geo.r + 57} />
+              <circle cx={geo.cx} cy={geo.cy} r={geo.r + 78} strokeDasharray="2 8" />
+            </g>
+            <g className="wire">
+              {geo.wires.map((d) => (
+                <path key={d} d={d} />
+              ))}
+              <path d={geo.out} />
+            </g>
+            {geo.wires.map((d, i) => (
+              <g key={d} className={i === 0 ? "beam" : i === 1 ? "beam b2" : "beam b3"}>
+                <path d={d} />
+              </g>
+            ))}
+            <g className="beam out">
+              <path d={geo.out} />
+            </g>
+            <g fill="#789fd9">
+              {geo.joints.map(([x, y]) => (
+                <circle key={`${x}-${y}`} cx={x} cy={y} r="2.5" />
+              ))}
+            </g>
+          </svg>
+        ) : null}
         <div className="source">
-          <div className="source-cap">01 / Operational evidence</div>
+          <div className="source-cap">{deploy ? "01 / Change inputs" : "01 / Operational evidence"}</div>
           <div className="signal">
             <div className="sym">
               <Icon name="pulse" />
@@ -210,6 +265,11 @@ export function EvidenceFlow() {
             <div>
               <strong>{deploy ? "Next · team review" : "Suggested next check"}</strong>
               <p>{item.next}</p>
+              {deploy ? (
+                <a className="answer-link" href="#gitops-demo">
+                  Open the deployment walkthrough <span aria-hidden="true">→</span>
+                </a>
+              ) : null}
             </div>
           </div>
         </div>
@@ -219,7 +279,7 @@ export function EvidenceFlow() {
       </p>
       <div className="stagefoot">
         <div aria-label="Select operational example" className="casebar" role="group">
-          <span className="label">EXPLORE</span>
+          <span className="label">Explore</span>
           {evidenceCases.map((option, i) => (
             <button
               key={option.label}
@@ -232,7 +292,7 @@ export function EvidenceFlow() {
             </button>
           ))}
         </div>
-        <div className="note">Synthetic signals · Conceptual workflow, not a product screenshot</div>
+        <div className="note">Synthetic signals · conceptual workflow, not a product screenshot</div>
       </div>
     </div>
   );

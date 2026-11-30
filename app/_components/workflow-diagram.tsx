@@ -13,11 +13,11 @@ export function LifecycleDiagram() {
   return (
     <div className="blueprint" id="route">
       <div className="bp-head">
-        <span className="micro">Sariva · the operational lifecycle</span>
-        <MotionButton className="motion bp-motion" />
+        <span className="micro">Conceptual diagram · roles and data paths</span>
+        <MotionButton className="motion bp-motion" label="diagram" />
       </div>
       <svg
-        aria-label="Conceptual Kafka deployment workflow: deployment intent or operational evidence, Sariva, team review, GitOps pipeline, Kafka, and independent live-state feedback"
+        aria-label="Conceptual workflow: deployment intent and live signals flow into Sariva, which plans changes or investigates evidence; changes pass team review before your GitOps pipeline applies them to the Kafka estate; live-state evidence returns independently"
         className="bp-art"
         role="img"
         viewBox="0 0 620 368"
@@ -39,10 +39,10 @@ export function LifecycleDiagram() {
           <circle cx="252" cy="177" r="115" />
           <path d="M252 47V307M123 177H381" />
         </g>
-        <path className="line" d="M160 93H185Q205 93 216 125L229 146" markerEnd="url(#sv-blueArrow)" />
-        <path className="line" d="M160 257H185Q205 257 216 227L229 206" markerEnd="url(#sv-readArrow)" />
-        <path className="flowline" d="M160 93H185Q205 93 216 125L229 146" />
-        <path className="feedback" d="M160 257H185Q205 257 216 227L229 206" />
+        <path className="line" d="M166 93H176Q184 93 184 101V163Q184 171 192 171H202" markerEnd="url(#sv-blueArrow)" />
+        <path className="line" d="M166 257H168Q176 257 176 249V191Q176 183 184 183H202" markerEnd="url(#sv-readArrow)" />
+        <path className="flowline" d="M166 93H176Q184 93 184 101V163Q184 171 192 171H202" />
+        <path className="feedback" d="M166 257H168Q176 257 176 249V191Q176 183 184 183H202" />
         <path className="line" d="M289 177H327Q347 177 347 149V103H384" markerEnd="url(#sv-blueArrow)" />
         <path className="flowline alt" d="M289 177H327Q347 177 347 149V103H384" />
         <path className="line route-next" d="M466 126V168" markerEnd="url(#sv-blueArrow)" />
@@ -56,26 +56,26 @@ export function LifecycleDiagram() {
         />
         <path className="feedback" d="M384 295H337Q310 295 310 323H94Q66 323 66 299V283" />
         <g>
-          <rect className="node-shape" height="56" rx="4" width="133" x="27" y="65" />
-          <g className="symbol main-sym" transform="translate(39 78)">
+          <rect className="node-shape" height="56" rx="4" width="146" x="20" y="65" />
+          <g className="symbol main-sym" transform="translate(31 78)">
             <path d="M4 1h13l4 4v19H4zM17 1v5h4M8 12h9M8 17h9" />
           </g>
-          <text className="label" x="69" y="86">
+          <text className="label" x="61" y="86">
             Deploy intent
           </text>
-          <text className="sub" x="69" y="102">
+          <text className="sub" x="61" y="102">
             Git · config
           </text>
         </g>
         <g>
-          <rect className="node-shape" height="56" rx="4" width="133" x="27" y="229" />
-          <g className="symbol" transform="translate(39 245)">
+          <rect className="node-shape" height="56" rx="4" width="146" x="20" y="229" />
+          <g className="symbol" transform="translate(31 245)">
             <path d="M0 12h4l4-8 5 16 5-8h6" />
           </g>
-          <text className="label" x="69" y="250">
+          <text className="label" x="61" y="250">
             Live signals
           </text>
-          <text className="sub" x="69" y="266">
+          <text className="sub" x="61" y="266">
             Logs · metrics
           </text>
         </g>
@@ -113,7 +113,7 @@ export function LifecycleDiagram() {
             GitOps pipeline
           </text>
           <text className="sub" x="428" y="206">
-            Apply changes
+            Your CI applies
           </text>
         </g>
         <g className="future">
@@ -133,7 +133,7 @@ export function LifecycleDiagram() {
             Live state
           </text>
         </g>
-        <text className="tiny" textAnchor="middle" x="220" y="344">
+        <text className="tiny" textAnchor="middle" x="210" y="346">
           INDEPENDENT LIVE-STATE EVIDENCE
         </text>
       </svg>
@@ -169,7 +169,7 @@ export function LifecycleDiagram() {
             <Icon name="git" className="icon" />
             <div>
               <strong>GitOps pipeline</strong>
-              <small>Apply approved changes</small>
+              <small>Your CI applies approved changes</small>
             </div>
           </li>
           <li className="mnode future">
