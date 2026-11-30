@@ -200,14 +200,13 @@ const useCases: UseCase[] = [
   },
 ];
 
-type IntegrationTool = {
-  name: string;
-  status: string;
-  note?: string;
-  logo?: { src: string; size: number };
-};
+type IntegrationTool = { name: string; status: string; note?: string };
 type IntegrationGroup = { title: string; role: string; tools: IntegrationTool[] };
 
+/*
+ * Integration names are shown as text tiles. No third-party logo files are included: official brand
+ * asset sources could not be retrieved in the preview build environment, so no mark is approximated.
+ */
 const integrationGroups: IntegrationGroup[] = [
   {
     title: "Streaming infrastructure",
@@ -224,12 +223,7 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Infrastructure & GitOps",
     role: "Terraform pull requests in GitHub; your existing CI applies. Apply evidence is read only when your CI exposes and authorizes it — otherwise apply stays unverified.",
     tools: [
-      {
-        name: "GitHub",
-        status: "Most exercised · full-path validation ongoing",
-        note: "Reviewable pull requests",
-        logo: { src: "/integrations/github.svg", size: 32 },
-      },
+      { name: "GitHub", status: "Most exercised · full-path validation ongoing", note: "Reviewable pull requests" },
       { name: "Terraform", status: "Most exercised · full-path validation ongoing", note: "Applied by your existing CI" },
       {
         name: "AWS",
@@ -242,11 +236,7 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Observability",
     role: "One configured log source per install, alongside authorized Kafka metadata and metrics. Metrics use separately authorized Cloud credentials.",
     tools: [
-      {
-        name: "New Relic",
-        status: "Lead log source · most exercised",
-        logo: { src: "/integrations/new-relic.svg", size: 24 },
-      },
+      { name: "New Relic", status: "Lead log source · most exercised" },
       { name: "Amazon CloudWatch Logs Insights", status: "Implemented · in validation" },
     ],
   },
@@ -627,10 +617,7 @@ export default function Home() {
                   <ul className="integration-tiles">
                     {group.tools.map((tool) => (
                       <li key={tool.name} className="integration-tile">
-                        <span className="integration-name">
-                          {tool.name}
-                          {tool.logo && <img alt="" src={tool.logo.src} width={tool.logo.size} height={tool.logo.size} />}
-                        </span>
+                        <span className="integration-name">{tool.name}</span>
                         <span className="integration-state">{tool.status}</span>
                         {tool.note ? <span className="integration-note">{tool.note}</span> : null}
                       </li>
