@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react
 import { Icon } from "./icons";
 
 export const DOCS_URL = "https://sariva.mintlify.app/";
-export const MAILTO = "mailto:hello@sariva.ai";
+export const SUPPORT_MATRIX_URL = "https://sariva.mintlify.app/reference/support-matrix";
+export const CONTACT_EMAIL = "hello@sariva.ai";
+export const MAILTO = `mailto:${CONTACT_EMAIL}`;
 
 type NavLink = { label: string; href: string; description?: string; external?: boolean };
 type NavGroup = { id: string; label: string; links: NavLink[] };
@@ -143,8 +145,9 @@ export function SiteHeader() {
 
   // Keyboard focus leaving a category closes it; focus leaving the navigation closes the mobile menu.
   const onGroupBlur = (id: string) => (event: FocusEvent<HTMLElement>) => {
-    const next = event.relatedTarget as Node | null;
-    if (next && !event.currentTarget.contains(next)) {
+    const next = event.relatedTarget;
+    // Pointer focus moves on press. Keep the target still until its click lands.
+    if (next instanceof Element && !event.currentTarget.contains(next) && next.matches(":focus-visible")) {
       setOpenGroup((current) => (current === id ? null : current));
     }
   };

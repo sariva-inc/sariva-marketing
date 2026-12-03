@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { MotionButton, useDemo } from "./demo-state";
+import { DemoLink, MotionButton, useDemo } from "./demo-state";
 import { Icon } from "./icons";
 
 /**
@@ -141,15 +141,14 @@ function useWireGeometry(scenario: number) {
 }
 
 export function EvidenceFlow() {
-  // selectGitopsExample: the walkthrough link opens the same proposal (Create topic, step 1).
-  const { evidenceCase: index, setEvidenceCase, selectGitopsExample } = useDemo();
+  const { evidenceCase: index, setEvidenceCase } = useDemo();
   const item = evidenceCases[index];
   const deploy = !!item.deploy;
   const titles = deploy ? deploySourceTitles : sourceTitles;
   const { sceneRef, geo } = useWireGeometry(index);
 
   return (
-    <div className="stage" id="investigation">
+    <div className="stage" id="investigation" tabIndex={-1} aria-label="Evidence flow scenarios">
       <div className="stagehead">
         <div className="left">
           <Icon name="pulse" /> Kafka deployment &amp; operations
@@ -267,9 +266,10 @@ export function EvidenceFlow() {
               <strong>{deploy ? "Next · team review" : "Suggested next check"}</strong>
               <p>{item.next}</p>
               {deploy ? (
-                <a className="answer-link" href="#gitops-demo" onClick={() => selectGitopsExample(0)}>
+                // Opens the same proposal in the walkthrough: Create topic, step 1.
+                <DemoLink className="answer-link" target={{ kind: "gitops", example: 0, step: 0 }}>
                   Open the deployment walkthrough <span aria-hidden="true">→</span>
-                </a>
+                </DemoLink>
               ) : null}
             </div>
           </div>
