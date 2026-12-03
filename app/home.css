@@ -4,7 +4,7 @@
  * (the DemoProvider root) so these rules cannot leak into other routes or UI primitives.
  * Original prototype rule order is preserved; integration adjustments are at the end.
  */
-.sv-site{--navy:#07111f;--blue:#2a48f0;--cyan:#22d3ee;--ink:#101c2e;--muted:#53647c;--paper:#f8f9fb;--line:#dce2eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--font:Inter,'Inter Display','Helvetica Neue',Arial,sans-serif}
+.sv-site{--section-title-size:clamp(2rem,3.125vw,2.5rem);--navy:#07111f;--blue:#2a48f0;--cyan:#22d3ee;--ink:#101c2e;--muted:#53647c;--paper:#f8f9fb;--line:#dce2eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--font:Inter,'Inter Display','Helvetica Neue',Arial,sans-serif}
 .sv-site *{box-sizing:border-box}
 .sv-site{scroll-behavior:smooth}
 .sv-site{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
@@ -92,7 +92,7 @@
 .sv-site .stagefoot .note{color:#a2b5d0;font-size:10px;text-align:right;line-height:1.5}
 .sv-site .stage button:focus-visible{outline-color:var(--cyan)}
 .sv-site .workflow{padding:82px 0 76px}
-.sv-site .workflow h2{font-size:clamp(32px,3.7vw,48px);line-height:1.1;letter-spacing:-.055em;font-weight:550;max-width:720px}
+.sv-site .workflow h2{font-size:var(--section-title-size);line-height:1.1;letter-spacing:-.055em;font-weight:550;max-width:720px}
 .sv-site .node{position:relative;z-index:1;text-align:center;display:flex;align-items:center;flex-direction:column}
 .sv-site .node .circle{display:grid;place-items:center;width:60px;height:60px;background:#f8faff;border:1px solid #b8cce5;border-radius:50%;box-shadow:0 0 0 6px #edf1f7;color:#2f5b95}
 .sv-site .node .circle svg{width:26px;height:26px}
@@ -282,7 +282,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .icon{width:24px;height:24px}
 .sv-site .workflow{padding:74px 0 76px}
 .sv-site .lifecycle{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:54px;align-items:center}
-.sv-site .lifecycle h2{font-size:clamp(35px,3.75vw,52px);margin:15px 0 18px}
+.sv-site .lifecycle h2{font-size:var(--section-title-size);margin:15px 0 18px}
 .sv-site .lifecycle h2 span{color:var(--blue)}
 .sv-site .lifecycle-lede{color:var(--muted);font-size:16px;line-height:1.6;max-width:455px}
 .sv-site .life-notes{display:grid;gap:16px;margin:27px 0 23px}
@@ -312,7 +312,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .lifecycle h2 br{display:none}
 }
 @media(max-width:760px){
-.sv-site .lifecycle h2{font-size:35px}
 .sv-site .lifecycle-lede{font-size:15px}
 .sv-site .blueprint{height:auto;min-height:0}
 .sv-site .final-cta .wrap{display:block}
@@ -329,7 +328,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks a{white-space:nowrap}
 .sv-site .product-section{padding:72px 0;scroll-margin-top:5px}
 .sv-site .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:end;gap:50px;margin-bottom:30px}
-.sv-site .section-head h2,.sv-site .controls-layout h2,.sv-site .docs-band h2{font-weight:550;font-size:clamp(33px,3.5vw,49px);line-height:1.12;letter-spacing:-.052em;margin-top:13px}
+.sv-site .section-head h2,.sv-site .controls-layout h2,.sv-site .docs-band h2{font-weight:550;font-size:var(--section-title-size);line-height:1.12;letter-spacing:-.052em;margin-top:13px}
 .sv-site .section-head h2 span,.sv-site .controls-layout h2 span{color:var(--blue)}
 .sv-site .section-head>p,.sv-site .controls-layout>div:first-child>p,.sv-site .docs-band p{font-size:15px;color:var(--muted);line-height:1.65}
 .sv-site .demo-shell{border:1px solid #d3ddeb;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 34px #19335d0c}
@@ -519,7 +518,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .nav .cta svg{display:none}
 .sv-site .product-section{padding:42px 0}
 .sv-site .section-head{gap:10px;margin-bottom:22px}
-.sv-site .section-head h2,.sv-site .controls-layout h2{font-size:35px;margin-top:10px}
+.sv-site .section-head h2,.sv-site .controls-layout h2{margin-top:10px}
 .sv-site .section-head>p{font-size:14px}
 .sv-site .demo-top,.sv-site .investigate-head{padding:14px 12px}
 .sv-site .demo-title,.sv-site .investigate-head strong{font-size:12px;gap:6px}
