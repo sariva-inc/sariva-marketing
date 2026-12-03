@@ -7,9 +7,16 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+async function publicSvgDataUrl(filename: string) {
+  const svg = await readFile(join(process.cwd(), "public", filename));
+  return `data:image/svg+xml;base64,${svg.toString("base64")}`;
+}
+
 export default async function Image() {
-  const markSvg = await readFile(join(process.cwd(), "public", "sariva-mark.svg"));
-  const markSrc = `data:image/svg+xml;base64,${markSvg.toString("base64")}`;
+  const [markSrc, wordmarkSrc] = await Promise.all([
+    publicSvgDataUrl("sariva-mark.svg"),
+    publicSvgDataUrl("sariva-wordmark-light.svg"),
+  ]);
 
   return new ImageResponse(
     (
@@ -27,12 +34,11 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center" }}>
+          {/* The wordmark has fixed outlines so the card renders the same lettering as the website. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {/* Original mark, followed by the lowercase website wordmark (as in the site header). */}
           <img src={markSrc} width={128} height={128} alt="" style={{ marginLeft: -24, marginRight: -10 }} />
-          <div style={{ display: "flex", fontSize: 60, fontWeight: 600, letterSpacing: -3.2, lineHeight: 1 }}>
-            sariva
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={wordmarkSrc} width={155} height={47} alt="sariva" />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
