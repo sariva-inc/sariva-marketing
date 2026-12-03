@@ -145,8 +145,9 @@ export function SiteHeader() {
 
   // Keyboard focus leaving a category closes it; focus leaving the navigation closes the mobile menu.
   const onGroupBlur = (id: string) => (event: FocusEvent<HTMLElement>) => {
-    const next = event.relatedTarget as Node | null;
-    if (next && !event.currentTarget.contains(next)) {
+    const next = event.relatedTarget;
+    // Pointer focus moves on press. Keep the target still until its click lands.
+    if (next instanceof Element && !event.currentTarget.contains(next) && next.matches(":focus-visible")) {
       setOpenGroup((current) => (current === id ? null : current));
     }
   };

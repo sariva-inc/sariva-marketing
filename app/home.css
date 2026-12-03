@@ -926,6 +926,10 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks,.sv-site .navlinks.open{padding:4px 18px 12px;max-height:calc(100vh - 65px)}
 }
 
+@media(max-width:360px){
+.sv-site .nav .wrap{width:calc(100% - 20px);gap:5px}
+}
+
 /* ---- Integrations: grouped text tiles ---- */
 .sv-site .integration-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .sv-site .integration-group{display:flex;flex-direction:column;gap:18px;padding:26px 26px 24px;background:#fff;border:1px solid #dce2eb;border-radius:10px}
