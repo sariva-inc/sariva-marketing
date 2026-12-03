@@ -650,8 +650,8 @@ export default function Home() {
                   <span className="support-path-name">Path 01</span>
                   <span className="support-path-state supported">Supported in early access</span>
                   <span className="support-path-detail">
-                    Confluent Cloud on AWS EC2 with Docker, with GitHub and Terraform, New Relic, xMatters and
-                    Microsoft Teams
+                    Sariva runs in Docker on your AWS EC2 instance and connects to Confluent Cloud. This path uses
+                    GitHub, Terraform, New Relic, xMatters and Microsoft Teams.
                   </span>
                 </li>
                 <li>
