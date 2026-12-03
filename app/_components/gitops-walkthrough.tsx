@@ -504,8 +504,8 @@ function stagesFor(e: DeploymentExample): Stage[] {
 }
 
 export function GitOpsWalkthrough() {
-  // Example and stage live in the shared demo state so contextual links elsewhere on the
-  // page (e.g. the evidence explorer's "Deploy a topic") can open a specific example at step 1.
+  // Example and stage live in the shared demo state (mirrored in the URL fragment) so shared links and
+  // contextual links elsewhere on the page can open a specific example at a specific stage.
   const { gitopsExample: exampleIndex, gitopsStep: step, setGitopsStep: setStep, selectGitopsExample } = useDemo();
   const nextRef = useRef<HTMLButtonElement>(null);
   const example = examples[exampleIndex];
@@ -514,7 +514,7 @@ export function GitOpsWalkthrough() {
   const selectExample = selectGitopsExample;
 
   return (
-    <div className="demo-shell" id="gitops-demo">
+    <div className="demo-shell" id="gitops-demo" tabIndex={-1} aria-label="GitOps deployment walkthrough">
       <div className="demo-top">
         <div className="demo-title">
           <Icon name="git" className="icon" /> <strong>From intent to infrastructure</strong>

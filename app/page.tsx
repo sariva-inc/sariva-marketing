@@ -1,15 +1,30 @@
 import "./home.css";
+import type { DemoTarget } from "./_components/demo-links";
 import { DemoLink, DemoProvider } from "./_components/demo-state";
 import { GitOpsWalkthrough } from "./_components/gitops-walkthrough";
 import { EvidenceFlow } from "./_components/hero-flow";
 import { Icon, IconSprite, type IconName } from "./_components/icons";
 import { IncidentExplorer } from "./_components/incident-explorer";
-import { Brand, DOCS_URL, MAILTO, SiteHeader } from "./_components/site-header";
+import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader, SUPPORT_MATRIX_URL } from "./_components/site-header";
 import { LifecycleDiagram } from "./_components/workflow-diagram";
 
-const highlights = [
+type Highlight = {
+  icon: IconName;
+  tag: string;
+  title: string;
+  body: string;
+  points: string[];
+  /** Contextual example link shown under one point. */
+  pointLink?: { point: string; label: string; target: DemoTarget };
+  /** Section the capability belongs to (kept as a secondary link). */
+  section: { href: string; label: string };
+  target: DemoTarget;
+  link: string;
+};
+
+const highlights: Highlight[] = [
   {
-    icon: "git" as IconName,
+    icon: "git",
     tag: "Infrastructure changes",
     title: "GitOps deployment",
     body: "Describe a Confluent Cloud change in your configured chat or API context. Sariva prepares a reviewable Terraform pull request; your team approves and your CI applies.",
@@ -18,11 +33,12 @@ const highlights = [
       "Existing repository: change topics, service accounts, API keys, ACLs and role bindings for resource types adopted at setup",
       "Merge, apply and live state checked as separate facts",
     ],
-    href: "#gitops",
-    link: "Explore GitOps deployment",
+    target: { kind: "gitops", example: 1, step: 0 },
+    link: "Walk through a topic change",
+    section: { href: "#gitops", label: "GitOps deployment overview" },
   },
   {
-    icon: "pulse" as IconName,
+    icon: "pulse",
     tag: "Operational investigation",
     title: "AI-powered SRE",
     body: "Investigate producer, consumer and access incidents using Kafka metadata, offsets and lag, application logs, metrics and configuration — with what is still unknown stated plainly.",
@@ -31,8 +47,14 @@ const highlights = [
       "Tell a wrong destination apart from a missing permission",
       "Confirm recovery against a comparable baseline before closing",
     ],
-    href: "#sre",
-    link: "Explore AI SRE",
+    pointLink: {
+      point: "Tell a wrong destination apart from a missing permission",
+      label: "See the write-denied example",
+      target: { kind: "evidence", index: 0 },
+    },
+    target: { kind: "incident", index: 0 },
+    link: "Investigate a consumer-lag example",
+    section: { href: "#sre", label: "AI SRE overview" },
   },
 ];
 
@@ -139,8 +161,8 @@ type UseCase = {
   kind: string;
   title: string;
   body: string;
-  href: string;
-  demo?: { target: "evidence" | "incident"; index: number };
+  /** The specific example this use case opens; its fragment is the link's shareable URL. */
+  target: DemoTarget;
   link: string;
 };
 
@@ -150,7 +172,7 @@ const useCases: UseCase[] = [
     kind: "Infrastructure",
     title: "Provision & configure",
     body: "Review infrastructure, topic, identity and access changes in Git before your CI applies them.",
-    href: "#gitops-demo",
+    target: { kind: "gitops", example: 0, step: 0 },
     link: "Explore GitOps",
   },
   {
@@ -158,8 +180,7 @@ const useCases: UseCase[] = [
     kind: "Producer",
     title: "Authorization failures",
     body: "Compare the intended destination with granted access before widening permissions.",
-    href: "#investigation",
-    demo: { target: "evidence", index: 0 },
+    target: { kind: "evidence", index: 0 },
     link: "Explore example",
   },
   {
@@ -167,8 +188,7 @@ const useCases: UseCase[] = [
     kind: "Consumer",
     title: "Rising lag",
     body: "Distinguish input growth from processing shortfalls using comparable time windows.",
-    href: "#sre-demo",
-    demo: { target: "incident", index: 0 },
+    target: { kind: "incident", index: 0 },
     link: "Explore example",
   },
   {
@@ -176,8 +196,7 @@ const useCases: UseCase[] = [
     kind: "Data format",
     title: "Deserialization errors",
     body: "Relate failures to recent producer changes and examine where the consumer stops progressing.",
-    href: "#sre-demo",
-    demo: { target: "incident", index: 1 },
+    target: { kind: "incident", index: 1 },
     link: "Explore example",
   },
   {
@@ -185,8 +204,7 @@ const useCases: UseCase[] = [
     kind: "Application health",
     title: "Silent producers",
     body: "Zero consumer lag may mean no data is arriving. Check the producer before declaring health.",
-    href: "#investigation",
-    demo: { target: "evidence", index: 2 },
+    target: { kind: "evidence", index: 2 },
     link: "Explore example",
   },
   {
@@ -194,13 +212,13 @@ const useCases: UseCase[] = [
     kind: "Verification",
     title: "Recovery & change status",
     body: "Check recovery against a comparable baseline, and keep pipeline apply and live configuration as distinct facts.",
-    href: "#sre-demo",
-    demo: { target: "incident", index: 2 },
+    target: { kind: "incident", index: 2 },
     link: "Explore example",
   },
 ];
 
-type IntegrationTool = { name: string; status: string; note?: string };
+/** status/note: the individual feature and its evidence. path01: part of the supported Path 01 combination. */
+type IntegrationTool = { name: string; status: string; note?: string; path01?: boolean };
 type IntegrationGroup = { title: string; role: string; tools: IntegrationTool[] };
 
 /*
@@ -210,12 +228,13 @@ type IntegrationGroup = { title: string; role: string; tools: IntegrationTool[] 
 const integrationGroups: IntegrationGroup[] = [
   {
     title: "Streaming infrastructure",
-    role: "Confluent Cloud with GitHub, Terraform, customer CI and New Relic is the most exercised combination today. No complete deployment path is yet designated as tested. Available operations depend on your repository, cluster tier, permissions and installation.",
+    role: "Confluent Cloud is the streaming platform in Path 01, which is supported in early access. Available operations depend on your repository, cluster tier, permissions and installation.",
     tools: [
       {
         name: "Confluent Cloud",
-        status: "Supported focus · full deployment-path validation ongoing",
+        status: "Streaming platform",
         note: "Named operations live-exercised as documented",
+        path01: true,
       },
     ],
   },
@@ -223,12 +242,13 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Infrastructure & GitOps",
     role: "Terraform pull requests in GitHub; your existing CI applies. Apply evidence is read only when your CI exposes and authorizes it — otherwise apply stays unverified.",
     tools: [
-      { name: "GitHub", status: "Most exercised · full-path validation ongoing", note: "Reviewable pull requests" },
-      { name: "Terraform", status: "Most exercised · full-path validation ongoing", note: "Applied by your existing CI" },
+      { name: "GitHub", status: "Reviewable pull requests", path01: true },
+      { name: "Terraform", status: "Applied by your existing CI", path01: true },
       {
         name: "AWS",
-        status: "Deployment environment",
-        note: "Customer-hosted VM install context; not AWS resource management",
+        status: "Install environment · EC2 with Docker",
+        note: "Not AWS resource management. EKS paths: roadmap",
+        path01: true,
       },
     ],
   },
@@ -236,7 +256,7 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Observability",
     role: "One configured log source per install, alongside authorized Kafka metadata and metrics. Metrics use separately authorized Cloud credentials.",
     tools: [
-      { name: "New Relic", status: "Lead log source · most exercised" },
+      { name: "New Relic", status: "Lead log source · most exercised", path01: true },
       { name: "Amazon CloudWatch Logs Insights", status: "Implemented · in validation" },
     ],
   },
@@ -244,9 +264,9 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Collaboration & incident management",
     role: "Natural-language requests and investigation summaries in a configured chat or API context, with optional application-level alert routing.",
     tools: [
-      { name: "Microsoft Teams", status: "Chat · in validation" },
+      { name: "Microsoft Teams", status: "Chat", path01: true },
       { name: "Slack", status: "Chat · implemented, validation pending" },
-      { name: "xMatters", status: "Paging · live-exercised" },
+      { name: "xMatters", status: "Paging · live-exercised", path01: true },
       { name: "PagerDuty", status: "Paging · implemented, in validation" },
     ],
   },
@@ -256,7 +276,7 @@ const controls = [
   {
     icon: "kafka" as IconName,
     title: "Customer-controlled deployment",
-    body: "Self-hosted in your environment on a VM. A Kubernetes install path is implemented and in validation.",
+    body: "Self-hosted in your environment. Path 01, on AWS EC2 with Docker, is supported in early access; EKS paths are on the roadmap.",
   },
   {
     icon: "inspect" as IconName,
@@ -342,13 +362,29 @@ export default function Home() {
                       {item.points.map((point) => (
                         <li key={point}>
                           <Icon name="check" />
-                          {point}
+                          <span>
+                            {point}
+                            {item.pointLink?.point === point ? (
+                              <>
+                                {" "}
+                                <DemoLink className="overview-point-link" target={item.pointLink.target}>
+                                  {item.pointLink.label}
+                                  <span aria-hidden="true"> →</span>
+                                </DemoLink>
+                              </>
+                            ) : null}
+                          </span>
                         </li>
                       ))}
                     </ul>
-                    <a href={item.href}>
-                      {item.link} <Icon name="arrow" />
-                    </a>
+                    <div className="overview-links">
+                      <DemoLink target={item.target}>
+                        {item.link} <Icon name="arrow" />
+                      </DemoLink>
+                      <a className="overview-section-link" href={item.section.href}>
+                        {item.section.label}
+                      </a>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -385,6 +421,7 @@ export default function Home() {
                 repository for topic, identity and access changes. Your team approves; your CI applies.
               </p>
             </div>
+            <GitOpsWalkthrough />
             <div className="resource-catalog" role="region" aria-labelledby="resource-catalog-title">
               <div className="catalog-head">
                 <div>
@@ -423,16 +460,16 @@ export default function Home() {
                 <div className="catalog-note">
                   <Icon name="check" className="icon" />
                   <p>
-                    <strong>What the status labels mean.</strong> Live-exercised: that individual operation has been
-                    applied against Confluent Cloud. Other operations are implemented with validation pending, and no
-                    complete deployment path is yet designated as tested. Connectors, networking, Schema Registry
-                    configuration, cluster links, Flink and offset resets are not changed. See the{" "}
-                    <a href={DOCS_URL}>documentation</a> for paths and prerequisites.
+                    <strong>What the status labels mean.</strong> These labels describe individual operations and
+                    the evidence behind each one. Live-exercised: that operation has been applied against Confluent
+                    Cloud. Other operations are implemented with validation pending. Deployment-path support is
+                    listed separately in the <a href={SUPPORT_MATRIX_URL}>support matrix</a>. Connectors,
+                    networking, Schema Registry configuration, cluster links, Flink and offset resets are not
+                    changed. See the <a href={DOCS_URL}>documentation</a> for paths and prerequisites.
                   </p>
                 </div>
               </div>
             </div>
-            <GitOpsWalkthrough />
             <div className="feature-row">
               {features.map((item) => (
                 <article key={item.title}>
@@ -510,18 +547,11 @@ export default function Home() {
                   <div className="uc-kind">{item.kind}</div>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
-                  {item.demo ? (
-                    <DemoLink href={item.href} target={item.demo.target} index={item.demo.index}>
-                      {item.link}
-                      <span className="sr-only">: {item.title}</span>
-                      <span aria-hidden="true">→</span>
-                    </DemoLink>
-                  ) : (
-                    <a href={item.href}>
-                      {item.link}
-                      <span aria-hidden="true">→</span>
-                    </a>
-                  )}
+                  <DemoLink target={item.target}>
+                    {item.link}
+                    <span className="sr-only">: {item.title}</span>
+                    <span aria-hidden="true">→</span>
+                  </DemoLink>
                 </article>
               ))}
             </div>
@@ -580,9 +610,9 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-                <a className="text-link-rich" href="#gitops-demo">
+                <DemoLink className="text-link-rich" target={{ kind: "gitops", example: 0, step: 0 }}>
                   See all five stages in the deployment walkthrough <span aria-hidden="true">→</span>
-                </a>
+                </DemoLink>
               </div>
               <LifecycleDiagram />
             </div>
@@ -607,6 +637,33 @@ export default function Home() {
                 early-access status.
               </p>
             </div>
+            <div className="support-paths" role="region" aria-labelledby="support-paths-title">
+              <div className="support-paths-head">
+                <h3 id="support-paths-title">Deployment paths</h3>
+                <p>
+                  A deployment path is a complete combination of platform, install environment and integrations.
+                  Feature statuses on the tiles below are tracked separately.
+                </p>
+              </div>
+              <ul className="support-path-list">
+                <li>
+                  <span className="support-path-name">Path 01</span>
+                  <span className="support-path-state supported">Supported in early access</span>
+                  <span className="support-path-detail">
+                    Confluent Cloud on AWS EC2 with Docker, with GitHub and Terraform, New Relic, xMatters and
+                    Microsoft Teams
+                  </span>
+                </li>
+                <li>
+                  <span className="support-path-name">EKS paths</span>
+                  <span className="support-path-state roadmap">Roadmap</span>
+                  <span className="support-path-detail">Installing Sariva on Amazon EKS</span>
+                </li>
+              </ul>
+              <a className="text-link-rich" href={SUPPORT_MATRIX_URL}>
+                View the support matrix <span aria-hidden="true">↗</span>
+              </a>
+            </div>
             <div className="integration-groups">
               {integrationGroups.map((group) => (
                 <article key={group.title} className="integration-group">
@@ -620,6 +677,7 @@ export default function Home() {
                         <span className="integration-name">{tool.name}</span>
                         <span className="integration-state">{tool.status}</span>
                         {tool.note ? <span className="integration-note">{tool.note}</span> : null}
+                        {tool.path01 ? <span className="integration-path">Path 01 · supported in early access</span> : null}
                       </li>
                     ))}
                   </ul>
@@ -627,10 +685,11 @@ export default function Home() {
               ))}
             </div>
             <p className="integration-foot">
-              Statuses describe individual features, not a complete tested deployment path. Listing a product does not
-              imply a partnership or endorsement.{" "}
-              <a className="text-link-rich" href={DOCS_URL}>
-                Explore documentation <span aria-hidden="true">↗</span>
+              Tile text describes each individual feature and the evidence behind it. The Path 01 label marks tools
+              in the supported deployment path listed above. Supported in early access is not a formal end-to-end test
+              certification. Listing a product does not imply a partnership or endorsement.{" "}
+              <a className="text-link-rich" href={SUPPORT_MATRIX_URL}>
+                Support matrix <span aria-hidden="true">↗</span>
               </a>
             </p>
           </div>
@@ -657,6 +716,12 @@ export default function Home() {
                 <a className="cta" href={DOCS_URL}>
                   Read the documentation <Icon name="arrow" />
                 </a>
+                <p className="controls-support">
+                  Supported deployment paths and feature status:{" "}
+                  <a href={SUPPORT_MATRIX_URL}>
+                    support matrix <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
               </div>
               <div className="control-items">
                 {controls.map((item) => (
@@ -708,9 +773,14 @@ export default function Home() {
                 your environment and the deployment or incident challenges you want to solve.
               </p>
             </div>
-            <a className="cta" href={MAILTO}>
-              Request early access <Icon name="arrow" />
-            </a>
+            <div className="contact-actions">
+              <a className="cta" href={MAILTO}>
+                Request early access <Icon name="arrow" />
+              </a>
+              <p className="contact-email">
+                Or email us at <span className="contact-address">{CONTACT_EMAIL}</span>
+              </p>
+            </div>
           </div>
         </section>
       </main>

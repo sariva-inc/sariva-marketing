@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react
 import { Icon } from "./icons";
 
 export const DOCS_URL = "https://sariva.mintlify.app/";
-export const MAILTO = "mailto:hello@sariva.ai";
+export const SUPPORT_MATRIX_URL = "https://sariva.mintlify.app/reference/support-matrix";
+export const CONTACT_EMAIL = "hello@sariva.ai";
+export const MAILTO = `mailto:${CONTACT_EMAIL}`;
 
 type NavLink = { label: string; href: string; description?: string; external?: boolean };
 type NavGroup = { id: string; label: string; links: NavLink[] };

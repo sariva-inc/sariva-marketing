@@ -28,23 +28,27 @@ export default async function Image() {
       >
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={markSrc} width={128} height={128} alt="" style={{ marginLeft: -18 }} />
-          <div style={{ display: "flex", flexDirection: "column", marginLeft: 12 }}>
-            <div style={{ fontSize: 56, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1 }}>Sariva</div>
+          {/* Original mark, followed by the lowercase website wordmark (as in the site header). */}
+          <img src={markSrc} width={128} height={128} alt="" style={{ marginLeft: -24, marginRight: -10 }} />
+          <div style={{ display: "flex", fontSize: 60, fontWeight: 600, letterSpacing: -3.2, lineHeight: 1 }}>
+            sariva
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
+          {/* Two deliberate lines, matching the homepage headline. */}
           <div
             style={{
-              fontSize: 60,
+              display: "flex",
+              flexDirection: "column",
+              fontSize: 64,
               fontWeight: 700,
               lineHeight: 1.1,
               letterSpacing: -1.5,
-              maxWidth: 980,
             }}
           >
-            Deploy with control. Operate with evidence.
+            <div style={{ display: "flex" }}>Deploy with control.</div>
+            <div style={{ display: "flex", color: "#7C93FF" }}>Operate with evidence.</div>
           </div>
           <div style={{ marginTop: 28, fontSize: 30, color: "#CBD5E1", lineHeight: 1.35, maxWidth: 980 }}>
             AI-powered SRE and GitOps for Kafka and streaming infrastructure.

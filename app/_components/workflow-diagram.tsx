@@ -149,38 +149,48 @@ export function LifecycleDiagram() {
           </div>
         </div>
         <div className="join" aria-hidden="true" />
-        <ol className="chain">
-          <li className="mnode">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" src={MARK} />
-            <div>
-              <strong>Sariva</strong>
-              <small>Plan changes or investigate evidence</small>
-            </div>
-          </li>
-          <li className="mnode gate">
-            <Icon name="shield" className="icon" />
-            <div>
-              <strong>Team review</strong>
-              <small>Human approval required</small>
-            </div>
-          </li>
-          <li className="mnode future">
-            <Icon name="git" className="icon" />
-            <div>
-              <strong>GitOps pipeline</strong>
-              <small>Your CI applies approved changes</small>
-            </div>
-          </li>
-          <li className="mnode future">
-            <Icon name="kafka" className="icon" />
-            <div>
-              <strong>Kafka estate</strong>
-              <small>Verify actual live state</small>
-            </div>
-          </li>
-        </ol>
-        <p className="feedback-label">↶ Independent live-state evidence</p>
+        <div className="chain-wrap">
+          <ol className="chain">
+            <li className="mnode">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" src={MARK} />
+              <div>
+                <strong>Sariva</strong>
+                <small>Plan changes or investigate evidence</small>
+              </div>
+            </li>
+            <li className="mnode gate">
+              <Icon name="shield" className="icon" />
+              <div>
+                <strong>Team review</strong>
+                <small>Human approval required</small>
+              </div>
+            </li>
+            <li className="mnode future">
+              <Icon name="git" className="icon" />
+              <div>
+                <strong>GitOps pipeline</strong>
+                <small>Your CI applies approved changes</small>
+              </div>
+            </li>
+            <li className="mnode future">
+              <Icon name="kafka" className="icon" />
+              <div>
+                <strong>Kafka estate</strong>
+                <small>Verify actual live state</small>
+              </div>
+            </li>
+          </ol>
+          {/* Return route: drawn from Kafka estate back up to Sariva, in the read-only evidence colour. */}
+          <span className="return-rail" aria-hidden="true" />
+        </div>
+        <div className="return-route">
+          <span className="return-route-kicker">
+            <span aria-hidden="true">↺</span> Return route · read-only evidence
+          </span>
+          <strong>Kafka live state → Sariva verification</strong>
+          <small>Live state is read independently of the pipeline’s apply record.</small>
+        </div>
       </div>
       <div className="bp-foot">
         <div className="key">

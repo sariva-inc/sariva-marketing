@@ -24,6 +24,8 @@ type Incident = {
   charts: Series[];
   facts?: [string, string][];
   table?: { caption: string; cols: string[]; rows: string[][] };
+  /** Short, phone-first reading of the selected example, derived from its own data. */
+  takeaway: (incident: Incident) => string;
   title: string;
   summary: string;
   supports: string;
@@ -65,6 +67,10 @@ export const incidents: Incident[] = [
       ["Backlog", "2,000 → 3,600 records (+400/min)"],
       ["Earlier healthy window", "Not available"],
     ],
+    takeaway: (inc) => {
+      const [incoming, processed] = inc.charts[0].lines.map((line) => line.values[0]);
+      return `${fmt(incoming)} records arrive per minute but only ${fmt(processed)} are processed, so the backlog grows by ${fmt(incoming - processed)} records every minute.`;
+    },
     title: "Backlog grows because arrivals exceed processing.",
     summary: "Over the 4 elapsed minutes, about 1,600 more records arrived than were processed.",
     supports:
@@ -94,6 +100,12 @@ export const incidents: Incident[] = [
       ["Offset progress", "Stopped since 10:02"],
       ["Schema comparison", "Not yet checked"],
     ],
+    takeaway: (inc) => {
+      const s = inc.charts[0];
+      const at = s.event ? inc.x[s.event.i] : inc.x[0];
+      const last = s.lines[0].values[s.lines[0].values.length - 1];
+      return `Failures start at ${at}, the same minute as the producer deploy, and reach ${fmt(last)} per minute while offsets stop moving. A clue to check, not yet the cause.`;
+    },
     title: "Failures coincide with a producer change.",
     summary: "The error onset and stopped progress are useful clues, not proof of the root cause.",
     supports: "Deserialization failures begin with the example producer deployment, and offset progress stops.",
@@ -123,6 +135,11 @@ export const incidents: Incident[] = [
         ["Error rate", "2.4%", "0.1%", "0.1%"],
         ["Throughput", "620 /min", "1,150 /min", "≈1,200 /min"],
       ],
+    },
+    takeaway: (inc) => {
+      const lag = inc.charts[0].lines[0].values;
+      const base = inc.charts[0].baseline?.value ?? lag[lag.length - 1];
+      return `Lag fell from ${fmt(lag[0])} to ${fmt(lag[lag.length - 1])} records, back to its ≈${fmt(base)} baseline, with errors and throughput also near baseline. Consistent with recovery; confirm with the application owner before closing.`;
     },
     title: "Several signals point toward recovery.",
     summary: "Lag, error rate and throughput all moved back toward the baseline within the 20-minute window.",
@@ -248,7 +265,7 @@ export function IncidentExplorer() {
   const incident = incidents[index];
 
   return (
-    <div className="investigate-shell" id="sre-demo">
+    <div className="investigate-shell" id="sre-demo" tabIndex={-1} aria-label="AI SRE investigation examples">
       <div className="investigate-head">
         <strong>
           <Icon name="pulse" className="icon" /> Evidence-led investigation
@@ -264,6 +281,12 @@ export function IncidentExplorer() {
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {`${incident.tab} investigation: ${incident.title}`}
+      </p>
+      {/* Phone-only visual summary placed before the charts. Hidden from assistive technology because the
+          same facts are already announced and listed in the evidence and assessment below. */}
+      <p className="incident-takeaway" aria-hidden="true">
+        <span>In short</span>
+        {incident.takeaway(incident)}
       </p>
       <div className="incident-layout">
         <div className="incident-signal">
