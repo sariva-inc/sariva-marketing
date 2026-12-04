@@ -4,7 +4,7 @@
  * (the DemoProvider root) so these rules cannot leak into other routes or UI primitives.
  * Original prototype rule order is preserved; integration adjustments are at the end.
  */
-.sv-site{--navy:#07111f;--blue:#2a48f0;--cyan:#22d3ee;--ink:#101c2e;--muted:#53647c;--paper:#f8f9fb;--line:#dce2eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--font:Inter,'Inter Display','Helvetica Neue',Arial,sans-serif}
+.sv-site{--section-title-size:clamp(2rem,3.125vw,2.5rem);--navy:#07111f;--blue:#2a48f0;--cyan:#22d3ee;--ink:#101c2e;--muted:#53647c;--paper:#f8f9fb;--line:#dce2eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--font:Inter,'Inter Display','Helvetica Neue',Arial,sans-serif}
 .sv-site *{box-sizing:border-box}
 .sv-site{scroll-behavior:smooth}
 .sv-site{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
@@ -24,7 +24,7 @@
 .sv-site .cta{display:inline-flex;align-items:center;justify-content:center;gap:24px;background:var(--blue);color:white;border:1px solid #203ad7;padding:13px 18px;font-size:14px;font-weight:550;border-radius:6px;box-shadow:0 2px 3px #0b24c414;transition:background .2s;white-space:nowrap}
 .sv-site .cta:hover{background:#1d38db}
 .sv-site .cta svg{width:17px;height:17px}
-.sv-site .nav .cta{padding:10px 14px;font-size:12px;gap:16px}
+.sv-site .nav .cta{padding:10px 14px;font-size:14px;gap:16px}
 .sv-site .menu{display:none;background:transparent;border:1px solid var(--line);padding:9px;border-radius:6px}
 .sv-site .menu svg{width:20px;height:20px}
 .sv-site .hero{padding:58px 0 0}
@@ -92,7 +92,7 @@
 .sv-site .stagefoot .note{color:#a2b5d0;font-size:10px;text-align:right;line-height:1.5}
 .sv-site .stage button:focus-visible{outline-color:var(--cyan)}
 .sv-site .workflow{padding:82px 0 76px}
-.sv-site .workflow h2{font-size:clamp(32px,3.7vw,48px);line-height:1.1;letter-spacing:-.055em;font-weight:550;max-width:720px}
+.sv-site .workflow h2{font-size:var(--section-title-size);line-height:1.1;letter-spacing:-.055em;font-weight:550;max-width:720px}
 .sv-site .node{position:relative;z-index:1;text-align:center;display:flex;align-items:center;flex-direction:column}
 .sv-site .node .circle{display:grid;place-items:center;width:60px;height:60px;background:#f8faff;border:1px solid #b8cce5;border-radius:50%;box-shadow:0 0 0 6px #edf1f7;color:#2f5b95}
 .sv-site .node .circle svg{width:26px;height:26px}
@@ -143,7 +143,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .wrap{width:calc(100% - 36px)}
 .sv-site .nav{height:65px}
 .sv-site .navlinks{display:none}
-.sv-site .nav .cta{font-size:11px;padding:9px 10px;gap:8px}
+.sv-site .nav .cta{padding:9px 10px;gap:8px}
 .sv-site .nav .brand{font-size:23px}
 .sv-site .nav .mark{width:51px;height:51px}
 .sv-site .navright{gap:8px}
@@ -229,9 +229,9 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .bp-art .main-sym{stroke:#2a48f0}
 .sv-site .bp-art .route-next{stroke:#8ca4ce;stroke-dasharray:4 5}
 .sv-site .bp-foot{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #cbd8ed;padding:12px 17px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:#eaf0fa}
-.sv-site .bp-foot .caption{font-size:10px;color:#526b90}
+.sv-site .bp-foot .caption{font-size:13px;color:#526b90}
 .sv-site .bp-foot .key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sv-site .key span{font-size:10px;color:#52678a;white-space:nowrap}
+.sv-site .bp-foot .key span{font-size:12px;color:#52678a;white-space:nowrap}
 .sv-site .key i{display:inline-block;width:14px;height:2px;background:#2a48f0;margin-right:5px;vertical-align:3px}
 .sv-site .key .read{background:#1484ae}
 .sv-site .demo-actions .caption{font-size:10px}
@@ -244,8 +244,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .bp-head .micro{font-size:9px}
 .sv-site .bp-foot{padding:10px;gap:5px}
 .sv-site .bp-foot .key{gap:5px}
-.sv-site .bp-foot .key span{font-size:9px}
-.sv-site .bp-foot .caption{font-size:9px}
 .sv-site .bp-art{top:34px;bottom:36px;height:calc(100% - 70px)}
 .sv-site .demo-actions .caption{font-size:9px}
 }
@@ -282,7 +280,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .icon{width:24px;height:24px}
 .sv-site .workflow{padding:74px 0 76px}
 .sv-site .lifecycle{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:54px;align-items:center}
-.sv-site .lifecycle h2{font-size:clamp(35px,3.75vw,52px);margin:15px 0 18px}
+.sv-site .lifecycle h2{font-size:var(--section-title-size);margin:15px 0 18px}
 .sv-site .lifecycle h2 span{color:var(--blue)}
 .sv-site .lifecycle-lede{color:var(--muted);font-size:16px;line-height:1.6;max-width:455px}
 .sv-site .life-notes{display:grid;gap:16px;margin:27px 0 23px}
@@ -312,7 +310,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .lifecycle h2 br{display:none}
 }
 @media(max-width:760px){
-.sv-site .lifecycle h2{font-size:35px}
 .sv-site .lifecycle-lede{font-size:15px}
 .sv-site .blueprint{height:auto;min-height:0}
 .sv-site .final-cta .wrap{display:block}
@@ -329,7 +326,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks a{white-space:nowrap}
 .sv-site .product-section{padding:72px 0;scroll-margin-top:5px}
 .sv-site .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:end;gap:50px;margin-bottom:30px}
-.sv-site .section-head h2,.sv-site .controls-layout h2,.sv-site .docs-band h2{font-weight:550;font-size:clamp(33px,3.5vw,49px);line-height:1.12;letter-spacing:-.052em;margin-top:13px}
+.sv-site .section-head h2,.sv-site .controls-layout h2,.sv-site .docs-band h2{font-weight:550;font-size:var(--section-title-size);line-height:1.12;letter-spacing:-.052em;margin-top:13px}
 .sv-site .section-head h2 span,.sv-site .controls-layout h2 span{color:var(--blue)}
 .sv-site .section-head>p,.sv-site .controls-layout>div:first-child>p,.sv-site .docs-band p{font-size:15px;color:var(--muted);line-height:1.65}
 .sv-site .demo-shell{border:1px solid #d3ddeb;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 34px #19335d0c}
@@ -436,7 +433,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .operating-outcomes p{font-size:13px}
 .sv-site .workflow{padding:76px 0;border-bottom:1px solid var(--line)}
 .sv-site .blueprint{height:478px}
-.sv-site .blueprint .bp-foot .caption{font-size:11px}
 .sv-site .blueprint .bp-mobile .mnode.future{background:#f7faff}
 .sv-site .blueprint .bp-art .future .label{fill:#1b3155}
 .sv-site .bp-foot .caption{max-width:50%;text-align:right}
@@ -519,7 +515,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .nav .cta svg{display:none}
 .sv-site .product-section{padding:42px 0}
 .sv-site .section-head{gap:10px;margin-bottom:22px}
-.sv-site .section-head h2,.sv-site .controls-layout h2{font-size:35px;margin-top:10px}
+.sv-site .section-head h2,.sv-site .controls-layout h2{margin-top:10px}
 .sv-site .section-head>p{font-size:14px}
 .sv-site .demo-top,.sv-site .investigate-head{padding:14px 12px}
 .sv-site .demo-title,.sv-site .investigate-head strong{font-size:12px;gap:6px}
@@ -576,7 +572,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .operating-outcomes>div{padding:14px 0;border-top:1px solid #cdd8e9}
 .sv-site .workflow{padding:42px 0}
 .sv-site .blueprint{height:auto}
-.sv-site .bp-foot .caption{font-size:10px}
 .sv-site .usecase-grid{grid-template-columns:1fr}
 .sv-site .usecase-grid article{min-height:0;padding:20px}
 .sv-site .uc-icon{margin-bottom:10px}
@@ -857,7 +852,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .stagehead .right{font-size:11px}
 .sv-site .case{font-size:12px}
 .sv-site .bp-head .micro{font-size:11px}
-.sv-site .bp-foot .key span,.sv-site .bp-foot .caption{font-size:11px}
 .sv-site .final-cta{padding:40px 0}
 .sv-site .final-cta h2{font-size:25px}
 .sv-site .final-cta p{font-size:14px}
@@ -926,8 +920,12 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks,.sv-site .navlinks.open{padding:4px 18px 12px;max-height:calc(100vh - 65px)}
 }
 
+@media(max-width:380px){
+.sv-site .nav .cta{white-space:normal;text-align:center;line-height:1.15}
+}
 @media(max-width:360px){
 .sv-site .nav .wrap{width:calc(100% - 20px);gap:5px}
+.sv-site .nav .cta{padding-inline:4px}
 }
 
 /* ---- Integrations: grouped text tiles ---- */
