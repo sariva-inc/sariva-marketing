@@ -56,7 +56,30 @@
 .card[data-active] i, .receipts [data-received] { background: var(--accent); }
 .core { justify-self: center; display: grid; justify-items: center; }
 .core img { display: block; }
-.wordmark { object-fit: contain; }
+.markTile {
+  position: relative;
+  width: 72px;
+  aspect-ratio: 1;
+  margin: 6px 0 14px;
+  border-radius: 24%;
+  background: linear-gradient(140deg, #c7e4ff 0%, #7699d1 18%, #304f81 42%, #142946 73%, #728fba 100%);
+  box-shadow:
+    inset 0 1px 0 #eff7ffb3,
+    0 2px 0 #45618b,
+    1px 4px 0 #273d62,
+    1px 6px 0 #132641,
+    2px 9px 12px #020714b3;
+}
+.markTile img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 133.333%;
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.wordmark { width: 78px; height: auto; object-fit: contain; }
 .receipts { display: flex; height: 20px; gap: 6px; align-items: center; }
 .receipts i { width: 15px; height: 4px; border-radius: 4px; background: #647893; }
 .status { gap: 14px; min-height: 48px; border-top: 1px solid #344861; font-size: 15px; }
@@ -72,8 +95,8 @@
   .card small { font-size: 11px; }
   .controls button { padding: 8px; font-size: 12px; }
   .controls button[data-playback] { min-width: 52px; }
-  .core [data-mark] { width: 57px; height: 57px; }
-  .wordmark { width: 48px; height: 16px; }
+  .markTile { width: 52px; margin: 4px 0 12px; }
+  .wordmark { width: 58px; }
   .receipts { height: 14px; }
   .status { gap: 9px; font-size: 13px; }
 }

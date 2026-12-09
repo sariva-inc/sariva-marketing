@@ -206,8 +206,10 @@ export function OverviewMotion() {
         </svg>
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
         <div className={styles.core}>
-          <img data-mark="" src="/sariva-mark.svg" alt="" width="80" height="80" />
-          <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="65" height="20" />
+          <div className={styles.markTile} data-mark="">
+            <img src="/sariva-mark.svg" alt="" width="96" height="96" />
+          </div>
+          <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="78" height="24" />
           <div className={styles.receipts} aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}</div>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
