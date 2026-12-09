@@ -55,46 +55,28 @@
 .card[data-active] svg { color: var(--accent); }
 .card[data-active] i, .receipts [data-received] { background: var(--accent); }
 .core {
+  position: relative;
   display: grid;
   justify-items: center;
   justify-self: center;
-  width: min(100%, 248px);
+  width: min(100%, 280px);
   isolation: isolate;
 }
+/* The hub bounds follow the visible tile inside the padded brand SVG. */
 .hub {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: min(100%, 202px);
-  height: 76px;
-  padding: 0 12px 3px;
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background:
-    linear-gradient(155deg, #1b304b, #101e32 65%) padding-box,
-    linear-gradient(145deg, #8ca7c5, #3a5473 48%, #293e57 82%, #5b7290) border-box;
-  box-shadow: 0 5px 0 -1px #14243b, 0 6px 0 -1px #344b69, 0 13px 14px -8px #020814;
-}
-.symbol { display: block; width: 48px; height: auto; flex: 0 1 auto; min-width: 0; }
-.wordmark { display: block; width: 112px; height: auto; flex: 0 1 auto; min-width: 0; }
-.rings {
-  width: 100%;
-  height: auto;
-  margin-top: -16px;
-  fill: none;
-  stroke: #6286a6;
-  stroke-width: 1;
-}
-.receipts {
   position: absolute;
-  bottom: 5px;
-  left: 50%;
+  top: 11.36%;
+  width: 31.5%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.symbol { position: absolute; width: 145.16%; max-width: none; height: auto; }
+.rings { display: block; width: 100%; height: auto; z-index: -1; fill: none; stroke: #4296d0; stroke-opacity: .28; }
+.receipts {
+  margin-top: 2px;
   display: flex;
   gap: 4px;
-  transform: translateX(-50%);
 }
 .receipts i { width: 8px; height: 2px; border-radius: 2px; background: #52657c; }
 .status { gap: 14px; min-height: 48px; border-top: 1px solid #344861; font-size: 15px; }
@@ -111,9 +93,5 @@
   .controls button { padding: 8px; font-size: 12px; }
   .controls button[data-playback] { min-width: 52px; }
   .core { width: min(100%, 205px); }
-  .hub { width: min(100%, 168px); height: 62px; border-radius: 13px; }
-  .symbol { width: 39px; }
-  .wordmark { width: 94px; }
-  .rings { margin-top: -14px; }
   .status { gap: 9px; font-size: 13px; }
 }

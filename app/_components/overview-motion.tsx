@@ -207,17 +207,16 @@ export function OverviewMotion() {
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
         <div className={styles.core}>
           <div className={styles.hub} data-mark="">
-            <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="48" height="48" />
-            <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="112" height="34" />
-            <div className={styles.receipts} aria-hidden="true">
-              {[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}
-            </div>
+            <img className={styles.symbol} src="/sariva-mark.svg" alt="Sariva" width="128" height="128" />
           </div>
-          <svg className={styles.rings} viewBox="0 0 240 48" aria-hidden="true" focusable="false">
-            <ellipse cx="120" cy="24" rx="115" ry="20" strokeOpacity=".42" />
-            <ellipse cx="120" cy="24" rx="87" ry="15" strokeOpacity=".58" />
-            <ellipse cx="120" cy="24" rx="59" ry="10" strokeOpacity=".7" />
+          <svg className={styles.rings} viewBox="0 0 280 176" aria-hidden="true" focusable="false">
+            <ellipse cx="140" cy="120" rx="83" ry="29" />
+            <ellipse cx="140" cy="120" rx="108" ry="41" />
+            <ellipse cx="140" cy="120" rx="138" ry="52" />
           </svg>
+          <div className={styles.receipts} aria-hidden="true">
+            {[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}
+          </div>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
       </div>
