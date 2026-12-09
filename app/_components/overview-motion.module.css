@@ -55,36 +55,48 @@
 .card[data-active] svg { color: var(--accent); }
 .card[data-active] i, .receipts [data-received] { background: var(--accent); }
 .core {
-  justify-self: center;
   display: grid;
   justify-items: center;
-  width: min(100%, 250px);
+  justify-self: center;
+  width: min(100%, 248px);
   isolation: isolate;
 }
-.mark {
-  display: grid;
-  place-content: center;
-  width: 56px;
-  height: 56px;
-  margin: 2px 0 8px;
-}
-.mark img { display: block; width: 80px; max-width: none; }
-.wordmark {
+.hub {
   position: relative;
   z-index: 1;
-  width: min(100%, 140px);
-  height: auto;
-  filter: drop-shadow(0 1px 0 #b2c8eb) drop-shadow(1px 1px 0 #6585b4) drop-shadow(1px 2px 0 #314c75) drop-shadow(0 4px 3px #030918);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: min(100%, 202px);
+  height: 76px;
+  padding: 0 12px 3px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(155deg, #1b304b, #101e32 65%) padding-box,
+    linear-gradient(145deg, #8ca7c5, #3a5473 48%, #293e57 82%, #5b7290) border-box;
+  box-shadow: 0 5px 0 -1px #14243b, 0 6px 0 -1px #344b69, 0 13px 14px -8px #020814;
 }
+.symbol { display: block; width: 48px; height: auto; flex: 0 1 auto; min-width: 0; }
+.wordmark { display: block; width: 112px; height: auto; flex: 0 1 auto; min-width: 0; }
 .rings {
-  display: block;
   width: 100%;
   height: auto;
-  margin-top: -18px;
-  background: radial-gradient(ellipse at 50% 55%, #4073c02b 0%, transparent 67%);
+  margin-top: -16px;
+  fill: none;
+  stroke: #6286a6;
+  stroke-width: 1;
 }
-.receipts { display: flex; height: 20px; gap: 6px; align-items: center; }
-.receipts i { width: 15px; height: 4px; border-radius: 4px; background: #647893; }
+.receipts {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.receipts i { width: 8px; height: 2px; border-radius: 2px; background: #52657c; }
 .status { gap: 14px; min-height: 48px; border-top: 1px solid #344861; font-size: 15px; }
 .status [data-counter] { flex: none; color: #adc1dc; font: 12px var(--mono); }
 @media (max-width: 720px) {
@@ -98,11 +110,10 @@
   .card small { font-size: 11px; }
   .controls button { padding: 8px; font-size: 12px; }
   .controls button[data-playback] { min-width: 52px; }
-  .core { width: min(100%, 190px); }
-  .mark { width: 40px; height: 40px; margin-bottom: 6px; }
-  .mark img { width: 57px; }
-  .wordmark { width: 104px; }
-  .rings { margin-top: -13px; }
-  .receipts { height: 14px; }
+  .core { width: min(100%, 205px); }
+  .hub { width: min(100%, 168px); height: 62px; border-radius: 13px; }
+  .symbol { width: 39px; }
+  .wordmark { width: 94px; }
+  .rings { margin-top: -14px; }
   .status { gap: 9px; font-size: 13px; }
 }

@@ -206,29 +206,18 @@ export function OverviewMotion() {
         </svg>
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
         <div className={styles.core}>
-          <div className={styles.mark} data-mark="">
-            <img src="/sariva-mark.svg" alt="" width="80" height="80" />
+          <div className={styles.hub} data-mark="">
+            <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="48" height="48" />
+            <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="112" height="34" />
+            <div className={styles.receipts} aria-hidden="true">
+              {[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}
+            </div>
           </div>
-          <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="140" height="42" />
-          <svg className={styles.rings} viewBox="0 0 260 78" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="overview-ring-edge" x2="0.85" y2="1" gradientUnits="objectBoundingBox">
-                <stop stopColor="#b7daff" />
-                <stop offset=".38" stopColor="#6488cc" />
-                <stop offset="1" stopColor="#55a9c4" />
-              </linearGradient>
-            </defs>
-            {[{ rx: 124, ry: 29 }, { rx: 93, ry: 21 }, { rx: 63, ry: 13 }].map(({ rx, ry }) => (
-              <g key={rx}>
-                <path
-                  fill="#253e63"
-                  d={`M ${130 - rx} 38 a ${rx} ${ry} 0 0 0 ${2 * rx} 0 v 3 a ${rx} ${ry} 0 0 1 ${-2 * rx} 0 Z`}
-                />
-                <ellipse cx="130" cy="38" rx={rx} ry={ry} fill="none" stroke="url(#overview-ring-edge)" strokeWidth="1.5" />
-              </g>
-            ))}
+          <svg className={styles.rings} viewBox="0 0 240 48" aria-hidden="true" focusable="false">
+            <ellipse cx="120" cy="24" rx="115" ry="20" strokeOpacity=".42" />
+            <ellipse cx="120" cy="24" rx="87" ry="15" strokeOpacity=".58" />
+            <ellipse cx="120" cy="24" rx="59" ry="10" strokeOpacity=".7" />
           </svg>
-          <div className={styles.receipts} aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}</div>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
       </div>
