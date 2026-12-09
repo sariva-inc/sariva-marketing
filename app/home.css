@@ -1200,3 +1200,30 @@ to{opacity:1;transform:translateY(0)}
     width:calc(clamp(28px,4vw,65px) - 12px)
   }
 }
+
+/* The overview opens on navy and returns to paper at the capability summaries. */
+.sv-site .overview-hero { padding-top: 0; }
+.sv-site .overview-wide { width: min(1600px, 88%); }
+.sv-site .overview-intro { padding: clamp(26px, 3vw, 52px) 0 16px; color: #f4f7ff; background: #070e20; }
+.sv-site .overview-intro .overview-head { display: block; padding: 0 0 clamp(22px, 2.4vw, 36px); text-align: center; }
+.sv-site .overview-intro .hero-descriptor, .sv-site .overview-intro h1 span { color: #aac3ff; }
+.sv-site .overview-intro h1 { margin: 0 auto; font-size: clamp(36px, 4.8vw, 72px); }
+.sv-site .overview-intro .lede { max-width: 620px; margin: 14px auto 8px; color: #d5e1f1; }
+.sv-site .overview-intro .hero-audience { margin: 0 0 16px; padding: 0; border: 0; color: #b9c9df; }
+.sv-site .overview-intro .overview-actions { justify-content: center; }
+.sv-site .overview-intro .overview-text-link, .sv-site .overview-intro .overview-text-link span { color: #b2ccff; }
+.sv-site .overview-intro .overview-text-link:hover { color: white; }
+.sv-site .overview-highlights { margin-top: clamp(20px, 3vw, 44px); color: var(--ink); background: white; border-color: var(--line); box-shadow: none; }
+.sv-site .overview-highlights::before { display: none; }
+.sv-site .overview-highlights-head { color: var(--ink); border-color: var(--line); }
+.sv-site .overview-highlight-grid article + article { border-color: var(--line); }
+.sv-site .overview-highlight-grid h2 { color: var(--ink); }
+.sv-site .overview-highlight-grid p, .sv-site .overview-scope, .sv-site .overview-index, .sv-site .overview-highlight-grid li { color: #425571; }
+.sv-site .overview-highlight-grid li svg { color: #0c7778; }
+.sv-site .overview-highlights a, .sv-site .overview-links > a:first-child { color: #264bc1; text-decoration-color: #6f84b4; }
+.sv-site .overview-highlights a:hover, .sv-site .overview-links > a:first-child:hover { color: #142d7f; }
+@media (max-width: 720px) {
+  .sv-site .overview-wide { width: calc(100% - 36px); }
+  .sv-site .overview-intro .hero-descriptor { font-size: 13px; }
+  .sv-site .overview-intro .lede { font-size: 14px; }
+}

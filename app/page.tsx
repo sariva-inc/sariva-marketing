@@ -6,6 +6,7 @@ import { EvidenceFlow } from "./_components/hero-flow";
 import { Icon, IconSprite, type IconName } from "./_components/icons";
 import { IncidentExplorer } from "./_components/incident-explorer";
 import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader, SUPPORT_MATRIX_URL } from "./_components/site-header";
+import { OverviewMotion } from "./_components/overview-motion";
 import { LifecycleDiagram } from "./_components/workflow-diagram";
 
 type Highlight = {
@@ -316,32 +317,37 @@ export default function Home() {
       <main id="main" tabIndex={-1}>
         {/* 1 · Highlights-first hero */}
         <section className="hero overview-hero" id="top" aria-labelledby="overview-title">
-          <div className="wrap">
-            <div className="herohead overview-head">
-              <div>
-                <p className="hero-descriptor">AI-powered SRE and GitOps for Kafka and streaming infrastructure</p>
-                <h1 id="overview-title">
-                  Deploy with control. <span>Operate with evidence.</span>
-                </h1>
-              </div>
-              <div>
-                <p className="lede">
-                  Plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence.
-                  Your team controls approval and apply.
-                </p>
-                <p className="hero-audience">
-                  For Kafka platform engineers, SREs and application teams. Early access · Confluent Cloud first.
-                </p>
-                <div className="overview-actions">
-                  <a className="cta" href={MAILTO}>
-                    Request early access <Icon name="arrow" />
-                  </a>
-                  <a className="overview-text-link" href="#capabilities">
-                    Explore capabilities <span aria-hidden="true">↓</span>
-                  </a>
+          <div className="overview-intro">
+            <div className="wrap overview-wide">
+              <div className="herohead overview-head">
+                <div>
+                  <p className="hero-descriptor">AI-powered SRE and GitOps for Kafka and streaming infrastructure</p>
+                  <h1 id="overview-title">
+                    Deploy with control. <span>Operate with evidence.</span>
+                  </h1>
+                </div>
+                <div>
+                  <p className="lede">
+                    Plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence.
+                    Your team controls approval and apply.
+                  </p>
+                  <p className="hero-audience">
+                    For Kafka platform engineers, SREs and application teams. Early access · Confluent Cloud first.
+                  </p>
+                  <div className="overview-actions">
+                    <a className="cta" href={MAILTO}>
+                      Request early access <Icon name="arrow" />
+                    </a>
+                    <a className="overview-text-link" href="#capabilities">
+                      Explore capabilities <span aria-hidden="true">↓</span>
+                    </a>
+                  </div>
                 </div>
               </div>
+              <OverviewMotion />
             </div>
+          </div>
+          <div className="wrap overview-wide">
             <div className="overview-highlights" id="capabilities" role="region" aria-label="Sariva product highlights">
               <div className="overview-highlights-head">
                 <span>One platform. Two core capabilities.</span>
