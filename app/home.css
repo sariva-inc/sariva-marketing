@@ -1015,3 +1015,188 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .contact-actions{align-items:flex-start;margin-top:19px}
 .sv-site .final-cta .contact-actions .cta{margin-top:0}
 }
+
+/* Evidence flow: light diagram surface. */
+.sv-site #investigation .scene {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  grid-template-areas:"sources correlation" "sources assessment";
+  align-items:start;
+  align-content:center;
+  gap:0 clamp(28px,4vw,65px);
+  height:auto;
+  padding:clamp(22px,3vw,46px)
+}
+.sv-site #investigation .wires {
+  display:none
+}
+.sv-site #investigation .source {
+  grid-area:sources;
+  width:auto;
+  gap:15px;
+  align-self:center
+}
+.sv-site #investigation .hub {
+  grid-area:correlation;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  margin:0;
+  padding:0 0 16px;
+  text-align:left;
+  border-bottom:1px solid #547693
+}
+.sv-site #investigation .hubdisc {
+  width:36px;
+  height:36px;
+  background:none;
+  box-shadow:none;
+  border:0
+}
+.sv-site #investigation .hubdisc img {
+  width:100%;
+  height:100%
+}
+.sv-site #investigation .hubdisc:before,.sv-site #investigation .hubdisc:after,.sv-site #investigation .hub:before,.sv-site #investigation .hub:after {
+  display:none
+}
+.sv-site #investigation .hub h3,.sv-site #investigation .hub p {
+  margin:0
+}
+.sv-site #investigation .answer {
+  grid-area:assessment;
+  margin:0;
+  border-radius:0 0 12px 12px
+}
+.sv-site #investigation .source {
+  position:relative
+}
+.sv-site #investigation .source:after {
+  content:"";
+  position:absolute;
+  top:55%;
+  left:100%;
+  width:clamp(28px,4vw,65px);
+  height:1px;
+  background:linear-gradient(90deg,#378aab,#7bd9ec)
+}
+@media(max-width:760px) {
+  .sv-site #investigation .scene {
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    padding:19px
+  }
+  .sv-site #investigation .source {
+    gap:8px;
+    align-self:stretch
+  }
+  .sv-site #investigation .source:after {
+    position:static;
+    display:block;
+    margin-left:18px;
+    width:1px;
+    height:18px;
+    background:#69bcd1
+  }
+  .sv-site #investigation .hub {
+    padding-bottom:12px;
+    align-self:stretch
+  }
+  .sv-site #investigation .answer {
+    align-self:stretch
+  }
+}
+.sv-site #investigation .answer {
+  max-width:none;
+  justify-self:stretch
+}
+.sv-site #investigation.stage {
+  background:#fff;
+  border:1px solid #cfdae4;
+  color:#17283d;
+  box-shadow:0 4px 18px #152b4710
+}
+.sv-site #investigation.stage:before {
+  display:none
+}
+.sv-site #investigation .stagehead,.sv-site #investigation .stagefoot {
+  background:#f7f9fb;
+  border-color:#dce4eb
+}
+.sv-site #investigation .scene {
+  background-color:#fff;
+  background-image:radial-gradient(#dce5ed .8px,transparent .8px);
+  background-size:16px 16px
+}
+.sv-site #investigation .stagehead .left svg,.sv-site #investigation .sym svg {
+  color:#16759a
+}
+.sv-site #investigation .stagehead .right,.sv-site #investigation .note,.sv-site #investigation .label,.sv-site #investigation .source-cap,.sv-site #investigation .hub p,.sv-site #investigation .signal small {
+  color:#465d75
+}
+.sv-site #investigation .signal,.sv-site #investigation .motion,.sv-site #investigation .case {
+  background:#fff;
+  color:#20374d;
+  border:1px solid #bccdd9;
+  box-shadow:none
+}
+.sv-site #investigation .signal strong {
+  color:#10263c
+}
+.sv-site #investigation .signal .sym {
+  background:#eaf6fb;
+  color:#116889
+}
+.sv-site #investigation .signal .mini path {
+  stroke:#197594
+}
+.sv-site #investigation .case[aria-pressed=true] {
+  background:#e8f4fa;
+  border-color:#3382a1;
+  color:#0a526e
+}
+.sv-site #investigation .answer {
+  background:#f7fbfd;
+  border-color:#aecad8
+}
+.sv-site #investigation .answer:before {
+  background:#1484ae
+}
+.sv-site #investigation .hub {
+  color:#17283d;
+  border-color:#aecad8
+}
+.sv-site #investigation .source:after {
+  background:#4e92aa
+}
+@media(min-width:761px) {
+  .sv-site #investigation .signal {
+    position:relative
+  }
+  .sv-site #investigation .signal:after {
+    content:"";
+    position:absolute;
+    left:100%;
+    top:50%;
+    width:12px;
+    height:1px;
+    background:#4e92aa
+  }
+  .sv-site #investigation .signal:nth-child(3):before {
+    content:"";
+    position:absolute;
+    left:calc(100% + 12px);
+    top:calc(-50% - 16px);
+    height:calc(200% + 32px);
+    width:1px;
+    background:#4e92aa
+  }
+  .sv-site #investigation .source:after {
+    top:calc(50% + 15px);
+    left:calc(100% + 12px);
+    width:calc(clamp(28px,4vw,65px) - 12px)
+  }
+}
