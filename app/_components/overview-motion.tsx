@@ -184,7 +184,7 @@ export function OverviewMotion() {
   }, []);
 
   return (
-    <figure ref={ref} className={styles.overview} data-lane="0" aria-label="Illustrative GitOps and AI-powered SRE workflows">
+    <figure id="workflow-overview" ref={ref} className={styles.overview} data-lane="0" aria-label="Illustrative GitOps and AI-powered SRE workflows">
       <div className={styles.controls}>
         <div className={styles.tabs} role="group" aria-label="Choose workflow">
           {lanes.map((label, i) => <button key={label} type="button" aria-pressed={i === 0} data-workflow={i}>{label}</button>)}
@@ -206,10 +206,28 @@ export function OverviewMotion() {
         </svg>
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
         <div className={styles.core}>
-          <div className={styles.markTile} data-mark="">
-            <img src="/sariva-mark.svg" alt="" width="96" height="96" />
+          <div className={styles.mark} data-mark="">
+            <img src="/sariva-mark.svg" alt="" width="80" height="80" />
           </div>
-          <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="78" height="24" />
+          <img className={styles.wordmark} src="/sariva-wordmark-light.svg" alt="Sariva" width="140" height="42" />
+          <svg className={styles.rings} viewBox="0 0 260 78" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="overview-ring-edge" x2="0.85" y2="1" gradientUnits="objectBoundingBox">
+                <stop stopColor="#b7daff" />
+                <stop offset=".38" stopColor="#6488cc" />
+                <stop offset="1" stopColor="#55a9c4" />
+              </linearGradient>
+            </defs>
+            {[{ rx: 124, ry: 29 }, { rx: 93, ry: 21 }, { rx: 63, ry: 13 }].map(({ rx, ry }) => (
+              <g key={rx}>
+                <path
+                  fill="#253e63"
+                  d={`M ${130 - rx} 38 a ${rx} ${ry} 0 0 0 ${2 * rx} 0 v 3 a ${rx} ${ry} 0 0 1 ${-2 * rx} 0 Z`}
+                />
+                <ellipse cx="130" cy="38" rx={rx} ry={ry} fill="none" stroke="url(#overview-ring-edge)" strokeWidth="1.5" />
+              </g>
+            ))}
+          </svg>
           <div className={styles.receipts} aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}</div>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
