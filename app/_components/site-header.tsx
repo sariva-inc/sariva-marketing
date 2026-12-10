@@ -20,7 +20,7 @@ function navEntries(contactHref: string): NavEntry[] {
     label: "Platform",
     links: [
       {
-        label: "GitOps for Confluent Cloud",
+        label: "GitOps for Kafka",
         href: "/platform/gitops",
         description: "Reviewable Terraform pull requests your CI applies",
       },

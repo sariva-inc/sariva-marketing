@@ -32,7 +32,7 @@ const highlights: Highlight[] = [
     icon: "git",
     tag: "Infrastructure changes",
     title: "GitOps deployment",
-    body: "Describe a Confluent Cloud change in your configured chat or API context. Sariva prepares a reviewable Terraform pull request; your team approves and your CI applies.",
+    body: "Describe a change to your Kafka infrastructure in your configured chat or API context. Sariva prepares a reviewable Terraform pull request; your team approves and your CI applies.",
     points: [
       "New infrastructure: plan environments and Kafka clusters with Sariva’s Terraform scaffold",
       "Existing repository: change topics, service accounts, API keys, ACLs and role bindings for resource types adopted at setup",
@@ -40,7 +40,7 @@ const highlights: Highlight[] = [
     ],
     target: { kind: "gitops", example: 1, step: 0 },
     link: "Walk through a topic change",
-    section: { href: "/platform/gitops", label: "GitOps for Confluent Cloud" },
+    section: { href: "/platform/gitops", label: "GitOps for Kafka" },
   },
   {
     icon: "pulse",
@@ -304,7 +304,7 @@ const controls = [
   },
 ];
 
-const accessReads = ["Kafka metadata, offsets and lag", "Kafka and Confluent Cloud metrics", "Application logs you approve", "Your Git repository"];
+const accessReads = ["Kafka metadata, offsets and lag", "Kafka and platform metrics", "Application logs you approve", "Your Git repository"];
 const accessWrites = ["Terraform pull requests in your repository", "Investigation summaries and alerts in your chat and paging tools"];
 const accessFlow = ["Your team reviews and merges", "Your CI applies, with your credentials", "Sariva checks live state"];
 
@@ -374,11 +374,11 @@ export function HeroSection() {
                 </div>
                 <div>
                   <p className="lede">
-                    Plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence.
+                    Plan reviewable Kafka infrastructure changes and investigate Kafka incidents using operational evidence.
                     Your team controls approval and apply.
                   </p>
                   <p className="hero-audience">
-                    For Kafka platform engineers, SREs and application teams. Early access · Confluent Cloud first.
+                    For Kafka platform engineers, SREs and application teams. Now in early access.
                   </p>
                   <div className="overview-actions">
                     <a className="cta" href="#contact">
@@ -465,10 +465,10 @@ export function GitOpsSection() {
               <div>
                 <div className="eyebrow">
                   <i />
-                  GitOps for Confluent Cloud
+                  GitOps for Kafka
                 </div>
                 <h2 id="gitops-title">
-                  Manage Confluent Cloud through <span>GitOps.</span>
+                  Manage Kafka infrastructure through <span>GitOps.</span>
                 </h2>
               </div>
               <p>

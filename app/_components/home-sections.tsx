@@ -107,7 +107,7 @@ export function SupportedTodaySection() {
               Works with the tools <span>your teams already use.</span>
             </h2>
             <p>
-              Sariva connects to Confluent Cloud and the Git, observability, chat and paging tools around it, so
+              Sariva connects to your Kafka platform and the Git, observability, chat and paging tools around it, so
               investigations and changes stay in your existing workflow.
             </p>
             <div className="supported-links">

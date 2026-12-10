@@ -9,7 +9,7 @@ import { PageHero, SitePage } from "../_components/site-shell";
 export const metadata: Metadata = pageMetadata(
   "/integrations",
   "Integrations & support",
-  "Sariva works with Confluent Cloud, GitHub, Terraform, New Relic, Amazon CloudWatch Logs Insights, Microsoft Teams, Slack, xMatters and PagerDuty.",
+  "Sariva works with your Kafka platform and tools such as Confluent Cloud, GitHub, Terraform, New Relic, Amazon CloudWatch Logs Insights, Microsoft Teams, Slack, xMatters and PagerDuty.",
 );
 
 export default function IntegrationsPage() {
@@ -19,7 +19,7 @@ export default function IntegrationsPage() {
         eyebrow="Integrations & support"
         title="Works with your Kafka stack"
         accent="and the tools around it."
-        lede="Sariva connects to Confluent Cloud and the Git, observability, chat and paging tools your teams already use. Available operations depend on your installation and the permissions you grant."
+        lede="Sariva connects to your Kafka platform and the Git, observability, chat and paging tools your teams already use. Available operations depend on your installation and the permissions you grant."
       >
         <a className="overview-text-link" href={DOCS_URL}>
           Read the documentation <span aria-hidden="true">↗</span>
