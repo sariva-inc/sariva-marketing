@@ -57,7 +57,8 @@ export function ContactSection() {
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
-const footerColumns: { title: string; links: FooterLink[] }[] = [
+function footerColumns(contactHref: string): { title: string; links: FooterLink[] }[] {
+  return [
   {
     title: "Platform",
     links: [
@@ -80,13 +81,14 @@ const footerColumns: { title: string; links: FooterLink[] }[] = [
     title: "Company",
     links: [
       { label: "About Sariva", href: "/about" },
-      { label: WALKTHROUGH_CTA, href: "#contact" },
+      { label: WALKTHROUGH_CTA, href: contactHref },
       { label: CONTACT_EMAIL, href: MAILTO },
     ],
   },
-];
+  ];
+}
 
-function SiteFooter() {
+function SiteFooter({ contactHref }: { contactHref: string }) {
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -107,7 +109,7 @@ function SiteFooter() {
               </ul>
             ) : null}
           </div>
-          {footerColumns.map((column) => (
+          {footerColumns(contactHref).map((column) => (
             <nav key={column.title} className="footer-col" aria-label={column.title}>
               <h2>{column.title}</h2>
               <ul>
@@ -140,6 +142,8 @@ function SiteFooter() {
 
 /** Page frame shared by every route: skip link, announcement bar, header, content, closing CTA and footer. */
 export function SitePage({ children, contact = true }: { children: ReactNode; contact?: boolean }) {
+  // Pages without the walkthrough form send its links to the homepage form.
+  const contactHref = contact ? "#contact" : "/#contact";
   return (
     <DemoProvider>
       <a className="skip" href="#main">
@@ -147,12 +151,12 @@ export function SitePage({ children, contact = true }: { children: ReactNode; co
       </a>
       <IconSprite />
       <AnnouncementBar />
-      <SiteHeader />
+      <SiteHeader contactHref={contactHref} />
       <main id="main" tabIndex={-1}>
         {children}
         {contact ? <ContactSection /> : null}
       </main>
-      <SiteFooter />
+      <SiteFooter contactHref={contactHref} />
     </DemoProvider>
   );
 }

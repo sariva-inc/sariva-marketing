@@ -47,15 +47,19 @@ export const DEMO_PAGE: Record<DemoKind, string> = {
   evidence: "/platform/ai-sre",
 };
 
-/** Legacy homepage section anchors that now live on their own pages. */
+/**
+ * Legacy homepage section anchors that now live elsewhere. Demo containers keep their fragment so the browser
+ * scrolls to them on the new page; whole sections open at the top of their page.
+ */
 export const MOVED_ANCHORS: Record<string, string> = {
   gitops: "/platform/gitops",
-  "gitops-demo": "/platform/gitops",
-  "gitops-stage": "/platform/gitops",
+  "gitops-demo": "/platform/gitops#gitops-demo",
+  "gitops-stage": "/platform/gitops#gitops-stage",
   sre: "/platform/ai-sre",
-  "sre-demo": "/platform/ai-sre",
-  investigation: "/platform/ai-sre",
+  "sre-demo": "/platform/ai-sre#sre-demo",
+  investigation: "/platform/ai-sre#investigation",
   integrations: "/integrations",
+  documentation: "https://sariva.mintlify.app/",
 };
 
 export const gitopsHash = (example: number, step = 0) =>

@@ -14,7 +14,8 @@ type NavGroup = { id: string; label: string; links: NavLink[] };
 type NavEntry = NavGroup | NavLink;
 
 /** Header navigation. Every destination is a page or section on this site, or the existing docs. */
-const navEntries: NavEntry[] = [
+function navEntries(contactHref: string): NavEntry[] {
+  return [
   {
     id: "platform",
     label: "Platform",
@@ -49,10 +50,11 @@ const navEntries: NavEntry[] = [
     label: "Company",
     links: [
       { label: "About Sariva", href: "/about", description: "Who we are and how we work" },
-      { label: "Contact", href: "#contact", description: WALKTHROUGH_CTA },
+      { label: "Contact", href: contactHref, description: WALKTHROUGH_CTA },
     ],
   },
-];
+  ];
+}
 
 const isGroup = (entry: NavEntry): entry is NavGroup => "links" in entry;
 
@@ -91,7 +93,8 @@ function Chevron() {
  * page — so no document-level Tab handling is needed and focus cannot cycle inside the header.
  * Collapsed panels use `hidden`, so their links are never tabbable.
  */
-export function SiteHeader() {
+/** contactHref: "#contact" on pages with the walkthrough form, "/#contact" on pages without it. */
+export function SiteHeader({ contactHref = "#contact" }: { contactHref?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -172,7 +175,7 @@ export function SiteHeader() {
           </button>
           <nav aria-label="Main navigation" className={menuOpen ? "navlinks open" : "navlinks"} id="navlinks">
             <ul className="nav-list">
-              {navEntries.map((entry) =>
+              {navEntries(contactHref).map((entry) =>
                 isGroup(entry) ? (
                   <li key={entry.id} className="nav-group" onBlur={onGroupBlur(entry.id)}>
                     <button
@@ -213,7 +216,7 @@ export function SiteHeader() {
             </ul>
           </nav>
         </div>
-        <a className="cta" href="#contact" onClick={closeAll}>
+        <a className="cta" href={contactHref} onClick={closeAll}>
           <span className="cta-long">{WALKTHROUGH_CTA}</span>
           <span className="cta-short" aria-hidden="true">
             Request walkthrough

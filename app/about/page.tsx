@@ -8,7 +8,7 @@ import { COMPANY, PageHero, SitePage } from "../_components/site-shell";
 
 export const metadata: Metadata = pageMetadata(
   "/about",
-  "About Sariva",
+  "About",
   "Sariva Inc. builds AI-powered SRE and GitOps for Kafka and streaming infrastructure, starting with Confluent Cloud. Based in Toronto, Canada.",
 );
 
