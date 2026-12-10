@@ -27,7 +27,10 @@ const structuredData = {
 
 export const metadata: Metadata = {
   icons: { icon: "/sariva-favicon.svg" },
-  title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
+  title: {
+    default: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
+    template: "%s · Sariva",
+  },
   description:
     `Investigate Kafka incidents and plan reviewable Confluent Cloud changes with Sariva. Your team controls approval and apply. ${WALKTHROUGH_CTA}.`,
   metadataBase: new URL(SITE_URL),
