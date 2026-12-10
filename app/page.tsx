@@ -1,3 +1,4 @@
+import { WALKTHROUGH_CTA } from "../lib/walkthrough";
 import "./home.css";
 import type { DemoTarget } from "./_components/demo-links";
 import { DemoLink, DemoProvider } from "./_components/demo-state";
@@ -337,7 +338,7 @@ export default function Home() {
                   </p>
                   <div className="overview-actions">
                     <a className="cta" href="#contact">
-                      Request a private walkthrough <Icon name="arrow" />
+                      {WALKTHROUGH_CTA} <Icon name="arrow" />
                     </a>
                     <a className="overview-text-link" href="#capabilities">
                       Explore capabilities <span aria-hidden="true">↓</span>
@@ -774,7 +775,7 @@ export default function Home() {
               <div className="eyebrow">
                 <i /> Early access
               </div>
-              <h2 id="contact-title">Request a private walkthrough.</h2>
+              <h2 id="contact-title">{WALKTHROUGH_CTA}.</h2>
               <p>
                 Walk through a Kafka incident with Sariva’s founder. See how Sariva connects application logs,
                 consumer lag and cluster activity, then follow a proposed Confluent Cloud change through team review.

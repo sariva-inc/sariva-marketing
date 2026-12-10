@@ -1,9 +1,10 @@
+import { WALKTHROUGH_CTA } from "../lib/walkthrough";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Sariva — Deploy with control. Operate with evidence. AI-powered SRE and GitOps for Kafka and streaming infrastructure. Request early access at www.sariva.ai.";
+  `Sariva — Deploy with control. Operate with evidence. AI-powered SRE and GitOps for Kafka and streaming infrastructure. ${WALKTHROUGH_CTA} at www.sariva.ai.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -74,7 +75,7 @@ export default async function Image() {
               fontWeight: 600,
             }}
           >
-            Request early access
+            {WALKTHROUGH_CTA}
           </div>
           <div style={{ fontSize: 26, color: "#94A3B8", fontWeight: 600 }}>www.sariva.ai</div>
         </div>
