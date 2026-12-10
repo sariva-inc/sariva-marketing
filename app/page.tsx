@@ -350,7 +350,7 @@ export default function Home() {
           <div className="wrap overview-wide">
             <div className="overview-highlights" id="capabilities" role="region" aria-labelledby="capabilities-title">
               <div className="overview-highlights-head">
-                <h2 id="capabilities-title">One platform. Two core capabilities.</h2>
+                <h2 id="capabilities-title">One platform. <span>Two core capabilities.</span></h2>
                 <span className="overview-scope">Kafka-first · evidence-led · human-approved</span>
               </div>
               <div className="overview-highlight-grid">
