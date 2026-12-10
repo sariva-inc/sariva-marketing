@@ -1,7 +1,8 @@
 .overview {
   --accent: #8eb7ff;
   --selected: #203e72;
-  margin: 0;
+  max-width: 1120px;
+  margin: 0 auto;
   color: #eef4ff;
 }
 .overview[data-lane="1"] { --accent: #63f2df; --selected: #104a51; }
@@ -28,7 +29,8 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(175px, 18%) minmax(100px, 1fr) minmax(235px, 26%);
+  --side-width: clamp(205px, 25%, 280px);
+  grid-template-columns: var(--side-width) minmax(0, 1fr) var(--side-width);
   align-items: center;
   gap: 20px;
   padding: 26px 0;
