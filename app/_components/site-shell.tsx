@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { WALKTHROUGH_CTA } from "../../lib/walkthrough";
 import { DemoProvider } from "./demo-state";
 import { Icon, IconSprite } from "./icons";
-import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader, SUPPORT_MATRIX_URL } from "./site-header";
+import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader } from "./site-header";
 import { WalkthroughRequest } from "./walkthrough-request";
 
 /** Company details shown in the footer and on the About page. */
@@ -71,9 +71,8 @@ function footerColumns(contactHref: string): { title: string; links: FooterLink[
   {
     title: "Trust & support",
     links: [
-      { label: "Security & controls", href: "/#control" },
+      { label: "Security & access", href: "/#control" },
       { label: "Integrations", href: "/integrations" },
-      { label: "Support matrix", href: SUPPORT_MATRIX_URL, external: true },
       { label: "Documentation", href: DOCS_URL, external: true },
     ],
   },

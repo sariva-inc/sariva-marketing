@@ -4,7 +4,7 @@ import { GitOpsWalkthrough } from "./gitops-walkthrough";
 import { EvidenceFlow } from "./hero-flow";
 import { Icon, type IconName } from "./icons";
 import { IncidentExplorer } from "./incident-explorer";
-import { DOCS_URL, SUPPORT_MATRIX_URL } from "./site-header";
+import { DOCS_URL } from "./site-header";
 import { OverviewMotion } from "./overview-motion";
 import { LifecycleDiagram } from "./workflow-diagram";
 import { WALKTHROUGH_CTA } from "../../lib/walkthrough";
@@ -222,8 +222,8 @@ const useCases: UseCase[] = [
   },
 ];
 
-/** status/note: the individual feature and its evidence. path01: part of the supported Path 01 combination. */
-type IntegrationTool = { name: string; status: string; note?: string; path01?: boolean };
+/** status/note: what the integration does in Sariva. */
+type IntegrationTool = { name: string; status: string; note?: string };
 type IntegrationGroup = { title: string; role: string; tools: IntegrationTool[] };
 
 /*
@@ -233,13 +233,11 @@ type IntegrationGroup = { title: string; role: string; tools: IntegrationTool[] 
 const integrationGroups: IntegrationGroup[] = [
   {
     title: "Streaming infrastructure",
-    role: "Confluent Cloud is the streaming platform in Path 01, which is supported in early access. Available operations depend on your repository, cluster tier, permissions and installation.",
+    role: "Available operations depend on your repository, cluster tier, permissions and installation.",
     tools: [
       {
         name: "Confluent Cloud",
-        status: "Streaming platform",
-        note: "Named operations live-exercised as documented",
-        path01: true,
+        status: "Streaming platform · supported",
       },
     ],
   },
@@ -247,21 +245,16 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Infrastructure & GitOps",
     role: "Terraform pull requests in GitHub; your existing CI applies. Apply evidence is read only when your CI exposes and authorizes it — otherwise apply stays unverified.",
     tools: [
-      { name: "GitHub", status: "Reviewable pull requests", path01: true },
-      { name: "Terraform", status: "Applied by your existing CI", path01: true },
-      {
-        name: "AWS",
-        status: "Install environment · EC2 with Docker",
-        note: "Not AWS resource management. EKS paths: roadmap",
-        path01: true,
-      },
+      { name: "GitHub", status: "Reviewable pull requests" },
+      { name: "Terraform", status: "Applied by your existing CI" },
+      { name: "AWS", status: "Install environment · Docker", note: "Not AWS resource management" },
     ],
   },
   {
     title: "Observability",
     role: "One configured log source per install, alongside authorized Kafka metadata and metrics. Metrics use separately authorized Cloud credentials.",
     tools: [
-      { name: "New Relic", status: "Lead log source · most exercised", path01: true },
+      { name: "New Relic", status: "Log queries · supported" },
       { name: "Amazon CloudWatch Logs Insights", status: "Log queries · supported" },
     ],
   },
@@ -269,9 +262,9 @@ const integrationGroups: IntegrationGroup[] = [
     title: "Collaboration & incident management",
     role: "Natural-language requests and investigation summaries in a configured chat or API context, with optional application-level alert routing.",
     tools: [
-      { name: "Microsoft Teams", status: "Chat · supported", path01: true },
+      { name: "Microsoft Teams", status: "Chat · supported" },
       { name: "Slack", status: "Chat · supported" },
-      { name: "xMatters", status: "Paging · live-exercised", path01: true },
+      { name: "xMatters", status: "Paging · supported" },
       { name: "PagerDuty", status: "Paging · supported" },
     ],
   },
@@ -280,35 +273,97 @@ const integrationGroups: IntegrationGroup[] = [
 const controls = [
   {
     icon: "kafka" as IconName,
-    title: "Customer-controlled deployment",
-    body: "Self-hosted in your environment. Path 01, on AWS EC2 with Docker, is supported in early access; EKS paths are on the roadmap.",
+    label: "Where it runs",
+    title: "Self-hosted in your environment",
+    body: "Sariva runs as a container on infrastructure you control. You decide which clusters, applications and tools it is connected to.",
   },
   {
     icon: "inspect" as IconName,
-    title: "Explicitly scoped reads",
+    label: "What it reads",
+    title: "Explicitly scoped, read-only access",
     body: "Kafka metadata, metrics and approved application logs for the clusters and applications you register. Metrics use separately authorized Cloud credentials.",
   },
   {
     icon: "git" as IconName,
-    title: "Separate Git permissions",
-    body: "Repository read access is authorized separately from writing Terraform pull requests for approved changes.",
+    label: "What it writes",
+    title: "Pull requests, not direct changes",
+    body: "Sariva proposes infrastructure changes as Terraform pull requests. Repository read access is authorized separately from opening pull requests.",
   },
   {
     icon: "shield" as IconName,
-    title: "Team review, customer CI apply",
-    body: "Your team reviews and merges. Your existing pipeline applies, using credentials you manage.",
+    label: "Who applies",
+    title: "Your team approves, your CI applies",
+    body: "Your team reviews and merges. Your existing pipeline applies, using credentials you manage. Sariva never applies changes itself.",
   },
   {
     icon: "check" as IconName,
-    title: "Independent verification",
+    label: "How it verifies",
+    title: "Live state checked independently",
     body: "Live state is read separately from apply evidence. Missing apply evidence stays unverified, never assumed.",
   },
   {
     icon: "config" as IconName,
+    label: "Secrets",
     title: "Customer-managed secrets",
     body: "Customer Terraform creates and stores API key secrets. Sariva does not display secret values.",
   },
 ];
+
+const accessReads = ["Kafka metadata, offsets and lag", "Kafka and Confluent Cloud metrics", "Application logs you approve", "Your Git repository"];
+const accessWrites = ["Terraform pull requests in your repository", "Investigation summaries and alerts in your chat and paging tools"];
+const accessFlow = ["Your team reviews and merges", "Your CI applies, with your credentials", "Sariva checks live state"];
+
+/** Plain-HTML diagram of where Sariva runs, what it reads and what it can write. */
+function AccessMap() {
+  return (
+    <figure className="access-map" aria-labelledby="access-map-caption">
+      <figcaption id="access-map-caption" className="access-env">
+        Your environment
+      </figcaption>
+      <div className="access-grid">
+        <div className="access-col">
+          <h3>
+            <Icon name="inspect" /> Reads <span>scoped · read-only</span>
+          </h3>
+          <ul>
+            {accessReads.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="access-core" aria-hidden="true">
+          <span className="access-arrow in" />
+          <div className="access-node">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" src="/sariva-mark.svg" />
+            <strong>Sariva</strong>
+            <small>Runs as a container you operate</small>
+          </div>
+          <span className="access-arrow out" />
+        </div>
+        <div className="access-col">
+          <h3>
+            <Icon name="git" /> Writes <span>proposals and messages only</span>
+          </h3>
+          <ul>
+            {accessWrites.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <ol className="access-flow" aria-label="How a proposed change is applied">
+        {accessFlow.map((step, index) => (
+          <li key={step}>
+            <b>{index + 1}</b>
+            {step}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
 
 export function HeroSection() {
   return (
@@ -467,8 +522,7 @@ export function GitOpsSection() {
                   <p>
                     <strong>What the status labels mean.</strong> These labels describe individual operations and
                     the evidence behind each one. Live-exercised: that operation has been applied against Confluent
-                    Cloud. Other operations are implemented with validation pending. Deployment-path support is
-                    listed separately in the <a href={SUPPORT_MATRIX_URL}>support matrix</a>. Connectors,
+                    Cloud. Other operations are implemented with validation pending. Connectors,
                     networking, Schema Registry configuration, cluster links, Flink and offset resets are not
                     changed. See the <a href={DOCS_URL}>documentation</a> for paths and prerequisites.
                   </p>
@@ -659,36 +713,8 @@ export function IntegrationsSection() {
                 </h2>
               </div>
               <p>
-                Sariva works alongside the tools your teams already use. Each integration is labelled with its current
-                early-access status.
+                Sariva works alongside the tools your platform, SRE and application teams already use.
               </p>
-            </div>
-            <div className="support-paths" role="region" aria-labelledby="support-paths-title">
-              <div className="support-paths-head">
-                <h3 id="support-paths-title">Deployment paths</h3>
-                <p>
-                  A deployment path is a complete combination of platform, install environment and integrations.
-                  Feature statuses on the tiles below are tracked separately.
-                </p>
-              </div>
-              <ul className="support-path-list">
-                <li>
-                  <span className="support-path-name">Path 01</span>
-                  <span className="support-path-state supported">Supported in early access</span>
-                  <span className="support-path-detail">
-                    Sariva runs in Docker on your AWS EC2 instance and connects to Confluent Cloud. This path uses
-                    GitHub, Terraform, New Relic, xMatters and Microsoft Teams.
-                  </span>
-                </li>
-                <li>
-                  <span className="support-path-name">EKS paths</span>
-                  <span className="support-path-state roadmap">Roadmap</span>
-                  <span className="support-path-detail">Installing Sariva on Amazon EKS</span>
-                </li>
-              </ul>
-              <a className="text-link-rich" href={SUPPORT_MATRIX_URL}>
-                View the support matrix <span aria-hidden="true">↗</span>
-              </a>
             </div>
             <div className="integration-groups">
               {integrationGroups.map((group) => (
@@ -703,7 +729,6 @@ export function IntegrationsSection() {
                         <span className="integration-name">{tool.name}</span>
                         <span className="integration-state">{tool.status}</span>
                         {tool.note ? <span className="integration-note">{tool.note}</span> : null}
-                        {tool.path01 ? <span className="integration-path">Path 01 · supported in early access</span> : null}
                       </li>
                     ))}
                   </ul>
@@ -711,11 +736,10 @@ export function IntegrationsSection() {
               ))}
             </div>
             <p className="integration-foot">
-              Tile text describes each individual feature and the evidence behind it. The Path 01 label marks tools
-              in the supported deployment path listed above. Supported in early access is not a formal end-to-end test
-              certification. Listing a product does not imply a partnership or endorsement.{" "}
-              <a className="text-link-rich" href={SUPPORT_MATRIX_URL}>
-                Support matrix <span aria-hidden="true">↗</span>
+              Available operations depend on your installation and the permissions you grant. Listing a product does
+              not imply a partnership or endorsement.{" "}
+              <a className="text-link-rich" href={DOCS_URL}>
+                Documentation <span aria-hidden="true">↗</span>
               </a>
             </p>
           </div>
@@ -725,46 +749,42 @@ export function IntegrationsSection() {
 
 export function ControlsSection() {
   return (
-        <section className="product-section controls-section" id="control" aria-labelledby="control-title">
-          <div className="wrap">
-            <div className="controls-layout">
-              <div>
-                <div className="eyebrow">
-                  <i />
-                  Enterprise controls
-                </div>
-                <h2 id="control-title">
-                  Your environment.
-                  <br />
-                  <span>Your approval.</span>
-                </h2>
-                <p>
-                  Sariva is designed for teams that need to know where it runs, what it reads, what it can write and who
-                  applies the change.
-                </p>
-                <a className="cta" href={DOCS_URL}>
-                  Read the documentation <Icon name="arrow" />
-                </a>
-                <p className="controls-support">
-                  Supported deployment paths and feature status:{" "}
-                  <a href={SUPPORT_MATRIX_URL}>
-                    support matrix <span aria-hidden="true">↗</span>
-                  </a>
-                </p>
-              </div>
-              <div className="control-items">
-                {controls.map((item) => (
-                  <article key={item.title}>
-                    <Icon name={item.icon} className="icon" />
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.body}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
+    <section className="product-section controls-section" id="control" aria-labelledby="control-title">
+      <div className="wrap">
+        <div className="controls-head">
+          <div>
+            <div className="eyebrow">
+              <i />
+              Deployment &amp; access
             </div>
+            <h2 id="control-title">
+              Runs in your environment. <span>Reads only what you allow.</span>
+            </h2>
           </div>
-        </section>
+          <div>
+            <p>
+              Where Sariva runs, what it can read, what it can write and who applies a change, at a glance. Sariva
+              proposes; your team and your pipeline decide.
+            </p>
+            <a className="cta" href={DOCS_URL}>
+              Read the documentation <Icon name="arrow" />
+            </a>
+          </div>
+        </div>
+        <AccessMap />
+        <div className="control-items">
+          {controls.map((item) => (
+            <article key={item.title}>
+              <Icon name={item.icon} className="icon" />
+              <div>
+                <span className="control-label">{item.label}</span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

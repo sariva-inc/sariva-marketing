@@ -31,13 +31,13 @@ const principles: { icon: IconName; title: string; body: string }[] = [
   },
   {
     icon: "check",
-    title: "Honest about status",
-    body: "Each capability and integration is labelled with what has actually been exercised. The support matrix is public.",
+    title: "Clear about scope",
+    body: "We say plainly what Sariva does and what it does not, so teams can trust what they read.",
   },
   {
     icon: "kafka",
     title: "Start narrow, go deep",
-    body: "Kafka first and Confluent Cloud first, so the first supported path is one we can stand behind.",
+    body: "Kafka first and Confluent Cloud first, so what we support is something we can stand behind.",
   },
 ];
 
@@ -112,9 +112,9 @@ export default function AboutPage() {
               </div>
               <h2 id="company-title">Where Sariva is today.</h2>
               <p>
-                Sariva is in early access, starting with Confluent Cloud. Path 01 — Sariva in Docker on AWS EC2 with
-                GitHub, Terraform, New Relic, xMatters and Microsoft Teams — is supported in early access. Other paths
-                are on the roadmap.
+                Sariva is in early access, working with Kafka platform, SRE and application teams on Confluent Cloud.
+                It runs in your environment and works alongside the Git, observability, chat and paging tools you
+                already use.
               </p>
             </div>
             <dl className="company-facts">

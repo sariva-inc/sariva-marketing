@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react
 import { Icon } from "./icons";
 
 export const DOCS_URL = "https://sariva.mintlify.app/";
-export const SUPPORT_MATRIX_URL = "https://sariva.mintlify.app/reference/support-matrix";
 export const CONTACT_EMAIL = "hello@sariva.ai";
 export const MAILTO = `mailto:${CONTACT_EMAIL}`;
 
@@ -37,12 +36,6 @@ function navEntries(contactHref: string): NavEntry[] {
     label: "Resources",
     links: [
       { label: "Documentation", href: DOCS_URL, description: "Setup, concepts and operations", external: true },
-      {
-        label: "Support matrix",
-        href: SUPPORT_MATRIX_URL,
-        description: "Supported deployment paths and roadmap",
-        external: true,
-      },
     ],
   },
   {

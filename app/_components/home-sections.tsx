@@ -1,6 +1,5 @@
 import { DemoLink } from "./demo-state";
 import { Icon } from "./icons";
-import { SUPPORT_MATRIX_URL } from "./site-header";
 
 const pains = [
   {
@@ -81,9 +80,19 @@ export function ProblemSection() {
   );
 }
 
-const path01 = ["Confluent Cloud", "AWS EC2 · Docker", "GitHub", "Terraform", "New Relic", "xMatters", "Microsoft Teams"];
+const stack = [
+  "Confluent Cloud",
+  "GitHub",
+  "Terraform",
+  "New Relic",
+  "Amazon CloudWatch Logs Insights",
+  "Microsoft Teams",
+  "Slack",
+  "xMatters",
+  "PagerDuty",
+];
 
-/** Compact statement of the supported deployment path, with the detail on /integrations. */
+/** Compact list of the tools Sariva works with, with the detail on /integrations. */
 export function SupportedTodaySection() {
   return (
     <section className="product-section supported-section" aria-labelledby="supported-title">
@@ -92,26 +101,23 @@ export function SupportedTodaySection() {
           <div className="supported-copy">
             <div className="eyebrow">
               <i />
-              Supported today
+              Integrations
             </div>
             <h2 id="supported-title">
-              Start where your stack already is. <span>Confluent Cloud first.</span>
+              Works with the tools <span>your teams already use.</span>
             </h2>
             <p>
-              Path 01 is supported in early access: Sariva runs in Docker on your AWS EC2 instance and connects to
-              Confluent Cloud and the tools below. More paths, including Amazon EKS, are on the roadmap.
+              Sariva connects to Confluent Cloud and the Git, observability, chat and paging tools around it, so
+              investigations and changes stay in your existing workflow.
             </p>
             <div className="supported-links">
               <a className="text-link-rich" href="/integrations">
-                Integrations &amp; support <Icon name="arrow" />
-              </a>
-              <a className="supported-matrix" href={SUPPORT_MATRIX_URL}>
-                Support matrix <span aria-hidden="true">↗</span>
+                See all integrations <Icon name="arrow" />
               </a>
             </div>
           </div>
-          <ul className="supported-tiles" aria-label="Path 01 components">
-            {path01.map((name) => (
+          <ul className="supported-tiles" aria-label="Integrations">
+            {stack.map((name) => (
               <li key={name}>{name}</li>
             ))}
           </ul>

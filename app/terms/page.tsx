@@ -23,7 +23,7 @@ export default function TermsPage() {
       <p>
         The site describes Sariva, which is in early access. Product examples and demos on the site use synthetic data
         and are illustrative; they are not records of a live system. Capabilities, integrations and supported
-        deployment paths may change. The support matrix in our documentation is the current reference. Nothing on this
+        deployment options may change. Our documentation is the current reference. Nothing on this
         site is an offer, a commitment to deliver a feature or a guarantee of results.
       </p>
 
