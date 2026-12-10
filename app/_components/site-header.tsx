@@ -218,8 +218,8 @@ export function SiteHeader() {
             </ul>
           </nav>
         </div>
-        <a className="cta" href={MAILTO}>
-          Request early access <Icon name="arrow" />
+        <a className="cta" href="#contact" onClick={closeAll}>
+          Request walkthrough <Icon name="arrow" />
         </a>
       </div>
     </header>
