@@ -262,7 +262,7 @@ const integrationGroups: IntegrationGroup[] = [
     role: "One configured log source per install, alongside authorized Kafka metadata and metrics. Metrics use separately authorized Cloud credentials.",
     tools: [
       { name: "New Relic", status: "Lead log source · most exercised", path01: true },
-      { name: "Amazon CloudWatch Logs Insights", status: "Log queries · supported", note: "Further testing required" },
+      { name: "Amazon CloudWatch Logs Insights", status: "Log queries · supported" },
     ],
   },
   {
@@ -272,7 +272,7 @@ const integrationGroups: IntegrationGroup[] = [
       { name: "Microsoft Teams", status: "Chat · supported", path01: true },
       { name: "Slack", status: "Chat · supported" },
       { name: "xMatters", status: "Paging · live-exercised", path01: true },
-      { name: "PagerDuty", status: "Paging · supported", note: "Further testing required" },
+      { name: "PagerDuty", status: "Paging · supported" },
     ],
   },
 ];
