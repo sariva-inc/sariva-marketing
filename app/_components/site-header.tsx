@@ -1,5 +1,6 @@
 "use client";
 
+import { WALKTHROUGH_CTA } from "../../lib/walkthrough";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import { Icon } from "./icons";
 
@@ -218,8 +219,8 @@ export function SiteHeader() {
             </ul>
           </nav>
         </div>
-        <a className="cta" href={MAILTO}>
-          Request early access <Icon name="arrow" />
+        <a className="cta" href="#contact" onClick={closeAll}>
+          {WALKTHROUGH_CTA} <Icon name="arrow" />
         </a>
       </div>
     </header>

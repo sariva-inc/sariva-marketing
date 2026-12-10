@@ -1,3 +1,4 @@
+import { WALKTHROUGH_CTA } from "../lib/walkthrough";
 import "./home.css";
 import type { DemoTarget } from "./_components/demo-links";
 import { DemoLink, DemoProvider } from "./_components/demo-state";
@@ -7,6 +8,7 @@ import { Icon, IconSprite, type IconName } from "./_components/icons";
 import { IncidentExplorer } from "./_components/incident-explorer";
 import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader, SUPPORT_MATRIX_URL } from "./_components/site-header";
 import { OverviewMotion } from "./_components/overview-motion";
+import { WalkthroughRequest } from "./_components/walkthrough-request";
 import { LifecycleDiagram } from "./_components/workflow-diagram";
 
 type Highlight = {
@@ -335,8 +337,8 @@ export default function Home() {
                     For Kafka platform engineers, SREs and application teams. Early access · Confluent Cloud first.
                   </p>
                   <div className="overview-actions">
-                    <a className="cta" href={MAILTO}>
-                      Request early access <Icon name="arrow" />
+                    <a className="cta" href="#contact">
+                      {WALKTHROUGH_CTA} <Icon name="arrow" />
                     </a>
                     <a className="overview-text-link" href="#capabilities">
                       Explore capabilities <span aria-hidden="true">↓</span>
@@ -769,24 +771,20 @@ export default function Home() {
         {/* 9 · Early access */}
         <section className="final-cta" id="contact" aria-labelledby="contact-title">
           <div className="wrap">
-            <div>
+            <div className="walkthrough-offer">
               <div className="eyebrow">
                 <i /> Early access
               </div>
-              <h2 id="contact-title">Tell us about your Kafka setup.</h2>
+              <h2 id="contact-title">{WALKTHROUGH_CTA}.</h2>
               <p>
-                Early access is open to Kafka platform, SRE and application teams, starting with Confluent Cloud. Share
-                your environment and the deployment or incident challenges you want to solve.
+                Walk through a Kafka incident with Sariva’s founder. See how Sariva connects application logs,
+                consumer lag and cluster activity, then follow a proposed Confluent Cloud change through team review.
+              </p>
+              <p className="walkthrough-email">
+                Prefer email? <a href={MAILTO}>{CONTACT_EMAIL}</a>
               </p>
             </div>
-            <div className="contact-actions">
-              <a className="cta" href={MAILTO}>
-                Request early access <Icon name="arrow" />
-              </a>
-              <p className="contact-email">
-                Or email us at <span className="contact-address">{CONTACT_EMAIL}</span>
-              </p>
-            </div>
+            <WalkthroughRequest />
           </div>
         </section>
       </main>
@@ -798,7 +796,7 @@ export default function Home() {
             <a href="#sre">AI SRE</a>
             <a href="#control">Trust</a>
             <a href={DOCS_URL}>Docs</a>
-            <a href={MAILTO}>Contact</a>
+            <a href="#contact">Contact</a>
             <span>© 2026 Sariva Inc.</span>
           </nav>
         </div>

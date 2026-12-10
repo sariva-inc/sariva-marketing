@@ -1,3 +1,4 @@
+import { WALKTHROUGH_CTA } from "../lib/walkthrough";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   icons: { icon: "/sariva-favicon.svg" },
   title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
   description:
-    "Deploy with control. Operate with evidence. Sariva helps Kafka platform engineers, SREs and application teams plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence. Your team controls approval and apply. Early access.",
+    `Investigate Kafka incidents and plan reviewable Confluent Cloud changes with Sariva. Your team controls approval and apply. ${WALKTHROUGH_CTA}.`,
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   openGraph: {

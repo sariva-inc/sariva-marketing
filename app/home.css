@@ -296,7 +296,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .final-cta{background:#07111f;color:#f6f9ff;padding:35px 0;border-bottom:1px solid #ffffff16}
 .sv-site .final-cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:25px}
 .sv-site .final-cta h2{font-size:24px;letter-spacing:-.65px;font-weight:550}
-.sv-site .final-cta p{font-size:14px;color:#a9bddb;margin-top:7px;line-height:1.5}
+.sv-site .final-cta .walkthrough-offer p{font-size:14px;color:#a9bddb;margin-top:7px;line-height:1.5}
 .sv-site .final-cta .cta{flex:none}
 .sv-site .blueprint .bp-head .micro{letter-spacing:.9px}
 .sv-site.paused .flowline,.sv-site.paused .feedback{animation-play-state:paused}
@@ -807,7 +807,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .final-cta{padding:60px 0;background:radial-gradient(ellipse at 85% 0%,#1d3d8a55,transparent 60%),#07111f}
 .sv-site .final-cta .eyebrow{color:#9fc0e6;margin-bottom:12px}
 .sv-site .final-cta h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.9px}
-.sv-site .final-cta p{font-size:15px;max-width:640px;margin-top:10px}
+.sv-site .final-cta .walkthrough-offer p{font-size:15px;max-width:640px;margin-top:10px}
 .sv-site .final-cta .cta{padding:15px 22px;font-size:15px}
 @media(max-width:1100px){
 .sv-site .navlinks{gap:16px}
@@ -854,7 +854,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .bp-head .micro{font-size:11px}
 .sv-site .final-cta{padding:40px 0}
 .sv-site .final-cta h2{font-size:25px}
-.sv-site .final-cta p{font-size:14px}
+.sv-site .final-cta .walkthrough-offer p{font-size:14px}
 }
 .sv-site .overview-head{align-items:center}
 .sv-site .incident-layout{align-items:start}
@@ -920,7 +920,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks,.sv-site .navlinks.open{padding:4px 18px 12px;max-height:calc(100vh - 65px)}
 }
 
-@media(max-width:380px){
+@media(max-width:440px){
 .sv-site .nav .cta{white-space:normal;text-align:center;line-height:1.15}
 }
 @media(max-width:360px){
@@ -989,10 +989,17 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .integration-path{align-self:flex-start;margin-top:4px;font-size:11.5px;line-height:1.35;font-weight:600;color:#16603e;background:#e3f6ec;border:1px solid #bfe6d0;border-radius:4px;padding:2px 7px}
 .sv-site .controls-support{font-size:13px !important;margin:16px 0 0 !important;color:#adbed5}
 .sv-site .controls-support a{color:#9fe7f5;text-decoration:underline;text-underline-offset:3px}
-/* Early access: visible, selectable address next to the mailto button. */
-.sv-site .contact-actions{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:none}
-.sv-site .contact-email{font-size:14px !important;color:#c3d3ea !important;margin:0 !important}
-.sv-site .contact-address{font-family:var(--mono);color:#fff;user-select:all;-webkit-user-select:all;cursor:text;padding:2px 4px;border-radius:3px;background:#ffffff12}
+/* Private walkthrough offer and contact form. */
+.sv-site .final-cta .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 36rem) minmax(0, 30rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.sv-site .walkthrough-email a { color: #c7d9ff; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .sv-site .final-cta .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
 /* SRE: phone-only takeaway between the scenario selector and the charts. */
 .sv-site .incident-takeaway{display:none}
 /* Mobile workflow: explicit return route from live state back to Sariva. */
@@ -1020,8 +1027,6 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .support-paths>.text-link-rich{grid-column:1}
 .sv-site .support-path-list li{grid-template-columns:auto minmax(0,1fr);padding:11px 12px}
 .sv-site .support-path-detail{grid-column:1/-1}
-.sv-site .contact-actions{align-items:flex-start;margin-top:19px}
-.sv-site .final-cta .contact-actions .cta{margin-top:0}
 }
 
 /* Evidence flow: light diagram surface. */
