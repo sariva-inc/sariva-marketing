@@ -99,28 +99,24 @@ const catalog = [
     title: "Environments & clusters",
     body: "Plan new environments, deployment stages and Basic, Standard or Dedicated Kafka clusters with Sariva’s Terraform scaffold. Creating environments or private networking in an existing adopted repository is not supported.",
     path: "Sariva Terraform scaffold",
-    status: "Scaffold path · validation ongoing",
   },
   {
     icon: <Icon name="config" className="icon" />,
     title: "Kafka topics & configuration",
     body: "Add or remove topics, increase partitions and adjust 14 allowlisted settings, including retention, cleanup policy, compaction, segments, timestamps, maximum message size and minimum in-sync replicas.",
     path: "Adopted repository",
-    status: "Live-exercised: topic creation, retention change",
   },
   {
     icon: <IdentityIcon />,
     title: "Service accounts & API keys",
     body: "Add or remove service accounts and Cloud, Kafka or Schema Registry API key entries. Customer Terraform creates and stores key secrets; Sariva never displays secret values.",
     path: "Adopted repository",
-    status: "Live-exercised: service account, Kafka API key creation",
   },
   {
     icon: <Icon name="shield" className="icon" />,
     title: "RBAC & Kafka ACLs",
     body: "Grant or revoke role bindings and Kafka ACLs, including topic, consumer-group and transactional-ID access. Role scopes depend on cluster tier and permissions; Basic clusters use ACLs for topic and group access.",
     path: "Adopted repository",
-    status: "Live-exercised: topic WRITE ACL, consumer-group DeveloperRead",
   },
 ];
 
@@ -149,7 +145,6 @@ const coverage = [
   "ACL & RBAC access investigation",
   "Config-based delivery-risk checks",
   "Application logs & metrics",
-  "Kubernetes pod health · configured reader, validation pending",
 ];
 
 const outcomes = [
@@ -501,7 +496,6 @@ export function GitOpsSection() {
                       <p>{item.body}</p>
                       <div className="catalog-scope">
                         <span className="catalog-path">{item.path}</span>
-                        <span className="status-chip">{item.status}</span>
                       </div>
                     </div>
                   </article>
@@ -520,11 +514,9 @@ export function GitOpsSection() {
                 <div className="catalog-note">
                   <Icon name="check" className="icon" />
                   <p>
-                    <strong>What the status labels mean.</strong> These labels describe individual operations and
-                    the evidence behind each one. Live-exercised: that operation has been applied against Confluent
-                    Cloud. Other operations are implemented with validation pending. Connectors,
-                    networking, Schema Registry configuration, cluster links, Flink and offset resets are not
-                    changed. See the <a href={DOCS_URL}>documentation</a> for paths and prerequisites.
+                    <strong>What Sariva does not change.</strong> Connectors, networking, Schema Registry
+                    configuration, cluster links, Flink and offset resets are not changed. See the{" "}
+                    <a href={DOCS_URL}>documentation</a> for prerequisites.
                   </p>
                 </div>
               </div>
