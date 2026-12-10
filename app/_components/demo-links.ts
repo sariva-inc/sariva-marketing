@@ -1,6 +1,6 @@
 /**
- * Shareable fragment URLs for the homepage examples. The homepage stays a single canonical page ("/");
- * each example is identified by a URL fragment so it can be copied, opened in a fresh tab, refreshed
+ * Shareable fragment URLs for the product-page examples (see DEMO_PAGE for which page hosts each demo).
+ * Each example is identified by a URL fragment so it can be copied, opened in a fresh tab, refreshed
  * and reached with back/forward.
  *
  *   GitOps walkthrough  #gitops-<resource>-<stage>   e.g. #gitops-topic-acl-verify   (7 × 5 = 35 URLs)
@@ -35,6 +35,27 @@ export const DEMO_ANCHOR: Record<DemoKind, string> = {
   gitops: "gitops-demo",
   incident: "sre-demo",
   evidence: "investigation",
+};
+
+/**
+ * Page that hosts each demo. A link to a demo on another page navigates there with the example's fragment;
+ * that page's DemoProvider restores the example on load.
+ */
+export const DEMO_PAGE: Record<DemoKind, string> = {
+  gitops: "/platform/gitops",
+  incident: "/platform/ai-sre",
+  evidence: "/platform/ai-sre",
+};
+
+/** Legacy homepage section anchors that now live on their own pages. */
+export const MOVED_ANCHORS: Record<string, string> = {
+  gitops: "/platform/gitops",
+  "gitops-demo": "/platform/gitops",
+  "gitops-stage": "/platform/gitops",
+  sre: "/platform/ai-sre",
+  "sre-demo": "/platform/ai-sre",
+  investigation: "/platform/ai-sre",
+  integrations: "/integrations",
 };
 
 export const gitopsHash = (example: number, step = 0) =>

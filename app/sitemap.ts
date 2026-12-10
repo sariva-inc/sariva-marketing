@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 
+const SITE_URL = "https://www.sariva.ai";
+
+const paths = ["", "/platform/gitops", "/platform/ai-sre", "/integrations", "/about", "/privacy", "/terms"];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: "https://www.sariva.ai" }];
+  return paths.map((path) => ({ url: `${SITE_URL}${path}` }));
 }

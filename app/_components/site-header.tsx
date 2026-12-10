@@ -13,50 +13,44 @@ type NavLink = { label: string; href: string; description?: string; external?: b
 type NavGroup = { id: string; label: string; links: NavLink[] };
 type NavEntry = NavGroup | NavLink;
 
-/** Header navigation. Every destination is an existing on-page section or the existing docs URL. */
+/** Header navigation. Every destination is a page or section on this site, or the existing docs. */
 const navEntries: NavEntry[] = [
   {
     id: "platform",
     label: "Platform",
     links: [
-      { label: "Platform overview", href: "#capabilities", description: "Two core capabilities at a glance" },
       {
-        label: "Infrastructure Deployment",
-        href: "#gitops",
-        description: "Reviewable Terraform pull requests for Confluent Cloud",
+        label: "GitOps for Confluent Cloud",
+        href: "/platform/gitops",
+        description: "Reviewable Terraform pull requests your CI applies",
       },
-      { label: "AI-Powered SRE", href: "#sre", description: "Evidence-led Kafka incident investigation" },
-      { label: "How It Works", href: "#workflow", description: "Runs in your environment; your team approves" },
+      { label: "AI SRE for Kafka", href: "/platform/ai-sre", description: "Evidence-led Kafka incident investigation" },
+      { label: "How it works", href: "/#workflow", description: "Runs in your environment; your team approves" },
+      { label: "Use cases", href: "/#use-cases", description: "Questions Kafka teams ask, with worked examples" },
     ],
   },
-  {
-    id: "solutions",
-    label: "Solutions",
-    links: [
-      {
-        label: "Infrastructure Management",
-        href: "#gitops",
-        description: "Plan and review Confluent Cloud changes through GitOps",
-      },
-      {
-        label: "Incident Investigation",
-        href: "#sre-demo",
-        description: "Producer, consumer and access investigation examples",
-      },
-      {
-        label: "Application Reliability",
-        href: "#sre",
-        description: "Lag, errors and recovery checked against evidence",
-      },
-      { label: "Use Cases", href: "#use-cases", description: "Questions Kafka teams ask, with worked examples" },
-    ],
-  },
-  { label: "Integrations", href: "#integrations" },
-  { label: "Security", href: "#control" },
+  { label: "Integrations", href: "/integrations" },
+  { label: "Security", href: "/#control" },
   {
     id: "resources",
     label: "Resources",
-    links: [{ label: "Documentation", href: DOCS_URL, description: "Product guides and setup", external: true }],
+    links: [
+      { label: "Documentation", href: DOCS_URL, description: "Setup, concepts and operations", external: true },
+      {
+        label: "Support matrix",
+        href: SUPPORT_MATRIX_URL,
+        description: "Supported deployment paths and roadmap",
+        external: true,
+      },
+    ],
+  },
+  {
+    id: "company",
+    label: "Company",
+    links: [
+      { label: "About Sariva", href: "/about", description: "Who we are and how we work" },
+      { label: "Contact", href: "#contact", description: WALKTHROUGH_CTA },
+    ],
   },
 ];
 
@@ -67,7 +61,7 @@ const MOBILE_QUERY = "(max-width: 960px)";
 
 export function Brand() {
   return (
-    <a aria-label="Sariva home" className="brand" href="#main">
+    <a aria-label="Sariva home" className="brand" href="/">
       {/* Existing /public/sariva-mark.svg, unmodified. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img alt="" className="mark" src="/sariva-mark.svg" />
@@ -220,7 +214,11 @@ export function SiteHeader() {
           </nav>
         </div>
         <a className="cta" href="#contact" onClick={closeAll}>
-          {WALKTHROUGH_CTA} <Icon name="arrow" />
+          <span className="cta-long">{WALKTHROUGH_CTA}</span>
+          <span className="cta-short" aria-hidden="true">
+            Request walkthrough
+          </span>
+          <Icon name="arrow" />
         </a>
       </div>
     </header>

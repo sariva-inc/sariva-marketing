@@ -12,7 +12,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { DEMO_ANCHOR, hashFor, parseDemoHash, type DemoKind, type DemoTarget } from "./demo-links";
+import { DEMO_ANCHOR, DEMO_PAGE, hashFor, parseDemoHash, type DemoKind, type DemoTarget } from "./demo-links";
 
 /**
  * Local, synthetic page state shared between sections: which evidence-flow scenario,
@@ -214,11 +214,13 @@ export function DemoLink({
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
+    // The demo lives on another page: let the browser navigate there.
+    if (!document.getElementById(DEMO_ANCHOR[target.kind])) return;
     event.preventDefault();
     openDemo(target);
   };
   return (
-    <a className={className} href={hashFor(target)} onClick={onClick}>
+    <a className={className} href={`${DEMO_PAGE[target.kind]}${hashFor(target)}`} onClick={onClick}>
       {children}
     </a>
   );
