@@ -960,6 +960,14 @@ to{opacity:1;transform:translateY(0)}
 .sv-site #gitops-demo:focus-visible,.sv-site #sre-demo:focus-visible,.sv-site #investigation:focus-visible{outline:3px solid #2a48f0;outline-offset:3px}
 /* Capability panels: direct example link plus a quieter section link. */
 .sv-site .overview-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px}
+@media (width > 760px) {
+  .sv-site .overview-highlight-grid article {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+  }
+  .sv-site .overview-links { align-self: start; }
+}
 .sv-site .overview-section-link{font-size:12.5px;color:#9fb3d3;text-decoration:underline;text-decoration-color:#9fb3d355;text-underline-offset:3px;padding:5px 0}
 .sv-site .overview-section-link:hover{color:#fff}
 .sv-site .overview-point-link{color:#9fe7f5;font-weight:600;white-space:nowrap;text-decoration:underline;text-decoration-color:#9fe7f566;text-underline-offset:3px}
