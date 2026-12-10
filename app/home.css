@@ -615,7 +615,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .overview-glyph svg{width:23px;height:23px}
 .sv-site .overview-highlight-grid article+article .overview-glyph{color:#7bd9ec;background:#10334a;border-color:#2f657c}
 .sv-site .overview-index{font:10px/1.5 var(--mono);letter-spacing:.7px;text-transform:uppercase;color:#b0c2dd}
-.sv-site .overview-highlight-grid h2{font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.7px;color:#fff}
+.sv-site .overview-highlight-grid h3{font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.7px;color:#fff}
 .sv-site .overview-highlight-grid p{font-size:14px;line-height:1.55;color:#b9cbe3;margin-top:9px;max-width:480px}
 .sv-site .overview-highlight-grid ul{display:grid;gap:9px;list-style:none;padding:0;margin:19px 0 20px}
 .sv-site .overview-highlight-grid li{display:flex;align-items:flex-start;gap:9px;color:#dde7f5;font-size:13px;line-height:1.4}
@@ -651,7 +651,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .overview-glyph{width:34px;height:34px}
 .sv-site .overview-glyph svg{width:20px;height:20px}
 .sv-site .overview-index{font-size:10px}
-.sv-site .overview-highlight-grid h2{font-size:23px}
+.sv-site .overview-highlight-grid h3{font-size:23px}
 .sv-site .overview-highlight-grid p{font-size:13px;line-height:1.55}
 .sv-site .overview-highlight-grid ul{margin:14px 0 13px;gap:7px}
 .sv-site .overview-highlight-grid li{font-size:12px}
@@ -1224,8 +1224,15 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .overview-highlights { margin-top: clamp(20px, 3vw, 44px); color: var(--ink); background: white; border-color: var(--line); box-shadow: none; }
 .sv-site .overview-highlights::before { display: none; }
 .sv-site .overview-highlights-head { color: var(--ink); border-color: var(--line); }
+.sv-site .overview-highlights-head h2 {
+  font-size: var(--section-title-size);
+  font-weight: 550;
+  line-height: 1.12;
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
 .sv-site .overview-highlight-grid article + article { border-color: var(--line); }
-.sv-site .overview-highlight-grid h2 { color: var(--ink); }
+.sv-site .overview-highlight-grid h3 { color: var(--ink); }
 .sv-site .overview-highlight-grid p, .sv-site .overview-scope, .sv-site .overview-index, .sv-site .overview-highlight-grid li { color: #425571; }
 .sv-site .overview-highlight-grid li svg { color: #0c7778; }
 .sv-site .overview-highlights a, .sv-site .overview-links > a:first-child { color: #264bc1; text-decoration-color: #6f84b4; }

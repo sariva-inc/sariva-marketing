@@ -348,9 +348,9 @@ export default function Home() {
             </div>
           </div>
           <div className="wrap overview-wide">
-            <div className="overview-highlights" id="capabilities" role="region" aria-label="Sariva product highlights">
+            <div className="overview-highlights" id="capabilities" role="region" aria-labelledby="capabilities-title">
               <div className="overview-highlights-head">
-                <span>One platform. Two core capabilities.</span>
+                <h2 id="capabilities-title">One platform. Two core capabilities.</h2>
                 <span className="overview-scope">Kafka-first · evidence-led · human-approved</span>
               </div>
               <div className="overview-highlight-grid">
@@ -362,7 +362,7 @@ export default function Home() {
                       </span>
                       <span className="overview-index">{item.tag}</span>
                     </div>
-                    <h2>{item.title}</h2>
+                    <h3>{item.title}</h3>
                     <p>{item.body}</p>
                     <ul>
                       {item.points.map((point) => (
