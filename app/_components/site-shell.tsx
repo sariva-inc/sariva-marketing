@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { WALKTHROUGH_CTA } from "../../lib/walkthrough";
 import { DemoProvider } from "./demo-state";
 import { Icon, IconSprite } from "./icons";
-import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader, SUPPORT_MATRIX_URL } from "./site-header";
+import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader } from "./site-header";
 import { WalkthroughRequest } from "./walkthrough-request";
 
 /** Company details shown in the footer and on the About page. */
@@ -22,7 +22,7 @@ function AnnouncementBar() {
     <div className="announce">
       <div className="wrap">
         <span className="announce-tag">Early access</span>
-        <span className="announce-text">Confluent Cloud first. See a Kafka incident investigated in 35 seconds.</span>
+        <span className="announce-text">See a Kafka incident investigated in 35 seconds.</span>
         <a href="/#see-it">
           Watch the demo <span aria-hidden="true">→</span>
         </a>
@@ -43,7 +43,7 @@ export function ContactSection() {
           <h2 id="contact-title">{WALKTHROUGH_CTA}.</h2>
           <p>
             Walk through a Kafka incident with Sariva’s founder. See how Sariva connects application logs, consumer
-            lag and cluster activity, then follow a proposed Confluent Cloud change through team review.
+            lag and cluster activity, then follow a proposed infrastructure change through team review.
           </p>
           <p className="walkthrough-email">
             Prefer email? <a href={MAILTO}>{CONTACT_EMAIL}</a>
@@ -62,7 +62,7 @@ function footerColumns(contactHref: string): { title: string; links: FooterLink[
   {
     title: "Platform",
     links: [
-      { label: "GitOps for Confluent Cloud", href: "/platform/gitops" },
+      { label: "GitOps for Kafka", href: "/platform/gitops" },
       { label: "AI SRE for Kafka", href: "/platform/ai-sre" },
       { label: "How it works", href: "/#workflow" },
       { label: "Use cases", href: "/#use-cases" },
@@ -71,9 +71,8 @@ function footerColumns(contactHref: string): { title: string; links: FooterLink[
   {
     title: "Trust & support",
     links: [
-      { label: "Security & controls", href: "/#control" },
+      { label: "Security & access", href: "/#control" },
       { label: "Integrations", href: "/integrations" },
-      { label: "Support matrix", href: SUPPORT_MATRIX_URL, external: true },
       { label: "Documentation", href: DOCS_URL, external: true },
     ],
   },

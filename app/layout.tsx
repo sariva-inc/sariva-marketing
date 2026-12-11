@@ -32,13 +32,13 @@ export const metadata: Metadata = {
     template: "%s · Sariva",
   },
   description:
-    `Investigate Kafka incidents and plan reviewable Confluent Cloud changes with Sariva. Your team controls approval and apply. ${WALKTHROUGH_CTA}.`,
+    `Investigate Kafka incidents and plan reviewable infrastructure changes with Sariva. Your team controls approval and apply. ${WALKTHROUGH_CTA}.`,
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   openGraph: {
     title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
     description:
-      "Deploy with control. Operate with evidence. Plan reviewable Confluent Cloud changes and investigate Kafka incidents using operational evidence. Your team controls approval and apply.",
+      "Deploy with control. Operate with evidence. Plan reviewable Kafka infrastructure changes and investigate Kafka incidents using operational evidence. Your team controls approval and apply.",
     url: "/",
     siteName: "Sariva",
     type: "website",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Sariva — AI-powered SRE and GitOps for Kafka and streaming infrastructure",
     description:
-      "Deploy with control. Operate with evidence. Reviewable Confluent Cloud changes and evidence-led Kafka incident investigation.",
+      "Deploy with control. Operate with evidence. Reviewable Kafka infrastructure changes and evidence-led Kafka incident investigation.",
   },
 };
 

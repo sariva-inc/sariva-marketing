@@ -16,7 +16,11 @@ export type IconName =
   | "pause"
   | "play"
   | "code"
-  | "kafka";
+  | "kafka"
+  | "chat"
+  | "key"
+  | "container"
+  | "spark";
 
 export function IconSprite() {
   return (
@@ -76,6 +80,19 @@ export function IconSprite() {
             <circle cx="18" cy="16" r="2.5" />
             <path d="m9 6 6 2M9 12l6-2m-6 3 6 2m-6 3 6-2" />
           </g>
+        </symbol>
+        <symbol id="sv-chat" viewBox="0 0 24 24">
+          <path d="M4 5h16v11H10l-4 4v-4H4zM8 9h8m-8 3h5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+        </symbol>
+        <symbol id="sv-key" viewBox="0 0 24 24">
+          <circle cx="7.5" cy="16.5" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+          <path d="m10.8 13.2 9.2-9.2m-4 4 2.5 2.5m-5-.2 2 2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+        </symbol>
+        <symbol id="sv-container" viewBox="0 0 24 24">
+          <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
+        </symbol>
+        <symbol id="sv-spark" viewBox="0 0 24 24">
+          <path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM18.5 15.5c.3 1.9 1 2.6 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.4 2.7-1.1 3-3z" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.4" />
         </symbol>
       </defs>
     </svg>

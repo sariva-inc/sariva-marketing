@@ -9,7 +9,7 @@ import { COMPANY, PageHero, SitePage } from "../_components/site-shell";
 export const metadata: Metadata = pageMetadata(
   "/about",
   "About",
-  "Sariva Inc. builds AI-powered SRE and GitOps for Kafka and streaming infrastructure, starting with Confluent Cloud. Based in Toronto, Canada.",
+  "Sariva Inc. builds AI-powered SRE and GitOps for Kafka and streaming infrastructure. Based in Toronto, Canada.",
 );
 
 /**
@@ -31,13 +31,13 @@ const principles: { icon: IconName; title: string; body: string }[] = [
   },
   {
     icon: "check",
-    title: "Honest about status",
-    body: "Each capability and integration is labelled with what has actually been exercised. The support matrix is public.",
+    title: "Clear about scope",
+    body: "We say plainly what Sariva does and what it does not, so teams can trust what they read.",
   },
   {
     icon: "kafka",
-    title: "Start narrow, go deep",
-    body: "Kafka first and Confluent Cloud first, so the first supported path is one we can stand behind.",
+    title: "Kafka-native",
+    body: "Sariva is built around how Kafka actually behaves — partitions, consumer groups, offsets and access — not generic infrastructure.",
   },
 ];
 
@@ -48,7 +48,7 @@ export default function AboutPage() {
         eyebrow="About Sariva"
         title="Built for the engineers"
         accent="who get the 2 a.m. page."
-        lede="Sariva builds AI-powered SRE and GitOps for Kafka and streaming infrastructure. We start where the pain is sharpest: teams who need to change Confluent Cloud safely and understand Kafka incidents quickly."
+        lede="Sariva builds AI-powered SRE and GitOps for Kafka and streaming infrastructure. We start where the pain is sharpest: teams who need to change Kafka infrastructure safely and understand Kafka incidents quickly."
       />
 
       <section className="product-section about-section" aria-labelledby="principles-title">
@@ -112,9 +112,9 @@ export default function AboutPage() {
               </div>
               <h2 id="company-title">Where Sariva is today.</h2>
               <p>
-                Sariva is in early access, starting with Confluent Cloud. Path 01 — Sariva in Docker on AWS EC2 with
-                GitHub, Terraform, New Relic, xMatters and Microsoft Teams — is supported in early access. Other paths
-                are on the roadmap.
+                Sariva is in early access, working with Kafka platform, SRE and application teams.
+                It runs in your environment and works alongside the Git, observability, chat and paging tools you
+                already use.
               </p>
             </div>
             <dl className="company-facts">
