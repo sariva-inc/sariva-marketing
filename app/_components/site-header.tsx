@@ -30,7 +30,7 @@ function navEntries(contactHref: string): NavEntry[] {
     ],
   },
   { label: "Integrations", href: "/integrations" },
-  { label: "Security", href: "/#control" },
+  { label: "Security", href: "/security" },
   {
     id: "resources",
     label: "Resources",

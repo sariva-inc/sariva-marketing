@@ -932,7 +932,8 @@ export function IntegrationsSection() {
   );
 }
 
-export function ControlsSection() {
+/** `cta="security"` (homepage) links to the Security page; `cta="docs"` (Security page) links to the documentation. */
+export function ControlsSection({ cta = "security" }: { cta?: "security" | "docs" }) {
   return (
     <section className="product-section controls-section" id="control" aria-labelledby="control-title">
       <div className="wrap">
@@ -951,9 +952,15 @@ export function ControlsSection() {
               Where Sariva runs, what it can read, what it can write and who applies a change, at a glance. Sariva
               proposes; your team and your pipeline decide.
             </p>
-            <a className="cta" href={DOCS_URL}>
-              Read the documentation <Icon name="arrow" />
-            </a>
+            {cta === "security" ? (
+              <a className="cta" href="/security">
+                See how Sariva handles your data <Icon name="arrow" />
+              </a>
+            ) : (
+              <a className="cta" href={DOCS_URL}>
+                Read the documentation <Icon name="arrow" />
+              </a>
+            )}
           </div>
         </div>
         <AccessMap />
