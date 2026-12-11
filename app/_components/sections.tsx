@@ -304,19 +304,189 @@ const controls = [
   },
 ];
 
-const accessReads = [
-  "Kafka metadata, offsets and lag",
-  "Kafka and platform metrics",
-  "Application logs you approve",
-  "Your Git repository",
-  "CI run results, when authorized",
+type AccessItem = { icon: IconName; title: string; detail: string };
+
+const accessReads: AccessItem[] = [
+  { icon: "kafka", title: "Kafka clusters", detail: "Metadata, offsets and lag" },
+  { icon: "pulse", title: "Metrics", detail: "Kafka and platform metrics" },
+  { icon: "logs", title: "Application logs", detail: "Only the logs you approve" },
+  { icon: "git", title: "Git repository", detail: "Repositories you connect" },
+  { icon: "check", title: "CI pipeline", detail: "Run results, when authorized" },
 ];
-const accessWrites = ["Terraform pull requests in your repository", "Investigation summaries and alerts in your chat and paging tools"];
+const accessWrites: AccessItem[] = [
+  { icon: "git", title: "Git repository", detail: "Terraform pull requests" },
+  { icon: "chat", title: "Chat and paging tools", detail: "Investigation summaries and alerts" },
+];
 const accessFlow = ["Your team reviews and merges", "Your CI applies, with your credentials", "Sariva checks live state"];
 
+/* Diagram geometry (SVG user units). The viewBox is 1100 wide; the hub sits at (HUB_X, HUB_Y). */
+const HUB_X = 550;
+const HUB_Y = 188;
+const CARD_W = 270;
+const CARD_H = 52;
+const CARD_STEP = 62;
+const READ_TOP = 62;
+const WRITE_X = 830;
+const WRITE_TOP = HUB_Y - CARD_H / 2 - ((accessWrites.length - 1) * CARD_STEP) / 2;
+
+function MapCard({ x, y, item }: { x: number; y: number; item: AccessItem }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect className="am-card" width={CARD_W} height={CARD_H} rx={10} />
+      <rect className="am-tile" x={12} y={11} width={30} height={30} rx={8} />
+      <use className="am-ico" href={`#sv-${item.icon}`} x={18} y={17} width={18} height={18} />
+      <text className="am-title" x={54} y={23}>
+        {item.title}
+      </text>
+      <text className="am-detail" x={54} y={40}>
+        {item.detail}
+      </text>
+    </g>
+  );
+}
+
+function MapHeading({ x, y, icon, title, caption }: { x: number; y: number; icon: IconName; title: string; caption: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <use className="am-ico" href={`#sv-${icon}`} width={18} height={18} />
+      <text className="am-head" x={26} y={14}>
+        {title}
+      </text>
+      <text className="am-cap" x={0} y={36}>
+        {caption}
+      </text>
+    </g>
+  );
+}
+
+/** Desktop architecture drawing. Decorative: the same content is in the HTML lists below for screen readers and small screens. */
+function AccessDiagram() {
+  const readCenters = accessReads.map((_, i) => READ_TOP + i * CARD_STEP + CARD_H / 2);
+  const writeCenters = accessWrites.map((_, i) => WRITE_TOP + i * CARD_STEP + CARD_H / 2);
+  const inPath = (cy: number) => `M${CARD_W} ${cy} C${CARD_W + 36} ${cy} ${CARD_W + 30} ${HUB_Y} 330 ${HUB_Y}`;
+  const outCurve = (cy: number) => `C800 ${HUB_Y} 796 ${cy} ${WRITE_X - 2} ${cy}`;
+  return (
+    <svg className="access-svg" viewBox="0 0 1100 458" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="am-disc" cx="50%" cy="42%" r="62%">
+          <stop offset="0" stopColor="#1b4677" />
+          <stop offset=".63" stopColor="#101e37" />
+          <stop offset="1" stopColor="#102b48" />
+        </radialGradient>
+        <radialGradient id="am-glow">
+          <stop offset="0" stopColor="#367fdd" stopOpacity=".28" />
+          <stop offset="1" stopColor="#367fdd" stopOpacity="0" />
+        </radialGradient>
+        <pattern id="am-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1" fill="#7aa7e0" fillOpacity=".09" />
+        </pattern>
+        <marker id="am-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M0 0 10 5 0 10z" fill="#7bd4ed" />
+        </marker>
+      </defs>
+
+      <MapHeading x={0} y={6} icon="inspect" title="Reads" caption="READ-ONLY · SERVICES YOU AUTHORIZE" />
+      <MapHeading x={WRITE_X} y={WRITE_TOP - 56} icon="git" title="Writes" caption="PROPOSALS AND MESSAGES ONLY" />
+
+      {/* Your environment: only the Sariva runtime and your secret store sit inside the boundary. */}
+      <rect className="am-env" x={350} y={52} width={400} height={336} rx={20} />
+      <rect x={351} y={53} width={398} height={334} rx={19} fill="url(#am-dots)" />
+      <circle cx={HUB_X} cy={HUB_Y} r={132} fill="url(#am-glow)" />
+
+      {/* Connectors: reads converge into the hub; writes fan out to the services you authorize. */}
+      <g className="am-wires">
+        {readCenters.map((cy) => (
+          <path key={`in-${cy}`} className="am-wire" d={inPath(cy)} />
+        ))}
+        <path className="am-wire" d={`M330 ${HUB_Y} H${HUB_X - 96}`} markerEnd="url(#am-arrow)" />
+        <path className="am-wire" d={`M${HUB_X + 96} ${HUB_Y} H770`} />
+        {writeCenters.map((cy) => (
+          <path key={`out-${cy}`} className="am-wire" d={`M770 ${HUB_Y} ${outCurve(cy)}`} markerEnd="url(#am-arrow)" />
+        ))}
+        {readCenters.map((cy, i) => (
+          <path key={`bin-${cy}`} className={`am-beam d${i}`} d={`${inPath(cy)} H${HUB_X - 96}`} />
+        ))}
+        {writeCenters.map((cy, i) => (
+          <path key={`bout-${cy}`} className={`am-beam out d${i * 2}`} d={`M${HUB_X + 96} ${HUB_Y} H770 ${outCurve(cy)}`} />
+        ))}
+      </g>
+
+      <g className="am-pill">
+        <rect x={HUB_X - 92} y={41} width={184} height={22} rx={11} />
+        <text x={HUB_X} y={56} textAnchor="middle">
+          YOUR ENVIRONMENT
+        </text>
+      </g>
+
+      {/* Sariva hub */}
+      <circle className="am-ring-dash" cx={HUB_X} cy={HUB_Y} r={92} />
+      <circle className="am-ring" cx={HUB_X} cy={HUB_Y} r={76} />
+      <circle className="am-ring-arc" cx={HUB_X} cy={HUB_Y} r={76} pathLength={100} strokeDasharray="16 84" />
+      <circle className="am-disc" cx={HUB_X} cy={HUB_Y} r={62} fill="url(#am-disc)" />
+      <image href="/sariva-mark.svg" x={HUB_X - 56} y={HUB_Y - 56} width={112} height={112} />
+      <text className="am-name" x={HUB_X} y={306} textAnchor="middle">
+        Sariva
+      </text>
+      <text className="am-sub" x={HUB_X} y={326} textAnchor="middle">
+        Self-hosted runtime
+      </text>
+
+      <g className="am-chip" transform="translate(366 342)">
+        <rect width={174} height={28} rx={14} />
+        <use className="am-ico" href="#sv-container" x={11} y={6} width={16} height={16} />
+        <text x={33} y={18.5}>
+          Container you operate
+        </text>
+      </g>
+      <g className="am-chip" transform="translate(560 342)">
+        <rect width={150} height={28} rx={14} />
+        <use className="am-ico" href="#sv-key" x={11} y={6} width={16} height={16} />
+        <text x={33} y={18.5}>
+          Your secret store
+        </text>
+      </g>
+
+      {/* Model provider: outside your environment boundary, chosen and configured by you. */}
+      <path className="am-link" d={`M${HUB_X} 372 V414`} />
+      <circle className="am-port" cx={HUB_X} cy={388} r={3} />
+      <g className="am-model" transform={`translate(${HUB_X - 124} 414)`}>
+        <rect width={248} height={40} rx={10} />
+        <use className="am-ico" href="#sv-spark" x={16} y={11} width={18} height={18} />
+        <text x={42} y={25}>
+          Model provider you configure
+        </text>
+      </g>
+
+      {accessReads.map((item, i) => (
+        <MapCard key={`r-${item.title}`} x={0} y={READ_TOP + i * CARD_STEP} item={item} />
+      ))}
+      {accessWrites.map((item, i) => (
+        <MapCard key={`w-${item.title}`} x={WRITE_X} y={WRITE_TOP + i * CARD_STEP} item={item} />
+      ))}
+    </svg>
+  );
+}
+
+function AccessList({ items }: { items: AccessItem[] }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.title}>
+          <Icon name={item.icon} />
+          <span>
+            <strong>{item.title}</strong>
+            {item.detail}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Plain-HTML diagram: the customer hosts the Sariva runtime; the services it reads from and writes to are
- * separate services the customer authorizes, as is the model provider the customer configures.
+ * Deployment & access diagram. Wide screens get the SVG architecture drawing; small screens and screen readers get
+ * the same content as stacked HTML. The customer hosts the Sariva runtime; the services it reads from and writes to
+ * are separate services the customer authorizes, as is the model provider the customer configures.
  */
 function AccessMap() {
   return (
@@ -325,31 +495,38 @@ function AccessMap() {
         Sariva runs in your environment and connects only to services you authorize: it reads from some, and writes
         pull requests and messages to others.
       </figcaption>
+      <AccessDiagram />
       <div className="access-grid">
         <div className="access-col">
           <h3>
             <Icon name="inspect" /> Reads <span>read-only · from services you authorize</span>
           </h3>
-          <ul>
-            {accessReads.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <AccessList items={accessReads} />
         </div>
         <div className="access-core">
           <span className="access-arrow in" aria-hidden="true" />
           <div className="access-center">
             <div className="access-host">
-              <span className="access-env">Hosted in your environment</span>
+              <span className="access-env">Your environment</span>
               <div className="access-node">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img alt="" src="/sariva-mark.svg" />
                 <strong>Sariva</strong>
-                <small>Runs as a container you operate</small>
+                <small>Self-hosted runtime</small>
               </div>
+              <ul className="access-chips">
+                <li>
+                  <Icon name="container" /> Container you operate
+                </li>
+                <li>
+                  <Icon name="key" /> Your secret store
+                </li>
+              </ul>
             </div>
             <span className="access-link" aria-hidden="true" />
-            <span className="access-model">Model provider you configure</span>
+            <span className="access-model">
+              <Icon name="spark" /> Model provider you configure
+            </span>
           </div>
           <span className="access-arrow out" aria-hidden="true" />
         </div>
@@ -357,21 +534,20 @@ function AccessMap() {
           <h3>
             <Icon name="git" /> Writes <span>proposals and messages only · to services you authorize</span>
           </h3>
-          <ul>
-            {accessWrites.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <AccessList items={accessWrites} />
         </div>
       </div>
-      <ol className="access-flow" aria-label="How a proposed change is applied">
-        {accessFlow.map((step, index) => (
-          <li key={step}>
-            <b>{index + 1}</b>
-            {step}
-          </li>
-        ))}
-      </ol>
+      <div className="access-flow-wrap">
+        <p className="access-flow-label">After Sariva opens a pull request</p>
+        <ol className="access-flow" aria-label="How a proposed change is applied">
+          {accessFlow.map((step, index) => (
+            <li key={step}>
+              <b>{index + 1}</b>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </figure>
   );
 }
