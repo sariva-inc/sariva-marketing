@@ -50,32 +50,10 @@ const modelFacts: { icon: IconName; title: string; body: string }[] = [
   },
 ];
 
-const stored: { what: string; detail: string; kept: string }[] = [
-  {
-    what: "Configuration and alert state",
-    detail: "Registered clusters and applications, settings and alert status.",
-    kept: "Until you remove it",
-  },
-  {
-    what: "Audit trail",
-    detail: "Every audited action: who, what and the outcome, plus alert history.",
-    kept: "90 days by default, configurable",
-  },
-  {
-    what: "Chat conversation state",
-    detail: "So a thread can continue where it left off.",
-    kept: "Removed after 90 days without activity",
-  },
-  {
-    what: "Container log",
-    detail: "Each answer and the evidence it read, with credentials removed. On by default and can be turned off.",
-    kept: "As long as your log platform keeps it",
-  },
-  {
-    what: "Installation configuration",
-    detail: "Settings and secret references on the host or cluster you run Sariva on.",
-    kept: "Managed by you",
-  },
+const stored: { icon: IconName; title: string; body: string }[] = [
+  { icon: "config", title: "Settings and alerts", body: "Which clusters and applications Sariva watches, and their alert status." },
+  { icon: "check", title: "Audit trail", body: "Who did what, and the outcome. Kept for 90 days by default." },
+  { icon: "chat", title: "Conversation history", body: "So a chat thread can pick up where it left off." },
 ];
 
 export default function SecurityPage() {
@@ -129,38 +107,28 @@ export default function SecurityPage() {
       </section>
 
       <section className="product-section security-stored-section" id="data-stored" aria-labelledby="stored-title">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              <div className="eyebrow">
-                <i />
-                What Sariva keeps
-              </div>
-              <h2 id="stored-title">
-                Stored on infrastructure <span>you operate.</span>
-              </h2>
+        <div className="wrap stored-band">
+          <div>
+            <div className="eyebrow">
+              <i />
+              What Sariva keeps
             </div>
-            <p>Sariva keeps a small amount of state so it can alert, audit and continue conversations. All of it stays in your environment.</p>
+            <h2 id="stored-title">
+              Only what it needs, <span>in your environment.</span>
+            </h2>
+            <p>Sariva keeps a little state so it can alert, audit and continue conversations. Nothing is stored by Sariva Inc.</p>
           </div>
-          <table className="stored-table">
-            <caption className="sr-only">Data Sariva stores in your environment and how long it is kept</caption>
-            <thead>
-              <tr>
-                <th scope="col">What</th>
-                <th scope="col">Contents</th>
-                <th scope="col">Kept</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stored.map((row) => (
-                <tr key={row.what}>
-                  <th scope="row">{row.what}</th>
-                  <td>{row.detail}</td>
-                  <td>{row.kept}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="stored-list">
+            {stored.map((item) => (
+              <li key={item.title}>
+                <Icon name={item.icon} className="icon" />
+                <div>
+                  <strong>{item.title}</strong>
+                  <span>{item.body}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </SitePage>
