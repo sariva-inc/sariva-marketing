@@ -20,33 +20,33 @@ export const metadata: Metadata = pageMetadata(
 const modelFacts: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "spark",
-    title: "You choose the model backend",
-    body: "Anthropic Claude or OpenAI GPT models with your own API key, Claude on Amazon Bedrock using your AWS account's identity, or a self-hosted model through Ollama so model traffic stays on your infrastructure.",
+    title: "You choose the model",
+    body: "Claude or OpenAI GPT with your own key, Claude on Amazon Bedrock, or a self-hosted model.",
   },
   {
     icon: "inspect",
-    title: "What the model is sent",
-    body: "Kafka metadata such as topic and consumer-group names, lag and metrics, the question asked, and log lines only for applications your platform team has approved for log scanning, as short, size-limited samples.",
+    title: "What the model sees",
+    body: "Kafka metadata, lag, metrics, your question, and log samples only from apps you approve.",
   },
   {
     icon: "key",
     title: "Credentials removed first",
-    body: "Before anything reaches the model, Sariva strips credentials in common forms: secret values in key and password fields, bearer and basic tokens, passwords in URLs and API keys.",
+    body: "Known credential formats, such as keys, tokens and passwords, are stripped before anything is sent.",
   },
   {
     icon: "logs",
     title: "Personal data is your call",
-    body: "Sariva removes credentials, not personal data. If an application writes customer data into its logs, leave it out of log scanning or use a self-hosted model.",
+    body: "Sariva removes credentials, not personal data. Keep apps that log customer data out of scope.",
   },
   {
     icon: "kafka",
     title: "No message contents",
-    body: "Sariva does not consume Kafka records. It reads offsets, lag, metadata and configuration, never message keys or values. Payloads only reach it if an application prints them into logs you approved.",
+    body: "Sariva never reads Kafka message keys or values.",
   },
   {
     icon: "shield",
     title: "Nothing sent to Sariva",
-    body: "No telemetry, usage data or licence checks go to Sariva Inc., and no Sariva-run service sits in the data path. Sariva talks only to your model provider and the tools you connect.",
+    body: "No telemetry, usage data or licence checks.",
   },
 ];
 
@@ -90,8 +90,7 @@ export default function SecurityPage() {
               </h2>
             </div>
             <p>
-              Investigations use a language model you choose. Here is exactly what it receives, what is removed first and
-              what stays out entirely.
+              Investigations use a model you choose. Here is what it receives, and what stays out.
             </p>
           </div>
           <div className="principle-grid security-grid">
