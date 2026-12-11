@@ -1,127 +1,195 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Icon, type IconName } from "./icons";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Icon } from "./icons";
 import styles from "./overview-motion.module.css";
 
 /**
- * Homepage hero: one workflow at a time. Each tab has its own inputs, its own step track and its own output,
- * so nothing on screen belongs to the other workflow. Synthetic example values only.
+ * Homepage hero: one workflow at a time, told as request → Sariva → result, with the lifecycle underneath.
+ * Synthetic example values only; the wording reuses claims already made on the site.
  */
 type Flow = {
   tab: string;
   /** Tab label on narrow phones. */
   short: string;
-  inputsCap: string;
-  inputs: { icon: IconName; label: string; detail: string }[];
-  hubCap: string;
-  outputCap: string;
-  steps: [string, string, string, string];
+  stages: [string, string, string, string];
+  /** Fractions of the pass at which the cards reveal their next detail. */
+  beats: number[];
+  /** Sariva's mark shows as "working" between these fractions of the pass. */
+  working: [number, number];
 };
 
 const flows: Flow[] = [
   {
     tab: "GitOps deployment",
     short: "GitOps",
-    inputsCap: "Change request",
-    inputs: [
-      { icon: "chat", label: "Deployment request", detail: "“Create orders.events.v1 in test”" },
-      { icon: "git", label: "Repository context", detail: "Your Terraform · test environment" },
-      { icon: "config", label: "Proposed settings", detail: "3 partitions · 7-day retention" },
-    ],
-    hubCap: "Prepares the change",
-    outputCap: "Pull request for your team",
-    steps: ["Read the request", "Prepare the change", "Open a pull request", "Wait for team review"],
+    stages: ["You ask in team chat", "Sariva opens a pull request", "Your team merges, CI applies", "Sariva checks live state"],
+    beats: [0.06, 0.34, 0.4, 0.46, 0.52, 0.62, 0.72, 0.86],
+    working: [0.2, 0.52],
   },
   {
     tab: "AI-powered SRE",
     short: "AI SRE",
-    inputsCap: "Signals you authorize",
-    inputs: [
-      { icon: "pulse", label: "Kafka metrics", detail: "Consumer lag rising" },
-      { icon: "logs", label: "Application logs", detail: "Processing warnings" },
-      { icon: "kafka", label: "Kafka metadata", detail: "Consumer group · partitions" },
-    ],
-    hubCap: "Correlates the evidence",
-    outputCap: "Assessment in team chat",
-    steps: ["Read the signals", "Correlate the evidence", "Prepare the assessment", "Answer in team chat"],
+    stages: ["You ask in team chat", "Sariva reads signals, read-only", "Sariva correlates the evidence", "Answer with the next check"],
+    beats: [0.06, 0.3, 0.38, 0.46, 0.54, 0.62, 0.8],
+    working: [0.2, 0.56],
   },
 ];
 
 /** One pass through a workflow, in milliseconds. */
-const DURATION = 9000;
-/** Where each of the four steps starts, as a fraction of the pass. */
-const STEP_AT = [0, 0.4, 0.55, 0.75, 1];
-/** Each input wire traces over this fraction of the pass, staggered. */
-const INPUT_SPAN = 0.2;
-const inputStart = (i: number) => 0.03 + i * 0.08;
-const OUTPUT_START = 0.55;
-const OUTPUT_SPAN = 0.17;
-/** Where a step jump lands: the end of that step, so its visuals are complete. */
-const JUMP_TO = [0.395, 0.545, 0.745, 0.999];
+const DURATION = 10000;
+/** Where each lifecycle stage starts, as a fraction of the pass. */
+const STAGE_AT = [0, 0.22, 0.52, 0.78, 1];
+/** Where a stage jump lands: the end of that stage, so its details are complete. */
+const JUMP_TO = [0.215, 0.515, 0.775, 0.999];
+const WIRE_IN: [number, number] = [0.08, 0.22];
+const WIRE_OUT: [number, number] = [0.24, 0.34];
 
-type Phase = "idle" | "build" | "done";
-const stepAt = (t: number) => (t < STEP_AT[1] ? 0 : t < STEP_AT[2] ? 1 : t < STEP_AT[3] ? 2 : 3);
-const phaseAt = (t: number): Phase => (t < OUTPUT_START ? "idle" : t < STEP_AT[3] ? "build" : "done");
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const span = (t: number, [a, b]: [number, number]) => clamp((t - a) / (b - a));
+const stageAt = (t: number) => (t < STAGE_AT[1] ? 0 : t < STAGE_AT[2] ? 1 : t < STAGE_AT[3] ? 2 : 3);
+const beatAt = (t: number, beats: number[]) => beats.filter((b) => t >= b).length;
 
-/** Smooth horizontal S-curve. */
-const curve = (x1: number, y1: number, x2: number, y2: number) => {
-  const mx = (x1 + x2) / 2;
-  return `M${x1.toFixed(1)} ${y1.toFixed(1)}C${mx.toFixed(1)} ${y1.toFixed(1)} ${mx.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-};
+/** A row that keeps its space and shows a placeholder bar until it is revealed. */
+function Slot({ on, className, children }: { on: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div className={`${styles.slot} ${className ?? ""}`} data-on={on ? "" : undefined}>
+      {children}
+    </div>
+  );
+}
 
-function PullRequestOutput({ phase }: { phase: Phase }) {
+function ChatRequest({ lane, beat }: { lane: number; beat: number }) {
+  const gitops = lane === 0;
+  return (
+    <div className={styles.request} data-card="in" data-on={beat >= 1 ? "" : undefined}>
+      <div className={styles.cardHead}>
+        <span className={styles.avatar} aria-hidden="true">
+          {gitops ? "PE" : "OC"}
+        </span>
+        <div>
+          <strong>{gitops ? "#kafka-platform" : "#orders-oncall"}</strong>
+          <small>{gitops ? "Platform engineer" : "On-call engineer"}</small>
+        </div>
+      </div>
+      {beat >= 1 ? (
+        <p className={styles.message}>
+          <span className={styles.mention}>@Sariva</span>{" "}
+          {gitops
+            ? "create orders.events.v1 in test with 3 partitions and 7-day retention."
+            : "why is orders-consumer falling behind?"}
+        </p>
+      ) : (
+        <p className={styles.typing} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </p>
+      )}
+    </div>
+  );
+}
+
+const prStatus = ["Writing", "Writing", "Writing", "Writing", "Writing", "Open", "Merged", "Applied", "Verified"];
+/** Lifecycle rows inside the pull request: [shown from beat, done from beat, pending text, done text]. */
+const prRows: [number, number, string, string][] = [
+  [5, 6, "Waiting for your team’s review", "Approved and merged by your team"],
+  [6, 7, "Your CI is applying the change", "Applied by your CI"],
+  [7, 8, "Checking live state", "Live state matches the request"],
+];
+
+function PullRequestResult({ beat }: { beat: number }) {
   return (
     <>
-      <div className={styles.outHead}>
-        <Icon name="git" />
-        <span>Pull request #214</span>
-        <em className={styles.badge}>{phase === "done" ? "Awaiting review" : "Opening"}</em>
+      <div className={styles.cardHead}>
+        <span className={styles.glyph} aria-hidden="true">
+          <Icon name="git" />
+        </span>
+        <div>
+          <strong>Pull request #214</strong>
+          <small>kafka-infra · test</small>
+        </div>
+        <em className={styles.pill} data-final={beat >= 8 ? "" : undefined}>
+          {prStatus[beat]}
+        </em>
       </div>
-      <strong className={styles.outTitle}>Create topic orders.events.v1 in test</strong>
+      <p className={styles.resultTitle}>Create topic orders.events.v1</p>
       <div className={styles.diff} aria-hidden="true">
-        <code>+ partitions_count = 3</code>
-        <code>+ retention.ms     = 604800000</code>
+        <Slot on={beat >= 2}>
+          <code>+ topic_name       = &quot;orders.events.v1&quot;</code>
+        </Slot>
+        <Slot on={beat >= 3}>
+          <code>+ partitions_count = 3</code>
+        </Slot>
+        <Slot on={beat >= 4}>
+          <code>+ retention.ms     = 604800000</code>
+        </Slot>
       </div>
-      <ol className={styles.track}>
-        <li data-now="">Team review</li>
-        <li>Merge</li>
-        <li>CI apply</li>
-        <li>Verify</li>
-      </ol>
-      <p className={styles.outFoot}>Nothing changes in Kafka until your team merges and your CI applies.</p>
+      <ul className={styles.checks}>
+        {prRows.map(([from, done, pending, finished]) => (
+          <li key={finished}>
+            <Slot on={beat >= from}>
+              <span data-done={beat >= done ? "" : undefined}>
+                {beat >= done ? <Icon name="check" /> : <i aria-hidden="true" />}
+                {beat >= done ? finished : pending}
+              </span>
+            </Slot>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
 
-function AssessmentOutput({ phase }: { phase: Phase }) {
+const signals = ["Consumer lag", "Application logs", "Group metadata"];
+
+function AnswerResult({ beat }: { beat: number }) {
   return (
     <>
-      <div className={styles.outHead}>
-        <Icon name="chat" />
-        <span>Team chat · on-call</span>
-        <em className={styles.badge}>{phase === "done" ? "Read-only" : "Analyzing"}</em>
+      <div className={styles.cardHead}>
+        <span className={styles.glyph} aria-hidden="true">
+          <Icon name="chat" />
+        </span>
+        <div>
+          <strong>Sariva</strong>
+          <small>Reply in #orders-oncall</small>
+        </div>
+        <em className={styles.pill} data-final={beat >= 7 ? "" : undefined}>
+          Read-only
+        </em>
       </div>
-      <p className={styles.question}>Why is orders-consumer falling behind?</p>
-      <strong className={styles.outTitle}>Backlog grows because arrivals exceed processing.</strong>
-      <dl className={styles.stats}>
-        <div>
-          <dt>Incoming</dt>
-          <dd>1,200/min</dd>
-        </div>
-        <div>
-          <dt>Processed</dt>
-          <dd>800/min</dd>
-        </div>
-        <div>
-          <dt>Backlog</dt>
-          <dd>+400/min</dd>
-        </div>
-      </dl>
-      <p className={styles.outFoot}>
-        <b>Next check</b> Compare rates with a healthy window.
-      </p>
+      <ul className={styles.signals}>
+        {signals.map((label, i) => (
+          <li key={label} data-read={beat >= i + 2 ? "" : undefined}>
+            {beat >= i + 2 ? <Icon name="check" /> : <i aria-hidden="true" />}
+            {label}
+          </li>
+        ))}
+      </ul>
+      <Slot on={beat >= 5}>
+        <p className={styles.resultTitle}>Backlog grows because arrivals exceed processing.</p>
+      </Slot>
+      <Slot on={beat >= 6}>
+        <dl className={styles.stats}>
+          <div>
+            <dt>Incoming</dt>
+            <dd>1,200/min</dd>
+          </div>
+          <div>
+            <dt>Processed</dt>
+            <dd>800/min</dd>
+          </div>
+          <div>
+            <dt>Backlog</dt>
+            <dd>+400/min</dd>
+          </div>
+        </dl>
+      </Slot>
+      <Slot on={beat >= 7} className={styles.note}>
+        <span>
+          <b>Next check:</b> compare rates with a healthy window.
+        </span>
+      </Slot>
     </>
   );
 }
@@ -130,27 +198,26 @@ export function OverviewMotion() {
   const rootRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const [lane, setLane] = useState(0);
-  const [step, setStep] = useState(0);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [stage, setStage] = useState(0);
+  const [beat, setBeat] = useState(0);
   const [working, setWorking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState(false);
   const [ready, setReady] = useState(false);
 
   // Mutable playback state read by the animation loop.
-  const live = useRef({ lane: 0, t: 0, paused: false, auto: true, visible: false, reduced: false, prev: null as number | null });
-  const lengths = useRef<number[]>([0, 0, 0, 0]);
+  const live = useRef({ lane: 0, t: 0, paused: false, auto: true, visible: false, prev: null as number | null });
+  const lengths = useRef<number[]>([0, 0]);
   const frame = useRef(0);
 
-  /** Paints the current moment: wire traces, travelling markers, active cards, step and tab progress. */
+  /** Paints the current moment: wire traces and travelling markers, stage and tab progress, revealed details. */
   const paint = useCallback(() => {
     const root = rootRef.current;
     if (!root) return;
-    const { t } = live.current;
-    const routes = root.querySelectorAll<SVGGElement>("[data-route]");
-    const cards = root.querySelectorAll<HTMLElement>("[data-input]");
-    routes.forEach((group, i) => {
-      const progress = i < 3 ? clamp((t - inputStart(i)) / INPUT_SPAN) : clamp((t - OUTPUT_START) / OUTPUT_SPAN);
+    const { t, lane: current } = live.current;
+    const flow = flows[current];
+    root.querySelectorAll<SVGGElement>("[data-route]").forEach((group, i) => {
+      const progress = span(t, i === 0 ? WIRE_IN : WIRE_OUT);
       const trace = group.querySelector<SVGPathElement>("[data-trace]");
       const marker = group.querySelector<SVGGElement>("[data-marker]");
       const base = group.querySelector<SVGPathElement>("[data-base]");
@@ -163,16 +230,15 @@ export function OverviewMotion() {
         const point = base.getPointAtLength(lengths.current[i] * progress);
         marker.setAttribute("transform", `translate(${point.x} ${point.y})`);
       }
-      if (i < 3) cards[i]?.toggleAttribute("data-active", progress >= 1);
     });
     root.querySelectorAll<HTMLElement>("[data-fill]").forEach((fill, k) => {
-      fill.style.transform = `scaleX(${clamp((t - STEP_AT[k]) / (STEP_AT[k + 1] - STEP_AT[k]))})`;
+      fill.style.transform = `scaleX(${span(t, [STAGE_AT[k], STAGE_AT[k + 1]])})`;
     });
-    const tabFill = root.querySelector<HTMLElement>(`[data-tab-fill="${live.current.lane}"]`);
+    const tabFill = root.querySelector<HTMLElement>(`[data-tab-fill="${current}"]`);
     if (tabFill) tabFill.style.transform = `scaleX(${t})`;
-    setStep(stepAt(t));
-    setPhase(phaseAt(t));
-    setWorking(t >= STEP_AT[1] && t < STEP_AT[2]);
+    setStage(stageAt(t));
+    setBeat(beatAt(t, flow.beats));
+    setWorking(t >= flow.working[0] && t < flow.working[1]);
   }, []);
 
   const tick = useCallback(
@@ -209,7 +275,7 @@ export function OverviewMotion() {
     if (!s.paused && s.visible && !document.hidden) frame.current = requestAnimationFrame(tick);
   }, [paint, tick]);
 
-  // Wire geometry: every wire starts on a card edge and ends on the hub, at any width.
+  // Wire geometry: one straight line from the request into Sariva's mark, one from the mark to the result.
   useLayoutEffect(() => {
     const root = rootRef.current;
     const scene = sceneRef.current;
@@ -217,16 +283,15 @@ export function OverviewMotion() {
     const measure = () => {
       const box = scene.getBoundingClientRect();
       const hub = root.querySelector("[data-hub]")?.getBoundingClientRect();
-      const out = root.querySelector("[data-output]")?.getBoundingClientRect();
-      const cards = Array.from(root.querySelectorAll("[data-input]")).map((el) => el.getBoundingClientRect());
-      if (!hub || !out || cards.length !== 3 || box.width === 0) return;
-      const svg = root.querySelector("[data-wires]");
-      svg?.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-      const cy = hub.top + hub.height / 2 - box.top;
-      const paths = cards.map((card, i) =>
-        curve(card.right - box.left, card.top + card.height / 2 - box.top, hub.left - box.left + 6, cy + (i - 1) * 12),
-      );
-      paths.push(curve(hub.right - box.left - 6, cy, out.left - box.left, out.top - box.top + Math.min(64, out.height / 2)));
+      const input = root.querySelector('[data-card="in"]')?.getBoundingClientRect();
+      const output = root.querySelector('[data-card="out"]')?.getBoundingClientRect();
+      if (!hub || !input || !output || box.width === 0) return;
+      root.querySelector("[data-wires]")?.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      const y = hub.top + hub.height / 2 - box.top;
+      const paths = [
+        `M${(input.right - box.left).toFixed(1)} ${y.toFixed(1)}H${(hub.left - box.left + 4).toFixed(1)}`,
+        `M${(hub.right - box.left - 4).toFixed(1)} ${y.toFixed(1)}H${(output.left - box.left).toFixed(1)}`,
+      ];
       root.querySelectorAll<SVGGElement>("[data-route]").forEach((group, i) => {
         group.querySelectorAll("path").forEach((path) => path.setAttribute("d", paths[i]));
         lengths.current[i] = group.querySelector<SVGPathElement>("[data-base]")?.getTotalLength() ?? 0;
@@ -236,7 +301,7 @@ export function OverviewMotion() {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(scene);
-    root.querySelectorAll("[data-input], [data-hub], [data-output]").forEach((el) => observer.observe(el));
+    root.querySelectorAll("[data-hub], [data-card]").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [lane, paint]);
 
@@ -245,8 +310,7 @@ export function OverviewMotion() {
     const s = live.current;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const applyPreference = () => {
-      s.reduced = motion.matches;
-      if (s.reduced) {
+      if (motion.matches) {
         s.paused = true;
         s.t = 0.999;
         setPaused(true);
@@ -355,105 +419,67 @@ export function OverviewMotion() {
           aria-label={`${playbackLabel} overview animation`}
         >
           <Icon name={paused || ended ? "play" : "pause"} />
-          {playbackLabel}
+          <span>{playbackLabel}</span>
         </button>
       </div>
 
-      <div
-        className={styles.panel}
-        id="overview-panel"
-        role="tabpanel"
-        aria-labelledby={`overview-tab-${lane}`}
-        data-phase={phase}
-        data-step={step}
-      >
+      <div className={styles.panel} id="overview-panel" role="tabpanel" aria-labelledby={`overview-tab-${lane}`}>
         <div className={styles.scene} ref={sceneRef}>
           <svg className={styles.wires} data-wires="" aria-hidden="true">
-            {[0, 1, 2, 3].map((i) => (
+            {[0, 1].map((i) => (
               <g key={i} data-route="">
                 <path className={styles.wire} data-base="" />
                 <path className={styles.trace} data-trace="" pathLength="1" strokeDasharray="1" />
                 <g className={styles.marker} data-marker="">
-                  <circle r="8" fill="#0a1429" stroke="currentColor" strokeWidth="1.25" />
-                  <circle r="3.6" />
+                  <circle r="9" className={styles.markerHalo} />
+                  <circle r="3.5" />
                 </g>
               </g>
             ))}
           </svg>
 
-          <div className={styles.column} key={`in-${lane}`}>
-            <p className={styles.cap}>{flow.inputsCap}</p>
-            <ul className={styles.inputs}>
-              {flow.inputs.map((input) => (
-                <li key={input.label} className={styles.card} data-input="">
-                  <Icon name={input.icon} />
-                  <div>
-                    <strong>{input.label}</strong>
-                    <small>{input.detail}</small>
-                  </div>
-                  <i aria-hidden="true" />
-                </li>
-              ))}
-            </ul>
+          <div className={styles.side} key={`in-${lane}`}>
+            <ChatRequest lane={lane} beat={beat} />
           </div>
 
-          <div className={styles.core} data-working={working ? "" : undefined}>
-            <div className={styles.hubWrap}>
-              <svg className={styles.rings} viewBox="0 0 280 176" aria-hidden="true" focusable="false">
-                <ellipse cx="140" cy="120" rx="83" ry="29" />
-                <ellipse cx="140" cy="120" rx="108" ry="41" />
-                <ellipse cx="140" cy="120" rx="138" ry="52" />
-              </svg>
-              <div className={styles.hub} data-hub="">
-                <svg className={styles.spinner} viewBox="0 0 100 100" aria-hidden="true">
-                  <circle cx="50" cy="50" r="47" pathLength="100" />
-                </svg>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="128" height="128" />
-              </div>
+          <div className={styles.core} data-working={working ? "" : undefined} data-done={stage === 3 ? "" : undefined}>
+            <div className={styles.hub} data-hub="">
+              <span className={styles.ring} aria-hidden="true" />
+              <span className={styles.ring} aria-hidden="true" />
+              <span className={styles.arc} aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={styles.mark} src="/sariva-mark.svg" alt="Sariva" width="136" height="136" />
             </div>
-            <p className={styles.hubLabel}>
-              <strong>Sariva</strong>
-              <span>{flow.hubCap}</span>
-            </p>
           </div>
 
-          <div className={styles.column} key={`out-${lane}`}>
-            <p className={styles.cap}>{flow.outputCap}</p>
-            <div className={styles.output} data-output="">
-              <div className={styles.skeleton} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={styles.outBody}>
-                {lane === 0 ? <PullRequestOutput phase={phase} /> : <AssessmentOutput phase={phase} />}
-              </div>
+          <div className={styles.side} key={`out-${lane}`}>
+            <div className={styles.result} data-card="out" data-on={beat >= 2 ? "" : undefined}>
+              {lane === 0 ? <PullRequestResult beat={beat} /> : <AnswerResult beat={beat} />}
             </div>
           </div>
         </div>
 
         <div className={styles.footer}>
-          <ol className={styles.rail} aria-label={`${flow.tab} steps`}>
-            {flow.steps.map((label, k) => (
-              <li key={label} data-state={k < step ? "done" : k === step ? "now" : "todo"}>
-                <button type="button" onClick={() => jumpTo(k)} aria-current={k === step ? "step" : undefined}>
-                  <span className={styles.railTrack} aria-hidden="true">
+          <ol className={styles.stages} aria-label={`${flow.tab}, step by step`}>
+            {flow.stages.map((label, k) => (
+              <li key={label} data-state={k < stage ? "done" : k === stage ? "now" : "todo"}>
+                <button type="button" onClick={() => jumpTo(k)} aria-current={k === stage ? "step" : undefined}>
+                  <span className={styles.stageTrack} aria-hidden="true">
                     <span data-fill="" />
                   </span>
-                  <span className={styles.railNum}>{k < step ? <Icon name="check" /> : `0${k + 1}`}</span>
-                  <span className={styles.railLabel}>{label}</span>
+                  <span className={styles.stageNum}>{k < stage ? <Icon name="check" /> : k + 1}</span>
+                  <span className={styles.stageLabel}>{label}</span>
                 </button>
               </li>
             ))}
           </ol>
           <p className={styles.caption} aria-hidden="true">
-            <span>{`0${step + 1} / 04`}</span>
-            {flow.steps[step]}
+            <span>{stage + 1} of 4</span>
+            {flow.stages[stage]}
           </p>
-          <p className={styles.note}>Illustrative example · synthetic data</p>
         </div>
       </div>
+      <figcaption className={styles.disclaimer}>Illustrative example with synthetic data.</figcaption>
     </figure>
   );
 }
