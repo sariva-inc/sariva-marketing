@@ -10,7 +10,7 @@ import { PageHero, SitePage } from "../_components/site-shell";
 export const metadata: Metadata = pageMetadata(
   "/security",
   "Security",
-  "Sariva is self-hosted. It reads only what you authorize, never reads Kafka message contents, removes credentials before anything reaches the model you choose, and sends nothing to Sariva Inc.",
+  "Sariva is self-hosted. It reads only what you authorize, never reads Kafka message contents, redacts recognized credential patterns from investigation context, and sends nothing to Sariva Inc.",
 );
 
 /*
@@ -30,13 +30,13 @@ const modelFacts: { icon: IconName; title: string; body: string }[] = [
   },
   {
     icon: "key",
-    title: "Credentials removed first",
-    body: "Known credential formats, such as keys, tokens and passwords, are stripped before anything is sent.",
+    title: "Credentials redacted",
+    body: "Recognized credential patterns, such as keys, tokens and passwords, are redacted from investigation context.",
   },
   {
     icon: "logs",
     title: "Personal data is your call",
-    body: "Sariva removes credentials, not personal data. Keep apps that log customer data out of scope.",
+    body: "Sariva redacts recognized credentials, not personal data. Keep customer data out of approved apps and your questions.",
   },
   {
     icon: "kafka",
@@ -52,7 +52,7 @@ const modelFacts: { icon: IconName; title: string; body: string }[] = [
 
 const stored: { icon: IconName; title: string; body: string }[] = [
   { icon: "config", title: "Settings and alerts", body: "Which clusters and applications Sariva watches, and their alert status." },
-  { icon: "check", title: "Audit trail", body: "Who did what, and the outcome. Kept for 90 days by default." },
+  { icon: "check", title: "Audit trail", body: "Who did what, and the outcome. Local audit history is kept for 90 days by default." },
   { icon: "chat", title: "Conversation history", body: "So a chat thread can pick up where it left off." },
 ];
 
@@ -61,9 +61,9 @@ export default function SecurityPage() {
     <SitePage>
       <PageHero
         eyebrow="Security"
-        title="Your Kafka data stays"
-        accent="in your environment."
-        lede="Sariva is self-hosted. It reads only what you authorize, proposes changes as pull requests your team approves, and sends the model only what an investigation needs, with credentials removed first."
+        title="Know what Sariva reads,"
+        accent="and what it shares."
+        lede="Sariva is self-hosted and reads only what you authorize. The model provider you choose receives only the investigation context described below, with recognized credentials redacted."
         points={[
           "Runs as a container on infrastructure you operate",
           "Never reads Kafka message keys or values",
