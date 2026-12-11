@@ -304,21 +304,31 @@ const controls = [
   },
 ];
 
-const accessReads = ["Kafka metadata, offsets and lag", "Kafka and platform metrics", "Application logs you approve", "Your Git repository"];
+const accessReads = [
+  "Kafka metadata, offsets and lag",
+  "Kafka and platform metrics",
+  "Application logs you approve",
+  "Your Git repository",
+  "CI run results, when authorized",
+];
 const accessWrites = ["Terraform pull requests in your repository", "Investigation summaries and alerts in your chat and paging tools"];
 const accessFlow = ["Your team reviews and merges", "Your CI applies, with your credentials", "Sariva checks live state"];
 
-/** Plain-HTML diagram of where Sariva runs, what it reads and what it can write. */
+/**
+ * Plain-HTML diagram: the customer hosts the Sariva runtime; the services it reads from and writes to are
+ * separate services the customer authorizes, as is the model provider the customer configures.
+ */
 function AccessMap() {
   return (
     <figure className="access-map" aria-labelledby="access-map-caption">
-      <figcaption id="access-map-caption" className="access-env">
-        Your environment
+      <figcaption id="access-map-caption" className="sr-only">
+        Sariva runs in your environment and connects only to services you authorize: it reads from some, and writes
+        pull requests and messages to others.
       </figcaption>
       <div className="access-grid">
         <div className="access-col">
           <h3>
-            <Icon name="inspect" /> Reads <span>scoped · read-only</span>
+            <Icon name="inspect" /> Reads <span>read-only · from services you authorize</span>
           </h3>
           <ul>
             {accessReads.map((item) => (
@@ -326,19 +336,26 @@ function AccessMap() {
             ))}
           </ul>
         </div>
-        <div className="access-core" aria-hidden="true">
-          <span className="access-arrow in" />
-          <div className="access-node">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" src="/sariva-mark.svg" />
-            <strong>Sariva</strong>
-            <small>Runs as a container you operate</small>
+        <div className="access-core">
+          <span className="access-arrow in" aria-hidden="true" />
+          <div className="access-center">
+            <div className="access-host">
+              <span className="access-env">Hosted in your environment</span>
+              <div className="access-node">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img alt="" src="/sariva-mark.svg" />
+                <strong>Sariva</strong>
+                <small>Runs as a container you operate</small>
+              </div>
+            </div>
+            <span className="access-link" aria-hidden="true" />
+            <span className="access-model">Model provider you configure</span>
           </div>
-          <span className="access-arrow out" />
+          <span className="access-arrow out" aria-hidden="true" />
         </div>
         <div className="access-col">
           <h3>
-            <Icon name="git" /> Writes <span>proposals and messages only</span>
+            <Icon name="git" /> Writes <span>proposals and messages only · to services you authorize</span>
           </h3>
           <ul>
             {accessWrites.map((item) => (

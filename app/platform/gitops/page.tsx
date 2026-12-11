@@ -17,9 +17,9 @@ export default function GitOpsPage() {
     <SitePage>
       <PageHero
         eyebrow="Platform · GitOps for Kafka"
-        title="Every Kafka infrastructure change,"
-        accent="reviewed in Git."
-        lede="Describe a change to your Kafka infrastructure in your configured chat or API context. Sariva prepares a reviewable Terraform pull request; your team approves and your CI applies."
+        title="Review Kafka infrastructure changes"
+        accent="in Git."
+        lede="Describe a change such as a new topic, an ACL or a service account in your configured chat or API context. Sariva prepares a reviewable Terraform pull request; your team approves and your CI applies."
         points={[
           "Topics, service accounts, API keys, ACLs and role bindings in your adopted repository",
           "Proposed changes stay in your existing Git review process",
