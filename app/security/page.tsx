@@ -21,7 +21,7 @@ const modelFacts: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "spark",
     title: "You choose the model backend",
-    body: "Anthropic Claude with your own API key, Claude on Amazon Bedrock using your AWS account's identity, or a self-hosted model through Ollama so model traffic stays on your infrastructure.",
+    body: "Anthropic Claude or OpenAI GPT models with your own API key, Claude on Amazon Bedrock using your AWS account's identity, or a self-hosted model through Ollama so model traffic stays on your infrastructure.",
   },
   {
     icon: "inspect",
