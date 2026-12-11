@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { WALKTHROUGH_CTA } from "../../lib/walkthrough";
 import { DemoProvider } from "./demo-state";
 import { Icon, IconSprite } from "./icons";
+import { ScrollReveal } from "./scroll-reveal";
 import { Brand, CONTACT_EMAIL, DOCS_URL, MAILTO, SiteHeader } from "./site-header";
 import { WalkthroughRequest } from "./walkthrough-request";
 
@@ -156,6 +157,7 @@ export function SitePage({ children, contact = true }: { children: ReactNode; co
         {contact ? <ContactSection /> : null}
       </main>
       <SiteFooter contactHref={contactHref} />
+      <ScrollReveal />
     </DemoProvider>
   );
 }
@@ -168,6 +170,7 @@ export function PageHero({
   lede,
   points,
   children,
+  visual,
 }: {
   eyebrow: string;
   title: string;
@@ -175,7 +178,46 @@ export function PageHero({
   lede: string;
   points?: string[];
   children?: ReactNode;
+  /** Optional product visual; when given, the copy stacks on the left and the visual sits on the right. */
+  visual?: ReactNode;
 }) {
+  if (visual) {
+    return (
+      <section className="page-hero has-visual" aria-labelledby="page-title">
+        <div className="wrap">
+          <div className="page-hero-split">
+            <div className="page-hero-copy">
+              <div className="eyebrow">
+                <i />
+                {eyebrow}
+              </div>
+              <h1 id="page-title">
+                {title} {accent ? <span>{accent}</span> : null}
+              </h1>
+              <p className="page-hero-lede">{lede}</p>
+              {points ? (
+                <ul className="page-hero-points">
+                  {points.map((point) => (
+                    <li key={point}>
+                      <Icon name="check" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="page-hero-actions">
+                <a className="cta" href="#contact">
+                  {WALKTHROUGH_CTA} <Icon name="arrow" />
+                </a>
+                {children}
+              </div>
+            </div>
+            <div className="page-hero-visual">{visual}</div>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="page-hero" aria-labelledby="page-title">
       <div className="wrap">
