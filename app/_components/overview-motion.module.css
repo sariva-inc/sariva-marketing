@@ -139,7 +139,7 @@
 .overview .pill[data-final] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .overview .resultTitle { margin: 14px 0 0; font-size: 15.5px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; color: #fff; }
 
-.overview .slot { position: relative; }
+.overview .slot { position: relative; min-width: 0; }
 .overview .slot:not([data-on]) > * { opacity: 0; }
 .overview .slot:not([data-on])::before {
   content: ""; position: absolute; left: 0; top: 50%;
@@ -147,7 +147,7 @@
 }
 .overview .slot[data-on] > * { animation: rise .35s ease both; }
 
-.overview .diff { display: grid; gap: 3px; margin-top: 10px; padding: 10px 12px; border: 1px solid #1c2c43; border-radius: 9px; background: var(--well); }
+.overview .diff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 10px; padding: 10px 12px; border: 1px solid #1c2c43; border-radius: 9px; background: var(--well); }
 .overview .diff code { display: block; overflow: hidden; font: 12.5px/1.6 var(--mono); color: #86dfa8; white-space: pre; text-overflow: ellipsis; }
 .overview .checks { display: grid; gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
 .overview .checks .slot { min-height: 19px; }
