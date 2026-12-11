@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Light scroll motion: blocks below the fold fade up once as they enter the viewport.
- * Content that is already on screen, visitors who prefer reduced motion, and pages without JavaScript
+ * Content that is on screen at load (even partly), visitors who prefer reduced motion, and pages without JavaScript
  * see everything immediately; nothing is hidden before this runs.
  */
 const TARGETS = "main > section:not(:first-child) > .wrap > *";
@@ -14,9 +14,10 @@ export function ScrollReveal() {
     if (typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // Only blocks wholly below the viewport are enrolled; anything partly visible on load stays as it is.
     const fold = window.innerHeight;
     const pending = Array.from(document.querySelectorAll<HTMLElement>(TARGETS)).filter(
-      (el) => el.getBoundingClientRect().top > fold * 0.92,
+      (el) => el.getBoundingClientRect().top >= fold,
     );
     if (!pending.length) return;
 
@@ -29,7 +30,7 @@ export function ScrollReveal() {
           observer.unobserve(el);
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      { threshold: 0 },
     );
 
     pending.forEach((el) => {

@@ -75,7 +75,7 @@ export function PullRequestMock() {
           </ol>
         </div>
       </div>
-      <div className="mock-float mk-step" style={{ animationDelay: "2.4s" }} aria-hidden="true">
+      <div className="mock-float mk-step" style={{ animationDelay: "2.4s" }}>
         <Icon name="shield" />
         <span>
           Nothing changes in Kafka until your team merges <em>and your CI applies.</em>
@@ -100,7 +100,8 @@ export function ChatInvestigationMock() {
         Illustrative example with synthetic data: in team chat, an on-call engineer asks why orders-consumer is falling
         behind. Sariva answers that the backlog grows because arrivals exceed processing: 1,200 records per minute in,
         800 processed, backlog up 400 per minute. Still unknown: whether traffic rose, processing slowed or consumers
-        were unavailable. Next check: compare with an earlier healthy window.
+        were unavailable. Next check: compare with an earlier healthy window, then inspect consumer errors and
+        rebalances.
       </figcaption>
       <div className="mock-window" aria-hidden="true">
         <div className="mock-bar">
@@ -167,7 +168,7 @@ export function ChatInvestigationMock() {
           </div>
         </div>
       </div>
-      <div className="mock-float mk-step" style={{ animationDelay: "2.9s" }} aria-hidden="true">
+      <div className="mock-float mk-step" style={{ animationDelay: "2.9s" }}>
         <Icon name="inspect" />
         <span>
           Read-only: offsets, lag and metrics <em>you authorize.</em>
