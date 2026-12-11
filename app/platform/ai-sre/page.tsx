@@ -5,6 +5,7 @@ import "../../site.css";
 import { DemoLink } from "../../_components/demo-state";
 import { EvidenceSection, SreSection } from "../../_components/sections";
 import { PageHero, SitePage } from "../../_components/site-shell";
+import { ChatInvestigationMock } from "../../_components/product-mocks";
 
 export const metadata: Metadata = pageMetadata(
   "/platform/ai-sre",
@@ -16,6 +17,7 @@ export default function AiSrePage() {
   return (
     <SitePage>
       <PageHero
+        visual={<ChatInvestigationMock />}
         eyebrow="Platform · AI SRE for Kafka"
         title="Kafka incidents,"
         accent="explained with evidence."

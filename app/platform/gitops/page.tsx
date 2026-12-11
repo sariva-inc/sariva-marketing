@@ -5,6 +5,7 @@ import "../../site.css";
 import { DemoLink } from "../../_components/demo-state";
 import { GitOpsSection } from "../../_components/sections";
 import { PageHero, SitePage } from "../../_components/site-shell";
+import { PullRequestMock } from "../../_components/product-mocks";
 
 export const metadata: Metadata = pageMetadata(
   "/platform/gitops",
@@ -16,6 +17,7 @@ export default function GitOpsPage() {
   return (
     <SitePage>
       <PageHero
+        visual={<PullRequestMock />}
         eyebrow="Platform · GitOps for Kafka"
         title="Review Kafka infrastructure changes"
         accent="in Git."
