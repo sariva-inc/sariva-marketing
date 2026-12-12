@@ -29,7 +29,7 @@
 .sv-site .problem-section{background:#fff;border-top:1px solid #e4e8ef;border-bottom:1px solid #e4e8ef;scroll-margin-top:0}
 .sv-site .problem-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:72px;align-items:center}
 .sv-site .problem-copy h2{font-weight:var(--display-weight);font-size:var(--section-title-size);line-height:1.12;letter-spacing:var(--display-tracking);margin-top:13px}
-.sv-site .problem-copy h2 span{color:var(--blue)}
+.sv-site .problem-copy h2 span{color:inherit}
 .sv-site .problem-lede{font-size:16px;line-height:1.65;color:var(--muted);margin-top:16px;max-width:620px}
 .sv-site .pain-list{list-style:none;padding:0;margin:28px 0 0;display:grid}
 .sv-site .pain-list li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:18px 0;border-top:1px solid var(--line)}
@@ -49,7 +49,7 @@
 .sv-site .supported-section{padding-top:16px}
 .sv-site .supported-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:48px;align-items:center;padding:36px 40px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .sv-site .supported-copy h2{font-weight:var(--display-weight);font-size:clamp(1.6rem,2.4vw,2rem);line-height:1.15;letter-spacing:var(--display-tracking);margin-top:13px}
-.sv-site .supported-copy h2 span{color:var(--blue)}
+.sv-site .supported-copy h2 span{color:inherit}
 .sv-site .supported-copy p{font-size:15px;line-height:1.65;color:var(--muted);margin-top:12px}
 .sv-site .supported-links{display:flex;align-items:center;gap:22px;margin-top:20px;flex-wrap:wrap}
 .sv-site .supported-matrix{font-size:13px;font-weight:550;color:#344861}
@@ -146,7 +146,7 @@
 .sv-site .controls-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px;align-items:end;margin-bottom:36px}
 .sv-site .controls-head .eyebrow{color:#b4c7e3}
 .sv-site .controls-head h2{font-weight:var(--display-weight);font-size:var(--section-title-size);line-height:1.12;letter-spacing:var(--display-tracking);margin-top:13px;max-width:640px}
-.sv-site .controls-head h2 span{color:#76ccec}
+.sv-site .controls-head h2 span{color:inherit}
 .sv-site .controls-head p{font-size:15px;line-height:1.65;color:#adbed5;margin-bottom:20px}
 .sv-site .access-map{position:relative;margin:0 0 40px;padding:30px 28px 24px;border:1px solid #22385a;border-radius:16px;background:radial-gradient(ellipse at 50% 38%,#11284a 0%,#0b1a2e 62%)}
 /* Wide screens: SVG architecture drawing (decorative); the HTML lists stay available to screen readers. */
@@ -359,7 +359,7 @@
 .sv-site .security-grid article{background:var(--paper)}
 .sv-site .stored-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:center}
 .sv-site .stored-band h2{font-weight:var(--display-weight);font-size:var(--section-title-size);line-height:1.12;letter-spacing:var(--display-tracking);margin-top:13px}
-.sv-site .stored-band h2 span{color:var(--blue)}
+.sv-site .stored-band h2 span{color:inherit}
 .sv-site .stored-band p{font-size:15px;line-height:1.65;color:var(--muted);margin-top:16px;max-width:460px}
 .sv-site .stored-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .sv-site .stored-list li{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:12px}
