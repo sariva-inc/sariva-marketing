@@ -4,7 +4,7 @@
  * (the DemoProvider root) so these rules cannot leak into other routes or UI primitives.
  * Original prototype rule order is preserved; integration adjustments are at the end.
  */
-.sv-site{--section-title-size:clamp(2rem,3.125vw,2.5rem);--navy:#07111f;--blue:#2a48f0;--cyan:#22d3ee;--ink:#101c2e;--muted:#53647c;--paper:#f8f9fb;--line:#dce2eb;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--font:Inter,'Inter Display','Helvetica Neue',Arial,sans-serif}
+.sv-site{--section-title-size:clamp(2rem,3.125vw,2.5rem);--navy:#07111f;--blue:#2a48f0;--cyan:#22d3ee;--ink:#101c2e;--muted:#53647c;--paper:#f8f9fb;--line:#dce2eb;--mono:var(--font-jetbrains),ui-monospace,SFMono-Regular,Consolas,monospace;--font:var(--font-inter),Inter,'Helvetica Neue',Arial,sans-serif;--display:var(--font-display),var(--font-inter),'Helvetica Neue',Arial,sans-serif;--display-weight:520;--display-tracking:-.022em}
 .sv-site *{box-sizing:border-box}
 .sv-site{scroll-behavior:smooth}
 .sv-site{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
@@ -12,11 +12,12 @@
 .sv-site button{font:inherit;cursor:pointer}
 .sv-site button:focus-visible,.sv-site a:focus-visible{outline:3px solid #2a48f0;outline-offset:4px}
 .sv-site h1,.sv-site h2,.sv-site h3,.sv-site p{margin:0}
+.sv-site h1,.sv-site h2{font-family:var(--display);font-weight:var(--display-weight);letter-spacing:var(--display-tracking)}
 .sv-site svg{display:block}
 .sv-site .wrap{width:min(1248px,calc(100% - 112px));margin:auto}
 .sv-site .nav{height:80px;border-bottom:1px solid #e4e8ef}
 .sv-site .nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.sv-site .brand{display:inline-flex;align-items:center;font-size:27px;font-weight:650;letter-spacing:-1.6px;gap:0}
+.sv-site .brand{display:inline-flex;align-items:center;font-size:27px;font-weight:700;font-optical-sizing:none;letter-spacing:-1.6px;gap:0}
 .sv-site .mark{width:58px;height:58px;margin-left:-10px;margin-right:-5px}
 .sv-site .navlinks{display:flex;gap:32px;font-size:13px;color:#44546a;align-items:center}
 .sv-site .navlinks a:hover{color:var(--blue)}
@@ -31,7 +32,7 @@
 .sv-site .eyebrow{font:550 11px/1.4 var(--mono);letter-spacing:1.6px;text-transform:uppercase;display:flex;align-items:center;gap:9px;color:#3b5272}
 .sv-site .eyebrow i{height:6px;width:6px;background:var(--blue);border-radius:50%;box-shadow:0 0 0 4px #2a48f018}
 .sv-site .herohead{display:grid;grid-template-columns:1fr 305px;gap:40px;align-items:end;padding:19px 0 35px}
-.sv-site .hero h1{font-size:clamp(40px,4.05vw,58px);letter-spacing:-.058em;line-height:1.065;font-weight:550;max-width:900px;text-wrap:balance}
+.sv-site .hero h1{font-size:clamp(40px,4.05vw,58px);letter-spacing:var(--display-tracking);line-height:1.065;font-weight:var(--display-weight);max-width:900px;text-wrap:balance}
 .sv-site .hero h1 span{color:#2a48f0}
 .sv-site .herohead .lede{font-size:16px;line-height:1.6;letter-spacing:-.015em;color:var(--muted);margin-bottom:20px}
 .sv-site .stage{border-radius:14px;position:relative;overflow:hidden;color:#f1f6ff;background:radial-gradient(ellipse at 46% 45%,#173a64 0%,#0d213c 28%,#081423 61%,#07111f 100%);border:1px solid #152c4a;box-shadow:0 18px 46px #10265020;isolation:isolate}
@@ -92,7 +93,7 @@
 .sv-site .stagefoot .note{color:#a2b5d0;font-size:10px;text-align:right;line-height:1.5}
 .sv-site .stage button:focus-visible{outline-color:var(--cyan)}
 .sv-site .workflow{padding:82px 0 76px}
-.sv-site .workflow h2{font-size:var(--section-title-size);line-height:1.1;letter-spacing:-.055em;font-weight:550;max-width:720px}
+.sv-site .workflow h2{font-size:var(--section-title-size);line-height:1.1;letter-spacing:var(--display-tracking);font-weight:var(--display-weight);max-width:720px}
 .sv-site .node{position:relative;z-index:1;text-align:center;display:flex;align-items:center;flex-direction:column}
 .sv-site .node .circle{display:grid;place-items:center;width:60px;height:60px;background:#f8faff;border:1px solid #b8cce5;border-radius:50%;box-shadow:0 0 0 6px #edf1f7;color:#2f5b95}
 .sv-site .node .circle svg{width:26px;height:26px}
@@ -151,7 +152,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks.open{display:flex;position:absolute;top:65px;left:0;right:0;background:#f8f9fb;z-index:5;padding:20px;flex-direction:column;align-items:stretch;box-shadow:0 10px 15px #12223615;border-bottom:1px solid var(--line)}
 .sv-site .hero{padding-top:35px}
 .sv-site .herohead{display:block;padding:14px 0 24px}
-.sv-site .hero h1{font-size:clamp(33px,7.7vw,48px);line-height:1.12;letter-spacing:-.045em;text-wrap:initial}
+.sv-site .hero h1{font-size:clamp(33px,7.7vw,48px);line-height:1.12;letter-spacing:var(--display-tracking);text-wrap:initial}
 .sv-site .herohead .lede{margin:17px 0;font-size:15px;line-height:1.6;max-width:460px}
 .sv-site .herohead .cta{padding:12px 14px;font-size:13px}
 .sv-site .stage{border-radius:10px}
@@ -295,7 +296,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .bp-mobile .inputs .read-input .icon{color:#1484ae}
 .sv-site .final-cta{background:#07111f;color:#f6f9ff;padding:35px 0;border-bottom:1px solid #ffffff16}
 .sv-site .final-cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:25px}
-.sv-site .final-cta h2{font-size:24px;letter-spacing:-.65px;font-weight:550}
+.sv-site .final-cta h2{font-size:24px;letter-spacing:var(--display-tracking);font-weight:var(--display-weight)}
 .sv-site .final-cta .walkthrough-offer p{font-size:14px;color:#a9bddb;margin-top:7px;line-height:1.5}
 .sv-site .final-cta .cta{flex:none}
 .sv-site .blueprint .bp-head .micro{letter-spacing:.9px}
@@ -326,7 +327,7 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .navlinks a{white-space:nowrap}
 .sv-site .product-section{padding:72px 0;scroll-margin-top:5px}
 .sv-site .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:end;gap:50px;margin-bottom:30px}
-.sv-site .section-head h2,.sv-site .controls-layout h2,.sv-site .docs-band h2{font-weight:550;font-size:var(--section-title-size);line-height:1.12;letter-spacing:-.052em;margin-top:13px}
+.sv-site .section-head h2,.sv-site .controls-layout h2,.sv-site .docs-band h2{font-weight:var(--display-weight);font-size:var(--section-title-size);line-height:1.12;letter-spacing:var(--display-tracking);margin-top:13px}
 .sv-site .overview-highlights-head h2 span,.sv-site .section-head h2 span,.sv-site .controls-layout h2 span{color:var(--blue)}
 .sv-site .section-head>p,.sv-site .controls-layout>div:first-child>p,.sv-site .docs-band p{font-size:15px;color:var(--muted);line-height:1.65}
 .sv-site .demo-shell{border:1px solid #d3ddeb;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 34px #19335d0c}
@@ -806,7 +807,7 @@ to{opacity:1;transform:translateY(0)}
 /* Final CTA: clearer next action. */
 .sv-site .final-cta{padding:60px 0;background:radial-gradient(ellipse at 85% 0%,#1d3d8a55,transparent 60%),#07111f}
 .sv-site .final-cta .eyebrow{color:#9fc0e6;margin-bottom:12px}
-.sv-site .final-cta h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.9px}
+.sv-site .final-cta h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:var(--display-tracking)}
 .sv-site .final-cta .walkthrough-offer p{font-size:15px;max-width:640px;margin-top:10px}
 .sv-site .final-cta .cta{padding:15px 22px;font-size:15px}
 @media(max-width:1100px){
@@ -1231,9 +1232,9 @@ to{opacity:1;transform:translateY(0)}
 .sv-site .overview-highlights-head { color: var(--ink); border-color: var(--line); }
 .sv-site .overview-highlights-head h2 {
   font-size: var(--section-title-size);
-  font-weight: 550;
+  font-weight:var(--display-weight);
   line-height: 1.12;
-  letter-spacing: -.052em;
+  letter-spacing:var(--display-tracking);
   text-wrap: balance;
 }
 .sv-site .overview-highlight-grid article + article { border-color: var(--line); }
