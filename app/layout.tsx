@@ -1,7 +1,30 @@
 import { WALKTHROUGH_CTA } from "../lib/walkthrough";
 import type { Metadata } from "next";
+import { Inter, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+
+// Fonts are self-hosted at build time by next/font, so visitors never request
+// them from Google. All three are variable fonts, so in-between weights such
+// as 520 render exactly instead of snapping to the nearest static weight.
+const inter = Inter({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 const SITE_URL = "https://www.sariva.ai";
 
@@ -57,7 +80,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="bg-background">
+    <html
+      lang="en"
+      className={`bg-background ${inter.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="font-sans">
         <script
           type="application/ld+json"
