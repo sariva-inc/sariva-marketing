@@ -59,7 +59,7 @@ export const MOVED_ANCHORS: Record<string, string> = {
   "sre-demo": "/platform/ai-sre#sre-demo",
   investigation: "/platform/ai-sre#investigation",
   integrations: "/integrations",
-  documentation: "https://sariva.mintlify.app/",
+  documentation: "https://docs.sariva.ai/",
 };
 
 export const gitopsHash = (example: number, step = 0) =>

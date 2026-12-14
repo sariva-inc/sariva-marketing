@@ -4,7 +4,7 @@ import { WALKTHROUGH_CTA } from "../../lib/walkthrough";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import { Icon } from "./icons";
 
-export const DOCS_URL = "https://sariva.mintlify.app/";
+export const DOCS_URL = "https://docs.sariva.ai/";
 export const CONTACT_EMAIL = "hello@sariva.ai";
 export const MAILTO = `mailto:${CONTACT_EMAIL}`;
 
