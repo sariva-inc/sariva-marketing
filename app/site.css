@@ -373,3 +373,9 @@
 @media(max-width:760px){
   .sv-site .security-grid{grid-template-columns:1fr}
 }
+
+/* Deployment & access section: let the CTA wrap instead of widening the page on very small phones */
+@media (max-width:400px){
+  .sv-site .controls-head{grid-template-columns:minmax(0,1fr)}
+  .sv-site .controls-head .cta{white-space:normal;text-align:left;gap:14px}
+}
