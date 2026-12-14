@@ -69,7 +69,7 @@ export default function PrivacyPage() {
 
       <h2>Other sites</h2>
       <p>
-        Our documentation at <a href={DOCS_URL}>sariva.mintlify.app</a> is hosted by Mintlify, and links to other
+        Our documentation at <a href={DOCS_URL}>docs.sariva.ai</a> is hosted by Mintlify, and links to other
         websites are governed by those sites’ own policies.
       </p>
 
