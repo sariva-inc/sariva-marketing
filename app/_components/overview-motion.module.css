@@ -102,12 +102,26 @@
   display: grid;
   justify-items: center;
   padding: 44px 13px 16px;
-  border: 1.2px dashed #5c86bd;
+  border: 1.2px solid transparent;
   border-radius: 20px;
   background:
     radial-gradient(circle at 50% 40%, #1a395d80, transparent 60%),
     radial-gradient(circle, #7aa7e012 1px, transparent 1px) 0 0 / 18px 18px,
     #0d1f36;
+}
+.host::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1.2px dashed #5c86bd;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Leave an actual opening at each side port, not a wire over a border. */
+  mask-image: linear-gradient(to bottom,
+    #000 0, #000 calc(var(--port-y, 142px) - 7px),
+    transparent calc(var(--port-y, 142px) - 7px),
+    transparent calc(var(--port-y, 142px) + 7px),
+    #000 calc(var(--port-y, 142px) + 7px), #000 100%);
 }
 .environment {
   position: absolute;

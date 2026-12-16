@@ -48,17 +48,18 @@ function connector(index: number, node: DOMRect, hub: DOMRect, core: DOMRect, sc
     return `M ${nodeX} ${fromY} C ${nodeX} ${joinIn} ${leftGutter} ${joinIn} ${leftGutter} ${joinIn} ${tail}`;
   }
 
-  // Like the access diagram, signals converge into a clean shared trunk
-  // before entering the Sariva hub; results fan out from its opposite edge.
+  // Both junctions must sit outside the environment boundary.
+  // Only the straight, shared trunk enters/exits the runtime's side ports.
   const fromX = (outgoing ? hub.right : node.right) - scene.x;
   const toX = (outgoing ? node.left - 2 : hub.left - 2) - scene.x;
-  const mid = (fromX + toX) / 2;
   if (outgoing) {
-    const bend = mid + (toX - mid) * .55;
-    return `M ${fromX} ${centerY} H ${mid} C ${bend} ${centerY} ${bend} ${nodeY} ${toX} ${nodeY}`;
+    const split = core.right - scene.x + 8;
+    const bend = (split + toX) / 2;
+    return `M ${fromX} ${centerY} H ${split} C ${bend} ${centerY} ${bend} ${nodeY} ${toX} ${nodeY}`;
   }
-  const bend = fromX + (mid - fromX) * .6;
-  return `M ${fromX} ${nodeY} C ${bend} ${nodeY} ${bend} ${centerY} ${mid} ${centerY} H ${toX}`;
+  const join = core.left - scene.x - 8;
+  const bend = (fromX + join) / 2;
+  return `M ${fromX} ${nodeY} C ${bend} ${nodeY} ${bend} ${centerY} ${join} ${centerY} H ${toX}`;
 }
 
 function Card({ index }: { index: number }) {
@@ -131,6 +132,9 @@ export function OverviewMotion() {
       const area = scene.getBoundingClientRect();
       const mark = hub.getBoundingClientRect();
       const brand = core.getBoundingClientRect();
+      // Align the two small openings in the dashed border to the runtime's
+      // measured centerline on every desktop and phone layout.
+      core.style.setProperty("--port-y", `${mark.top + mark.height / 2 - brand.top}px`);
       const stacked = getComputedStyle(scene).getPropertyValue("--stacked").trim() === "1";
       routes.forEach((route, i) => {
         const d = connector(i, cards[i].getBoundingClientRect(), mark, brand, area, stacked);
