@@ -5,11 +5,11 @@ import { Icon, type IconName } from "./icons";
 import styles from "./overview-motion.module.css";
 
 const lanes = ["GitOps deployment", "AI-powered SRE"];
-const nodes: { label: string; detail?: string; icon: IconName; lane: number; start: number; end: number }[] = [
-  { label: "Deployment intent", icon: "git", lane: 0, start: .06, end: .39 },
-  { label: "Kafka metrics", icon: "pulse", lane: 1, start: .04, end: .37 },
-  { label: "Application logs", icon: "logs", lane: 1, start: .14, end: .48 },
-  { label: "Configuration", icon: "config", lane: 1, start: .24, end: .59 },
+const nodes: { label: string; detail?: string; description?: string; icon: IconName; lane: number; start: number; end: number }[] = [
+  { label: "Deployment intent", description: "Requested infrastructure change", icon: "git", lane: 0, start: .06, end: .39 },
+  { label: "Kafka metrics", description: "Traffic, offsets and lag", icon: "pulse", lane: 1, start: .04, end: .37 },
+  { label: "Application logs", description: "Approved log evidence", icon: "logs", lane: 1, start: .14, end: .48 },
+  { label: "Configuration", description: "Client and Kafka settings", icon: "config", lane: 1, start: .24, end: .59 },
   { label: lanes[0], detail: "Terraform pull request → Team review", icon: "code", lane: 0, start: .49, end: .75 },
   { label: lanes[1], detail: "Operational evidence → Assessment", icon: "inspect", lane: 1, start: .67, end: .89 },
 ];
@@ -33,30 +33,35 @@ function connector(index: number, node: DOMRect, hub: DOMRect, core: DOMRect, sc
       const left = index === 0;
       const side = left ? -6 : scene.width + 6;
       const from = (left ? node.left : node.right) - scene.x;
-      return `M ${from} ${nodeY} H ${side} V ${top - 19} Q ${side} ${top - 13} ${side + (left ? 6 : -6)} ${top - 13} H ${centerX} V ${top + 4}`;
+      return `M ${from} ${nodeY} H ${side} V ${top - 19} Q ${side} ${top - 13} ${side + (left ? 6 : -6)} ${top - 13} H ${centerX} V ${top - 2}`;
     }
     const fromX = outgoing ? centerX : nodeX;
     const fromY = (outgoing ? core.bottom + 2 : node.bottom) - scene.y;
     const toX = outgoing ? nodeX : centerX;
-    const toY = outgoing ? node.top - scene.y : top + 4;
+    const toY = outgoing ? node.top - scene.y : top - 2;
     const mid = (fromY + toY) / 2;
     return `M ${fromX} ${fromY} C ${fromX} ${mid} ${toX} ${mid} ${toX} ${toY}`;
   }
 
-  const fromX = (outgoing ? hub.right - 8 : node.right) - scene.x;
-  const toX = (outgoing ? node.left : hub.left + 8) - scene.x;
-  const fromY = outgoing ? centerY + (index === 4 ? -8 : 8) : nodeY;
-  const toY = outgoing ? nodeY : centerY + (index - 1.5) * 7;
+  // Like the access diagram, signals converge into a clean shared trunk
+  // before entering the Sariva hub; results fan out from its opposite edge.
+  const fromX = (outgoing ? hub.right : node.right) - scene.x;
+  const toX = (outgoing ? node.left - 2 : hub.left - 2) - scene.x;
   const mid = (fromX + toX) / 2;
-  return `M ${fromX} ${fromY} C ${mid} ${fromY} ${mid} ${toY} ${toX} ${toY}`;
+  if (outgoing) {
+    const bend = mid + (toX - mid) * .55;
+    return `M ${fromX} ${centerY} H ${mid} C ${bend} ${centerY} ${bend} ${nodeY} ${toX} ${nodeY}`;
+  }
+  const bend = fromX + (mid - fromX) * .6;
+  return `M ${fromX} ${nodeY} C ${bend} ${nodeY} ${bend} ${centerY} ${mid} ${centerY} H ${toX}`;
 }
 
 function Card({ index }: { index: number }) {
-  const { icon, label, detail } = nodes[index];
+  const { icon, label, detail, description, lane } = nodes[index];
   return (
-    <div className={styles.card} data-node="">
-      <Icon name={icon} />
-      {detail ? <div><strong>{label}</strong><small>{detail}</small></div> : <><span>{label}</span><i aria-hidden="true" /></>}
+    <div className={styles.card} data-node="" data-flow-lane={lane}>
+      <span className={styles.tile}><Icon name={icon} /></span>
+      <div className={styles.cardText}><strong>{label}</strong><small>{detail ?? description}</small></div>
     </div>
   );
 }
@@ -193,10 +198,18 @@ export function OverviewMotion() {
       </div>
       <div className={styles.scene} data-scene="">
         <svg className={styles.wires} aria-hidden="true">
+          <defs>
+            <marker id="overview-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M0 0 10 5 0 10z" fill="#56799d" />
+            </marker>
+            <marker id="overview-active-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M0 0 10 5 0 10z" fill="context-stroke" />
+            </marker>
+          </defs>
           {nodes.map((node) => (
-            <g key={node.label} data-route="">
-              <path className={styles.wire} />
-              <path className={styles.trace} pathLength="1" strokeDasharray="1" />
+            <g key={node.label} data-route="" data-flow-lane={node.lane}>
+              <path className={styles.wire} markerEnd="url(#overview-arrow)" />
+              <path className={styles.trace} pathLength="1" strokeDasharray="1" markerEnd="url(#overview-active-arrow)" />
               <g className={styles.marker}>
                 <circle r="9" fill="#0a1429" stroke="currentColor" strokeWidth="1.25" />
                 {node.lane === 0 ? <rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1" transform="rotate(45)" /> : <circle r="4.1" />}
@@ -207,20 +220,22 @@ export function OverviewMotion() {
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
         <div className={styles.core}>
           <div className={styles.hub} data-mark="">
-            <img className={styles.symbol} src="/sariva-mark.svg" alt="Sariva" width="128" height="128" />
+            <svg className={styles.rings} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle className={styles.outerRing} cx="100" cy="100" r="98" />
+              <circle className={styles.middleRing} cx="100" cy="100" r="80" />
+              <circle className={styles.ringArc} cx="100" cy="100" r="80" pathLength="100" strokeDasharray="20 80" transform="rotate(55 100 100)" />
+              <circle className={styles.disc} cx="100" cy="100" r="65" />
+            </svg>
+            <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="128" height="128" />
           </div>
-          <svg className={styles.rings} viewBox="0 0 280 176" aria-hidden="true" focusable="false">
-            <ellipse cx="140" cy="120" rx="83" ry="29" />
-            <ellipse cx="140" cy="120" rx="108" ry="41" />
-            <ellipse cx="140" cy="120" rx="138" ry="52" />
-          </svg>
+          <strong className={styles.hubName}>Sariva</strong>
           <div className={styles.receipts} aria-hidden="true">
             {[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}
           </div>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
       </div>
-      <figcaption className={styles.status}><span data-counter="">01 / 04</span><span data-caption="">Reading the change request</span></figcaption>
+      <figcaption className={styles.status}><span data-counter="">01 / 04</span><span data-caption="">Reading the change request</span><span className={styles.illustrative}>Illustrative workflow</span></figcaption>
     </figure>
   );
 }
