@@ -79,9 +79,10 @@ export function OverviewMotion() {
     const counter = root.querySelector<HTMLElement>("[data-counter]")!;
     const receipts = Array.from(root.querySelectorAll<HTMLElement>("[data-receipt]"));
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-node]"));
-    const routes = Array.from(root.querySelectorAll<SVGGElement>("[data-route]")).map((group) => ({
-      path: group.querySelector("path")!,
-      trace: group.querySelectorAll("path")[1],
+    const wires = Array.from(root.querySelectorAll<SVGPathElement>("[data-wire]"));
+    const routes = Array.from(root.querySelectorAll<SVGGElement>("[data-route]")).map((group, i) => ({
+      path: wires[i],
+      trace: group.querySelector("path")!,
       marker: group.querySelector("g")!,
       length: 0,
     }));
@@ -111,6 +112,7 @@ export function OverviewMotion() {
         trace.style.visibility = active ? "visible" : "hidden";
         marker.style.visibility = moving ? "visible" : "hidden";
         cards[i].toggleAttribute("data-active", active && (!node.detail || t >= node.end));
+        if (!moving && marker.hasAttribute("transform")) marker.removeAttribute("transform");
         if (!active) return;
         const progress = Math.min(1, (t - node.start) / (node.end - node.start));
         trace.style.strokeDashoffset = String(1 - progress);
@@ -206,9 +208,14 @@ export function OverviewMotion() {
               <path d="M0 0 10 5 0 10z" fill="context-stroke" />
             </marker>
           </defs>
+          {/* Paint the entire static network first so an inactive wire cannot cover an active shared trunk. */}
           {nodes.map((node) => (
-            <g key={node.label} data-route="" data-flow-lane={node.lane}>
-              <path className={styles.wire} markerEnd="url(#overview-arrow)" />
+            <g key={node.label} data-flow-lane={node.lane}>
+              <path data-wire="" className={styles.wire} markerEnd="url(#overview-arrow)" />
+            </g>
+          ))}
+          {nodes.map((node) => (
+            <g key={node.label} data-route="">
               <path className={styles.trace} pathLength="1" strokeDasharray="1" markerEnd="url(#overview-active-arrow)" />
               <g className={styles.marker}>
                 <circle r="9" fill="#0a1429" stroke="currentColor" strokeWidth="1.25" />
