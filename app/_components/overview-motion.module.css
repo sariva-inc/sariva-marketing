@@ -41,10 +41,10 @@
   padding: 24px 0 27px;
 }
 .wires { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.wire, .trace { fill: none; stroke-linecap: round; }
+.wire, .trace, .beam { fill: none; stroke-linecap: round; }
 .wire { stroke: #426995; stroke-width: 1.5px; }
 .trace { visibility: hidden; stroke: var(--accent); stroke-width: 2px; }
-.marker { visibility: hidden; fill: #e8f6ff; color: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.beam { visibility: hidden; stroke: color-mix(in srgb, var(--accent) 35%, #fff); stroke-width: 2.6px; filter: drop-shadow(0 0 2px var(--accent)); }
 .inputs, .outputs { display: grid; gap: 9px; }
 .outputs { gap: 24px; }
 .card {

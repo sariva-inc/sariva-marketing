@@ -80,10 +80,11 @@ export function OverviewMotion() {
     const receipts = Array.from(root.querySelectorAll<HTMLElement>("[data-receipt]"));
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-node]"));
     const wires = Array.from(root.querySelectorAll<SVGPathElement>("[data-wire]"));
+    const beams = Array.from(root.querySelectorAll<SVGPathElement>("[data-beam]"));
     const routes = Array.from(root.querySelectorAll<SVGGElement>("[data-route]")).map((group, i) => ({
       path: wires[i],
       trace: group.querySelector("path")!,
-      marker: group.querySelector("g")!,
+      beam: beams[i],
       length: 0,
     }));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -105,21 +106,20 @@ export function OverviewMotion() {
         caption.textContent = captions[lane][phase];
         counter.textContent = `0${phase + 1} / 04`;
       }
-      routes.forEach(({ path, trace, marker, length }, i) => {
+      routes.forEach(({ trace, beam, length }, i) => {
         const node = nodes[i];
         const active = node.lane === lane && t >= node.start;
         const moving = active && t < node.end;
         trace.style.visibility = active ? "visible" : "hidden";
-        marker.style.visibility = moving ? "visible" : "hidden";
+        beam.style.visibility = moving ? "visible" : "hidden";
         cards[i].toggleAttribute("data-active", active && (!node.detail || t >= node.end));
-        if (!moving && marker.hasAttribute("transform")) marker.removeAttribute("transform");
         if (!active) return;
         const progress = Math.min(1, (t - node.start) / (node.end - node.start));
         trace.style.strokeDashoffset = String(1 - progress);
         trace.style.opacity = moving ? "1" : ".78";
         if (moving && length) {
-          const point = path.getPointAtLength(length * progress);
-          marker.setAttribute("transform", `translate(${point.x} ${point.y})`);
+          // A short illuminated dash follows the route, as in the access diagram.
+          beam.style.strokeDashoffset = String(-Math.max(0, length * progress - 3));
         }
       });
       receipts.forEach((bar, i) => {
@@ -137,7 +137,10 @@ export function OverviewMotion() {
         const d = connector(i, cards[i].getBoundingClientRect(), mark, brand, area, stacked);
         route.path.setAttribute("d", d);
         route.trace.setAttribute("d", d);
+        route.beam.setAttribute("d", d);
         route.length = route.path.getTotalLength();
+        // One six-unit pulse, with a gap longer than the entire route.
+        route.beam.style.strokeDasharray = `6 ${route.length + 6}`;
       });
       draw();
     }
@@ -217,11 +220,11 @@ export function OverviewMotion() {
           {nodes.map((node) => (
             <g key={node.label} data-route="">
               <path className={styles.trace} pathLength="1" strokeDasharray="1" markerEnd="url(#overview-active-arrow)" />
-              <g className={styles.marker}>
-                <circle r="9" fill="#0a1429" stroke="currentColor" strokeWidth="1.25" />
-                {node.lane === 0 ? <rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1" transform="rotate(45)" /> : <circle r="4.1" />}
-              </g>
             </g>
+          ))}
+          {/* Draw moving pulses last, above every route's static and active stroke. */}
+          {nodes.map((node) => (
+            <path key={node.label} data-beam="" className={styles.beam} />
           ))}
         </svg>
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
