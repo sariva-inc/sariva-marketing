@@ -96,7 +96,6 @@ export function OverviewMotion() {
     let elapsed = paused ? duration * .96 : 0;
     let previous: number | null = null;
     let frame = 0;
-    let visible = false;
     let lastPhase = -1;
 
     function draw() {
@@ -142,7 +141,7 @@ export function OverviewMotion() {
         // One six-unit pulse, with a gap longer than the entire route.
         route.beam.style.strokeDasharray = `6 ${route.length + 6}`;
       });
-      draw();
+      sync();
     }
 
     function tick(now: number) {
@@ -157,6 +156,11 @@ export function OverviewMotion() {
       pause.textContent = paused ? "Play" : "Pause";
       pause.setAttribute("aria-label", paused ? "Play overview animation" : "Pause overview animation");
       draw();
+      // Recompute visibility from current geometry instead of retaining an
+      // intersection value from a prior responsive layout.
+      const bounds = root.getBoundingClientRect();
+      const visible = bounds.bottom > 0 && bounds.top < window.innerHeight
+        && bounds.right > 0 && bounds.left < window.innerWidth;
       const playing = !paused && visible && !document.hidden;
       root.toggleAttribute("data-playing", playing);
       if (playing) frame = requestAnimationFrame(tick);
@@ -175,12 +179,13 @@ export function OverviewMotion() {
 
     const resize = new ResizeObserver(layout);
     [scene, core, ...cards].forEach((item) => resize.observe(item));
-    const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const visibility = new IntersectionObserver(sync);
     visibility.observe(root);
     tabs.forEach((tab) => tab.addEventListener("click", select));
     pause.addEventListener("click", toggle);
     motion.addEventListener("change", preference);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("resize", sync);
     layout();
     sync();
     root.dataset.ready = "";
@@ -189,6 +194,7 @@ export function OverviewMotion() {
       resize.disconnect();
       visibility.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("resize", sync);
       motion.removeEventListener("change", preference);
       pause.removeEventListener("click", toggle);
       tabs.forEach((tab) => tab.removeEventListener("click", select));
