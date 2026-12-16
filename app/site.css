@@ -153,7 +153,7 @@
 .sv-site .access-svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font)}
 .sv-site .access-svg .am-card{fill:#0f223a;stroke:#2c4362}
 .sv-site .access-svg .am-tile{fill:#132c4a;stroke:#2d4f78}
-.sv-site .access-svg .am-ico{color:#7bd4ed}
+.sv-site :is(.access-svg,.runtime-art) .am-ico{color:#7bd4ed}
 .sv-site .access-svg .am-title{font-size:13.5px;font-weight:600;letter-spacing:-.1px;fill:#eef3fb}
 .sv-site .access-svg .am-detail{font-size:12px;fill:#9fb3cf}
 .sv-site .access-svg .am-head{font-size:15px;font-weight:600;letter-spacing:-.2px;fill:#f4f7ff}
@@ -166,20 +166,20 @@
 .sv-site .access-svg .am-beam.d2{animation-delay:-2.1s}
 .sv-site .access-svg .am-beam.d3{animation-delay:-3.2s}
 .sv-site .access-svg .am-beam.d4{animation-delay:-4.2s}
-.sv-site .access-svg .am-pill rect{fill:#0f2742;stroke:#5c86bd}
-.sv-site .access-svg .am-pill text{font:600 10px var(--mono);letter-spacing:1.6px;fill:#9fe7f5}
-.sv-site .access-svg .am-ring-dash{fill:none;stroke:#6194cc;stroke-opacity:.32;stroke-dasharray:3 5}
-.sv-site .access-svg .am-ring{fill:none;stroke:#4e89cf;stroke-opacity:.38}
-.sv-site .access-svg .am-ring-arc{fill:none;stroke:#70dff2;stroke-width:1.6;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transform:rotate(-40deg);animation:spin 13s linear infinite}
-.sv-site .access-svg .am-disc{stroke:#70b0fe;stroke-opacity:.55}
-.sv-site .access-svg .am-name{font-size:19px;font-weight:600;letter-spacing:-.3px;fill:#fff}
-.sv-site .access-svg .am-sub{font-size:12.5px;fill:#a4c1df}
-.sv-site .access-svg .am-chip rect{fill:#10243f;stroke:#2f4b70}
-.sv-site .access-svg .am-chip text{font-size:11.5px;fill:#c9d6ea}
-.sv-site .access-svg .am-link{fill:none;stroke:#5c86bd;stroke-width:1.2;stroke-dasharray:3 4}
-.sv-site .access-svg .am-port{fill:#0b1a2e;stroke:#7bd4ed;stroke-width:1.2}
-.sv-site .access-svg .am-model rect{fill:#0f223a;stroke:#2c4362}
-.sv-site .access-svg .am-model text{font-size:12.5px;font-weight:500;fill:#d5e0f0}
+.sv-site :is(.access-svg,.runtime-art) .am-pill rect{fill:#0f2742;stroke:#5c86bd}
+.sv-site :is(.access-svg,.runtime-art) .am-pill text{font:600 10px var(--mono);letter-spacing:1.6px;fill:#9fe7f5}
+.sv-site :is(.access-svg,.runtime-art) .am-ring-dash{fill:none;stroke:#6194cc;stroke-opacity:.32;stroke-dasharray:3 5}
+.sv-site :is(.access-svg,.runtime-art) .am-ring{fill:none;stroke:#4e89cf;stroke-opacity:.38}
+.sv-site :is(.access-svg,.runtime-art) .am-ring-arc{fill:none;stroke:#70dff2;stroke-width:1.6;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transform:rotate(-40deg);animation:spin 13s linear infinite}
+.sv-site :is(.access-svg,.runtime-art) .am-disc{stroke:#70b0fe;stroke-opacity:.55}
+.sv-site :is(.access-svg,.runtime-art) .am-name{font-size:19px;font-weight:600;letter-spacing:-.3px;fill:#fff}
+.sv-site :is(.access-svg,.runtime-art) .am-sub{font-size:12.5px;fill:#a4c1df}
+.sv-site :is(.access-svg,.runtime-art) .am-chip rect{fill:#10243f;stroke:#2f4b70}
+.sv-site :is(.access-svg,.runtime-art) .am-chip text{font-size:11.5px;fill:#c9d6ea}
+.sv-site :is(.access-svg,.runtime-art) .am-link{fill:none;stroke:#5c86bd;stroke-width:1.2;stroke-dasharray:3 4}
+.sv-site :is(.access-svg,.runtime-art) .am-port{fill:#0b1a2e;stroke:#7bd4ed;stroke-width:1.2}
+.sv-site :is(.access-svg,.runtime-art) .am-model rect{fill:#0f223a;stroke:#2c4362}
+.sv-site :is(.access-svg,.runtime-art) .am-model text{font-size:12.5px;font-weight:500;fill:#d5e0f0}
 /* Small screens: the same content as stacked HTML. */
 .sv-site .access-host{position:relative;display:grid;justify-items:center;padding:24px 14px 14px;border:1px dashed #5c86bd;border-radius:16px;background:#0d1f36}
 .sv-site .access-env{position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border:1px solid #5c86bd;border-radius:999px;background:#0f2742;font:600 9.5px/1.6 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:#9fe7f5}

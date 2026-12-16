@@ -1247,3 +1247,28 @@ to{opacity:1;transform:translateY(0)}
   .sv-site .overview-intro .hero-descriptor { font-size: 13px; }
   .sv-site .overview-intro .lede { font-size: 14px; }
 }
+
+/* Lifecycle: keep the light surface and reuse the dark, self-hosted Sariva runtime. */
+.sv-site #route .runtime-boundary{fill:none;stroke:#5c86bd;stroke-width:1.2;stroke-dasharray:6 5}
+.sv-site #route .bp-art .line{stroke:#7894b9}
+.sv-site #route .bp-art .label{font-size:14px}
+.sv-site #route .bp-art .sub{font-size:11.5px}
+@media(min-width:761px){
+  .sv-site #route{height:auto;padding:52px 0 0}
+  .sv-site #route .bp-art{position:relative;inset:auto;display:block;width:100%;max-width:880px;height:auto;margin:0 auto 12px}
+  .sv-site #route .bp-foot{position:static}
+}
+@media(min-width:1101px) and (max-width:1180px){
+  .sv-site .lifecycle{grid-template-columns:1fr;gap:30px}
+  .sv-site .lifecycle h2 br{display:none}
+  .sv-site .lifecycle-lede{max-width:640px}
+  .sv-site .life-notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media(max-width:760px){
+  .sv-site #route .runtime-node{display:block;padding:0;border:0;background:transparent;min-height:0}
+  .sv-site #route .bp-mobile .chain-wrap{max-width:390px;margin-inline:auto;container-type:inline-size}
+  .sv-site #route .runtime-mobile-art{display:block;width:100%;height:auto;overflow:visible}
+  /* Model provider has its own connection; the approval path bypasses it. */
+  .sv-site #route .runtime-node::after{left:12.68%;bottom:-18px;height:17px;width:1px;background:#7894b9}
+  .sv-site #route .bp-mobile .return-rail{top:calc(11px + 39.79cqw)}
+}
