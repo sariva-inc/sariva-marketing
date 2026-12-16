@@ -1272,3 +1272,6 @@ to{opacity:1;transform:translateY(0)}
   .sv-site #route .runtime-node::after{left:12.68%;bottom:-18px;height:17px;width:1px;background:#7894b9}
   .sv-site #route .bp-mobile .return-rail{top:calc(11px + 39.79cqw)}
 }
+
+/* The runtime now animates on phones; keep its pause control available. */
+@media(max-width:760px){.sv-site #route .bp-head .bp-motion{display:grid;flex:none}}
