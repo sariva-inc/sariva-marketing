@@ -21,26 +21,31 @@ const duration = 8400;
 
 function connector(index: number, node: DOMRect, hub: DOMRect, core: DOMRect, scene: DOMRect, stacked: boolean) {
   const outgoing = Boolean(nodes[index].detail);
-  const centerX = hub.x + hub.width / 2 - scene.x;
   const centerY = hub.y + hub.height / 2 - scene.y;
   const nodeX = node.x + node.width / 2 - scene.x;
   const nodeY = node.y + node.height / 2 - scene.y;
 
   if (stacked) {
-    const top = hub.top - scene.y;
-    // The first row reaches the hub via the gutters around the second row.
-    if (index < 2) {
-      const left = index === 0;
-      const side = left ? -6 : scene.width + 6;
-      const from = (left ? node.left : node.right) - scene.x;
-      return `M ${from} ${nodeY} H ${side} V ${top - 19} Q ${side} ${top - 13} ${side + (left ? 6 : -6)} ${top - 13} H ${centerX} V ${top - 2}`;
+    // Enter/exit the runtime horizontally even on phones, keeping the environment
+    // label and the separate model-provider connection clear of workflow wires.
+    const joinIn = core.top - scene.y - 17;
+    const joinOut = core.bottom - scene.y + 17;
+    const leftGutter = core.left - scene.x - 8;
+    const rightGutter = core.right - scene.x + 8;
+    const hubLeft = hub.left - scene.x - 2;
+    const hubRight = hub.right - scene.x;
+    if (outgoing) {
+      const endY = node.top - scene.y - 2;
+      return `M ${hubRight} ${centerY} H ${rightGutter - 5} Q ${rightGutter} ${centerY} ${rightGutter} ${centerY + 5} V ${joinOut - 5} Q ${rightGutter} ${joinOut} ${rightGutter - 5} ${joinOut} H ${nodeX + 5} Q ${nodeX} ${joinOut} ${nodeX} ${joinOut + 5} V ${endY}`;
     }
-    const fromX = outgoing ? centerX : nodeX;
-    const fromY = (outgoing ? core.bottom + 2 : node.bottom) - scene.y;
-    const toX = outgoing ? nodeX : centerX;
-    const toY = outgoing ? node.top - scene.y : top - 2;
-    const mid = (fromY + toY) / 2;
-    return `M ${fromX} ${fromY} C ${fromX} ${mid} ${toX} ${mid} ${toX} ${toY}`;
+    const tail = `V ${centerY - 5} Q ${leftGutter} ${centerY} ${leftGutter + 5} ${centerY} H ${hubLeft}`;
+    if (index < 2) {
+      const side = index === 0 ? -6 : scene.width + 6;
+      const from = (index === 0 ? node.left : node.right) - scene.x;
+      return `M ${from} ${nodeY} H ${side} V ${joinIn} H ${leftGutter} ${tail}`;
+    }
+    const fromY = node.bottom - scene.y;
+    return `M ${nodeX} ${fromY} C ${nodeX} ${joinIn} ${leftGutter} ${joinIn} ${leftGutter} ${joinIn} ${tail}`;
   }
 
   // Like the access diagram, signals converge into a clean shared trunk
@@ -72,12 +77,11 @@ export function OverviewMotion() {
     const root = ref.current!;
     const scene = root.querySelector<HTMLElement>("[data-scene]")!;
     const hub = root.querySelector<HTMLElement>("[data-mark]")!;
-    const core = hub.parentElement!;
+    const core = root.querySelector<HTMLElement>("[data-core]")!;
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-workflow]"));
     const pause = root.querySelector<HTMLButtonElement>("[data-playback]")!;
     const caption = root.querySelector<HTMLElement>("[data-caption]")!;
     const counter = root.querySelector<HTMLElement>("[data-counter]")!;
-    const receipts = Array.from(root.querySelectorAll<HTMLElement>("[data-receipt]"));
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-node]"));
     const wires = Array.from(root.querySelectorAll<SVGPathElement>("[data-wire]"));
     const beams = Array.from(root.querySelectorAll<SVGPathElement>("[data-beam]"));
@@ -122,10 +126,6 @@ export function OverviewMotion() {
           beam.style.strokeDashoffset = String(-Math.max(0, length * progress - 3));
         }
       });
-      receipts.forEach((bar, i) => {
-        bar.hidden = lane === 0 && i > 0;
-        bar.toggleAttribute("data-received", t >= nodes[lane ? i + 1 : 0].end);
-      });
     }
 
     function layout() {
@@ -157,7 +157,9 @@ export function OverviewMotion() {
       pause.textContent = paused ? "Play" : "Pause";
       pause.setAttribute("aria-label", paused ? "Play overview animation" : "Pause overview animation");
       draw();
-      if (!paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
+      const playing = !paused && visible && !document.hidden;
+      root.toggleAttribute("data-playing", playing);
+      if (playing) frame = requestAnimationFrame(tick);
     }
     function select(event: Event) {
       const tab = event.currentTarget as HTMLButtonElement;
@@ -228,20 +230,34 @@ export function OverviewMotion() {
           ))}
         </svg>
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
-        <div className={styles.core}>
-          <div className={styles.hub} data-mark="">
-            <svg className={styles.rings} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-              <circle className={styles.outerRing} cx="100" cy="100" r="98" />
-              <circle className={styles.middleRing} cx="100" cy="100" r="80" />
-              <circle className={styles.ringArc} cx="100" cy="100" r="80" pathLength="100" strokeDasharray="20 80" transform="rotate(55 100 100)" />
-              <circle className={styles.disc} cx="100" cy="100" r="65" />
-            </svg>
-            <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="128" height="128" />
+        <div className={styles.core} data-core="">
+          <div className={styles.host}>
+            <span className={styles.environment}>Your environment</span>
+            <div className={styles.hub} data-mark="">
+              <svg className={styles.rings} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="overview-disc" cx="50%" cy="42%" r="62%">
+                    <stop offset="0" stopColor="#1b4677" />
+                    <stop offset=".63" stopColor="#101e37" />
+                    <stop offset="1" stopColor="#102b48" />
+                  </radialGradient>
+                </defs>
+                <circle className={styles.outerRing} cx="100" cy="100" r="98" />
+                <circle className={styles.middleRing} cx="100" cy="100" r="80" />
+                <circle className={styles.ringArc} cx="100" cy="100" r="80" pathLength="100" strokeDasharray="16 84" />
+                <circle className={styles.disc} cx="100" cy="100" r="65" fill="url(#overview-disc)" />
+              </svg>
+              <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="128" height="128" />
+            </div>
+            <strong className={styles.hubName}>Sariva</strong>
+            <span className={styles.runtime}>Self-hosted runtime</span>
+            <ul className={styles.chips}>
+              <li><Icon name="container" />Container you operate</li>
+              <li><Icon name="key" />Your secret store</li>
+            </ul>
           </div>
-          <strong className={styles.hubName}>Sariva</strong>
-          <div className={styles.receipts} aria-hidden="true">
-            {[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}
-          </div>
+          <span className={styles.modelLink} aria-hidden="true" />
+          <span className={styles.model}><Icon name="spark" />Model provider you configure</span>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
       </div>
