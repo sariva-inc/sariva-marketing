@@ -5,11 +5,11 @@ import { Icon, type IconName } from "./icons";
 import styles from "./overview-motion.module.css";
 
 const lanes = ["GitOps deployment", "AI-powered SRE"];
-const nodes: { label: string; detail?: string; icon: IconName; lane: number; start: number; end: number }[] = [
-  { label: "Deployment intent", icon: "git", lane: 0, start: .06, end: .39 },
-  { label: "Kafka metrics", icon: "pulse", lane: 1, start: .04, end: .37 },
-  { label: "Application logs", icon: "logs", lane: 1, start: .14, end: .48 },
-  { label: "Configuration", icon: "config", lane: 1, start: .24, end: .59 },
+const nodes: { label: string; detail?: string; description?: string; icon: IconName; lane: number; start: number; end: number }[] = [
+  { label: "Deployment intent", description: "Requested infrastructure change", icon: "git", lane: 0, start: .06, end: .39 },
+  { label: "Kafka metrics", description: "Traffic, offsets and lag", icon: "pulse", lane: 1, start: .04, end: .37 },
+  { label: "Application logs", description: "Approved log evidence", icon: "logs", lane: 1, start: .14, end: .48 },
+  { label: "Configuration", description: "Client and Kafka settings", icon: "config", lane: 1, start: .24, end: .59 },
   { label: lanes[0], detail: "Terraform pull request → Team review", icon: "code", lane: 0, start: .49, end: .75 },
   { label: lanes[1], detail: "Operational evidence → Assessment", icon: "inspect", lane: 1, start: .67, end: .89 },
 ];
@@ -21,42 +21,53 @@ const duration = 8400;
 
 function connector(index: number, node: DOMRect, hub: DOMRect, core: DOMRect, scene: DOMRect, stacked: boolean) {
   const outgoing = Boolean(nodes[index].detail);
-  const centerX = hub.x + hub.width / 2 - scene.x;
   const centerY = hub.y + hub.height / 2 - scene.y;
   const nodeX = node.x + node.width / 2 - scene.x;
   const nodeY = node.y + node.height / 2 - scene.y;
 
   if (stacked) {
-    const top = hub.top - scene.y;
-    // The first row reaches the hub via the gutters around the second row.
-    if (index < 2) {
-      const left = index === 0;
-      const side = left ? -6 : scene.width + 6;
-      const from = (left ? node.left : node.right) - scene.x;
-      return `M ${from} ${nodeY} H ${side} V ${top - 19} Q ${side} ${top - 13} ${side + (left ? 6 : -6)} ${top - 13} H ${centerX} V ${top + 4}`;
+    // Enter/exit the runtime horizontally even on phones, keeping the environment
+    // label and the separate model-provider connection clear of workflow wires.
+    const joinIn = core.top - scene.y - 17;
+    const joinOut = core.bottom - scene.y + 17;
+    const leftGutter = core.left - scene.x - 8;
+    const rightGutter = core.right - scene.x + 8;
+    const hubLeft = hub.left - scene.x - 2;
+    const hubRight = hub.right - scene.x;
+    if (outgoing) {
+      const endY = node.top - scene.y - 2;
+      return `M ${hubRight} ${centerY} H ${rightGutter - 5} Q ${rightGutter} ${centerY} ${rightGutter} ${centerY + 5} V ${joinOut - 5} Q ${rightGutter} ${joinOut} ${rightGutter - 5} ${joinOut} H ${nodeX + 5} Q ${nodeX} ${joinOut} ${nodeX} ${joinOut + 5} V ${endY}`;
     }
-    const fromX = outgoing ? centerX : nodeX;
-    const fromY = (outgoing ? core.bottom + 2 : node.bottom) - scene.y;
-    const toX = outgoing ? nodeX : centerX;
-    const toY = outgoing ? node.top - scene.y : top + 4;
-    const mid = (fromY + toY) / 2;
-    return `M ${fromX} ${fromY} C ${fromX} ${mid} ${toX} ${mid} ${toX} ${toY}`;
+    const tail = `V ${centerY - 5} Q ${leftGutter} ${centerY} ${leftGutter + 5} ${centerY} H ${hubLeft}`;
+    if (index < 2) {
+      const side = index === 0 ? -6 : scene.width + 6;
+      const from = (index === 0 ? node.left : node.right) - scene.x;
+      return `M ${from} ${nodeY} H ${side} V ${joinIn} H ${leftGutter} ${tail}`;
+    }
+    const fromY = node.bottom - scene.y;
+    return `M ${nodeX} ${fromY} C ${nodeX} ${joinIn} ${leftGutter} ${joinIn} ${leftGutter} ${joinIn} ${tail}`;
   }
 
-  const fromX = (outgoing ? hub.right - 8 : node.right) - scene.x;
-  const toX = (outgoing ? node.left : hub.left + 8) - scene.x;
-  const fromY = outgoing ? centerY + (index === 4 ? -8 : 8) : nodeY;
-  const toY = outgoing ? nodeY : centerY + (index - 1.5) * 7;
-  const mid = (fromX + toX) / 2;
-  return `M ${fromX} ${fromY} C ${mid} ${fromY} ${mid} ${toY} ${toX} ${toY}`;
+  // Both junctions must sit outside the environment boundary.
+  // Only the straight, shared trunk enters/exits the runtime's side ports.
+  const fromX = (outgoing ? hub.right : node.right) - scene.x;
+  const toX = (outgoing ? node.left - 2 : hub.left - 2) - scene.x;
+  if (outgoing) {
+    const split = core.right - scene.x + 8;
+    const bend = (split + toX) / 2;
+    return `M ${fromX} ${centerY} H ${split} C ${bend} ${centerY} ${bend} ${nodeY} ${toX} ${nodeY}`;
+  }
+  const join = core.left - scene.x - 8;
+  const bend = (fromX + join) / 2;
+  return `M ${fromX} ${nodeY} C ${bend} ${nodeY} ${bend} ${centerY} ${join} ${centerY} H ${toX}`;
 }
 
 function Card({ index }: { index: number }) {
-  const { icon, label, detail } = nodes[index];
+  const { icon, label, detail, description, lane } = nodes[index];
   return (
-    <div className={styles.card} data-node="">
-      <Icon name={icon} />
-      {detail ? <div><strong>{label}</strong><small>{detail}</small></div> : <><span>{label}</span><i aria-hidden="true" /></>}
+    <div className={styles.card} data-node="" data-flow-lane={lane}>
+      <span className={styles.tile}><Icon name={icon} /></span>
+      <div className={styles.cardText}><strong>{label}</strong><small>{detail ?? description}</small></div>
     </div>
   );
 }
@@ -67,17 +78,18 @@ export function OverviewMotion() {
     const root = ref.current!;
     const scene = root.querySelector<HTMLElement>("[data-scene]")!;
     const hub = root.querySelector<HTMLElement>("[data-mark]")!;
-    const core = hub.parentElement!;
+    const core = root.querySelector<HTMLElement>("[data-core]")!;
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-workflow]"));
     const pause = root.querySelector<HTMLButtonElement>("[data-playback]")!;
     const caption = root.querySelector<HTMLElement>("[data-caption]")!;
     const counter = root.querySelector<HTMLElement>("[data-counter]")!;
-    const receipts = Array.from(root.querySelectorAll<HTMLElement>("[data-receipt]"));
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-node]"));
-    const routes = Array.from(root.querySelectorAll<SVGGElement>("[data-route]")).map((group) => ({
-      path: group.querySelector("path")!,
-      trace: group.querySelectorAll("path")[1],
-      marker: group.querySelector("g")!,
+    const wires = Array.from(root.querySelectorAll<SVGPathElement>("[data-wire]"));
+    const beams = Array.from(root.querySelectorAll<SVGPathElement>("[data-beam]"));
+    const routes = Array.from(root.querySelectorAll<SVGGElement>("[data-route]")).map((group, i) => ({
+      path: wires[i],
+      trace: group.querySelector("path")!,
+      beam: beams[i],
       length: 0,
     }));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -85,7 +97,6 @@ export function OverviewMotion() {
     let elapsed = paused ? duration * .96 : 0;
     let previous: number | null = null;
     let frame = 0;
-    let visible = false;
     let lastPhase = -1;
 
     function draw() {
@@ -99,25 +110,21 @@ export function OverviewMotion() {
         caption.textContent = captions[lane][phase];
         counter.textContent = `0${phase + 1} / 04`;
       }
-      routes.forEach(({ path, trace, marker, length }, i) => {
+      routes.forEach(({ trace, beam, length }, i) => {
         const node = nodes[i];
         const active = node.lane === lane && t >= node.start;
         const moving = active && t < node.end;
         trace.style.visibility = active ? "visible" : "hidden";
-        marker.style.visibility = moving ? "visible" : "hidden";
+        beam.style.visibility = moving ? "visible" : "hidden";
         cards[i].toggleAttribute("data-active", active && (!node.detail || t >= node.end));
         if (!active) return;
         const progress = Math.min(1, (t - node.start) / (node.end - node.start));
         trace.style.strokeDashoffset = String(1 - progress);
         trace.style.opacity = moving ? "1" : ".78";
         if (moving && length) {
-          const point = path.getPointAtLength(length * progress);
-          marker.setAttribute("transform", `translate(${point.x} ${point.y})`);
+          // A short illuminated dash follows the route, as in the access diagram.
+          beam.style.strokeDashoffset = String(-Math.max(0, length * progress - 3));
         }
-      });
-      receipts.forEach((bar, i) => {
-        bar.hidden = lane === 0 && i > 0;
-        bar.toggleAttribute("data-received", t >= nodes[lane ? i + 1 : 0].end);
       });
     }
 
@@ -125,14 +132,20 @@ export function OverviewMotion() {
       const area = scene.getBoundingClientRect();
       const mark = hub.getBoundingClientRect();
       const brand = core.getBoundingClientRect();
+      // Align the two small openings in the dashed border to the runtime's
+      // measured centerline on every desktop and phone layout.
+      core.style.setProperty("--port-y", `${mark.top + mark.height / 2 - brand.top}px`);
       const stacked = getComputedStyle(scene).getPropertyValue("--stacked").trim() === "1";
       routes.forEach((route, i) => {
         const d = connector(i, cards[i].getBoundingClientRect(), mark, brand, area, stacked);
         route.path.setAttribute("d", d);
         route.trace.setAttribute("d", d);
+        route.beam.setAttribute("d", d);
         route.length = route.path.getTotalLength();
+        // One six-unit pulse, with a gap longer than the entire route.
+        route.beam.style.strokeDasharray = `6 ${route.length + 6}`;
       });
-      draw();
+      sync();
     }
 
     function tick(now: number) {
@@ -147,7 +160,14 @@ export function OverviewMotion() {
       pause.textContent = paused ? "Play" : "Pause";
       pause.setAttribute("aria-label", paused ? "Play overview animation" : "Pause overview animation");
       draw();
-      if (!paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
+      // Recompute visibility from current geometry instead of retaining an
+      // intersection value from a prior responsive layout.
+      const bounds = root.getBoundingClientRect();
+      const visible = bounds.bottom > 0 && bounds.top < window.innerHeight
+        && bounds.right > 0 && bounds.left < window.innerWidth;
+      const playing = !paused && visible && !document.hidden;
+      root.toggleAttribute("data-playing", playing);
+      if (playing) frame = requestAnimationFrame(tick);
     }
     function select(event: Event) {
       const tab = event.currentTarget as HTMLButtonElement;
@@ -163,12 +183,13 @@ export function OverviewMotion() {
 
     const resize = new ResizeObserver(layout);
     [scene, core, ...cards].forEach((item) => resize.observe(item));
-    const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const visibility = new IntersectionObserver(sync);
     visibility.observe(root);
     tabs.forEach((tab) => tab.addEventListener("click", select));
     pause.addEventListener("click", toggle);
     motion.addEventListener("change", preference);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("resize", sync);
     layout();
     sync();
     root.dataset.ready = "";
@@ -177,6 +198,7 @@ export function OverviewMotion() {
       resize.disconnect();
       visibility.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("resize", sync);
       motion.removeEventListener("change", preference);
       pause.removeEventListener("click", toggle);
       tabs.forEach((tab) => tab.removeEventListener("click", select));
@@ -193,34 +215,63 @@ export function OverviewMotion() {
       </div>
       <div className={styles.scene} data-scene="">
         <svg className={styles.wires} aria-hidden="true">
+          <defs>
+            <marker id="overview-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M0 0 10 5 0 10z" fill="#56799d" />
+            </marker>
+            <marker id="overview-active-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M0 0 10 5 0 10z" fill="context-stroke" />
+            </marker>
+          </defs>
+          {/* Paint the entire static network first so an inactive wire cannot cover an active shared trunk. */}
+          {nodes.map((node) => (
+            <g key={node.label} data-flow-lane={node.lane}>
+              <path data-wire="" className={styles.wire} markerEnd="url(#overview-arrow)" />
+            </g>
+          ))}
           {nodes.map((node) => (
             <g key={node.label} data-route="">
-              <path className={styles.wire} />
-              <path className={styles.trace} pathLength="1" strokeDasharray="1" />
-              <g className={styles.marker}>
-                <circle r="9" fill="#0a1429" stroke="currentColor" strokeWidth="1.25" />
-                {node.lane === 0 ? <rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="1" transform="rotate(45)" /> : <circle r="4.1" />}
-              </g>
+              <path className={styles.trace} pathLength="1" strokeDasharray="1" markerEnd="url(#overview-active-arrow)" />
             </g>
+          ))}
+          {/* Draw moving pulses last, above every route's static and active stroke. */}
+          {nodes.map((node) => (
+            <path key={node.label} data-beam="" className={styles.beam} />
           ))}
         </svg>
         <div className={styles.inputs}>{[0, 1, 2, 3].map(i => <Card index={i} key={i} />)}</div>
-        <div className={styles.core}>
-          <div className={styles.hub} data-mark="">
-            <img className={styles.symbol} src="/sariva-mark.svg" alt="Sariva" width="128" height="128" />
+        <div className={styles.core} data-core="">
+          <div className={styles.host}>
+            <span className={styles.environment}>Your environment</span>
+            <div className={styles.hub} data-mark="">
+              <svg className={styles.rings} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="overview-disc" cx="50%" cy="42%" r="62%">
+                    <stop offset="0" stopColor="#1b4677" />
+                    <stop offset=".63" stopColor="#101e37" />
+                    <stop offset="1" stopColor="#102b48" />
+                  </radialGradient>
+                </defs>
+                <circle className={styles.outerRing} cx="100" cy="100" r="98" />
+                <circle className={styles.middleRing} cx="100" cy="100" r="80" />
+                <circle className={styles.ringArc} cx="100" cy="100" r="80" pathLength="100" strokeDasharray="16 84" />
+                <circle className={styles.disc} cx="100" cy="100" r="65" fill="url(#overview-disc)" />
+              </svg>
+              <img className={styles.symbol} src="/sariva-mark.svg" alt="" width="128" height="128" />
+            </div>
+            <strong className={styles.hubName}>Sariva</strong>
+            <span className={styles.runtime}>Self-hosted runtime</span>
+            <ul className={styles.chips}>
+              <li><Icon name="container" />Container you operate</li>
+              <li><Icon name="key" />Your secret store</li>
+            </ul>
           </div>
-          <svg className={styles.rings} viewBox="0 0 280 176" aria-hidden="true" focusable="false">
-            <ellipse cx="140" cy="120" rx="83" ry="29" />
-            <ellipse cx="140" cy="120" rx="108" ry="41" />
-            <ellipse cx="140" cy="120" rx="138" ry="52" />
-          </svg>
-          <div className={styles.receipts} aria-hidden="true">
-            {[0, 1, 2].map(i => <i key={i} data-receipt="" hidden={i > 0} />)}
-          </div>
+          <span className={styles.modelLink} aria-hidden="true" />
+          <span className={styles.model}><Icon name="spark" />Model provider you configure</span>
         </div>
         <div className={styles.outputs}><Card index={4} /><Card index={5} /></div>
       </div>
-      <figcaption className={styles.status}><span data-counter="">01 / 04</span><span data-caption="">Reading the change request</span></figcaption>
+      <figcaption className={styles.status}><span data-counter="">01 / 04</span><span data-caption="">Reading the change request</span><span className={styles.illustrative}>Illustrative workflow</span></figcaption>
     </figure>
   );
 }
