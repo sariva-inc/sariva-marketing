@@ -74,6 +74,7 @@ function footerColumns(contactHref: string): { title: string; links: FooterLink[
     links: [
       { label: "Security", href: "/security" },
       { label: "Integrations", href: "/integrations" },
+      { label: "Learn", href: "/learn" },
       { label: "Documentation", href: DOCS_URL, external: true },
     ],
   },

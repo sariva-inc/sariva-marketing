@@ -29,3 +29,12 @@ export function pageMetadata(path: string, title: string, description: string): 
     },
   };
 }
+
+/** Metadata for a Learn article: the page metadata, with the share cards marked as an article. */
+export function articleMetadata(path: string, title: string, description: string, published: string): Metadata {
+  const base = pageMetadata(path, title, description);
+  return {
+    ...base,
+    openGraph: { ...base.openGraph, type: "article", publishedTime: published, authors: ["Sariva"] },
+  };
+}

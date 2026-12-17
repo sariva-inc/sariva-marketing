@@ -35,6 +35,7 @@ function navEntries(contactHref: string): NavEntry[] {
     id: "resources",
     label: "Resources",
     links: [
+      { label: "Learn", href: "/learn", description: "Plain-English Kafka troubleshooting guides" },
       { label: "Documentation", href: DOCS_URL, description: "Setup, concepts and operations", external: true },
     ],
   },
