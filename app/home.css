@@ -1247,3 +1247,57 @@ to{opacity:1;transform:translateY(0)}
   .sv-site .overview-intro .hero-descriptor { font-size: 13px; }
   .sv-site .overview-intro .lede { font-size: 14px; }
 }
+
+/* Lifecycle: reuse the self-hosted Sariva runtime on a light surface. */
+.sv-site #route .runtime-boundary{fill:none;stroke:#5c86bd;stroke-width:1.2;stroke-dasharray:6 5}
+.sv-site #route .bp-art .line{stroke:#7894b9}
+.sv-site #route .bp-art .label{font-size:14px}
+.sv-site #route .bp-art .sub{font-size:11.5px}
+@media(min-width:761px){
+  .sv-site #route{height:auto;padding:52px 0 0}
+  .sv-site #route .bp-art{position:relative;inset:auto;display:block;width:100%;max-width:880px;height:auto;margin:0 auto 12px}
+  .sv-site #route .bp-foot{position:static}
+}
+@media(min-width:1101px) and (max-width:1180px){
+  .sv-site .lifecycle{grid-template-columns:1fr;gap:30px}
+  .sv-site .lifecycle h2 br{display:none}
+  .sv-site .lifecycle-lede{max-width:640px}
+  .sv-site .life-notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media(max-width:760px){
+  .sv-site #route .runtime-node{display:block;padding:0;border:0;background:transparent;min-height:0}
+  .sv-site #route .bp-mobile .chain-wrap{max-width:390px;margin-inline:auto;container-type:inline-size}
+  .sv-site #route .runtime-mobile-art{display:block;width:100%;height:auto;overflow:visible}
+  /* Model provider has its own connection; the approval path bypasses it. */
+  .sv-site #route .runtime-node::after{left:12.68%;bottom:-18px;height:17px;width:1px;background:#7894b9}
+  .sv-site #route .bp-mobile .return-rail{top:calc(11px + 39.79cqw)}
+}
+
+/* The runtime now animates on phones; keep its pause control available. */
+@media(max-width:760px){.sv-site #route .bp-head .bp-motion{display:grid;flex:none}}
+
+/* Owner-approved lifecycle preview: white surface, unchanged mesh. */
+.sv-site #route.blueprint { background: #fff; }
+
+/* Lifecycle runtime only: white enclosure and labels with readable light-mode contrast. */
+.sv-site #route .runtime-art > rect[fill="#0d1f36"] { fill: #fff; }
+.sv-site #route .runtime-art .am-pill rect,
+.sv-site #route .runtime-art .am-chip rect,
+.sv-site #route .runtime-art .am-model rect { fill: #fff; stroke: #9db2d0; }
+.sv-site #route .runtime-art .am-pill text { fill: #315f86; }
+.sv-site #route .runtime-art .am-name { fill: #101c2e; }
+.sv-site #route .runtime-art .am-sub,
+.sv-site #route .runtime-art .am-chip text,
+.sv-site #route .runtime-art .am-model text { fill: #435d83; }
+.sv-site #route .runtime-art .am-ico { color: #39769d; }
+.sv-site #route .runtime-art .am-port { fill: #fff; stroke: #39769d; }
+
+/* Keep the existing mesh perceptible on the white lifecycle surfaces.
+   Same 24 px square grid, 18 px runtime dot spacing and original hues. */
+.sv-site #route.blueprint::before {
+  background-image: linear-gradient(#7898c02e 1px,transparent 1px),
+                    linear-gradient(90deg,#7898c02e 1px,transparent 1px);
+}
+.sv-site #route .runtime-art pattern[id$="-dots"] > circle {
+  fill-opacity: .40;
+}
