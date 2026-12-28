@@ -23,7 +23,7 @@ function AnnouncementBar() {
     <div className="announce">
       <div className="wrap">
         <span className="announce-tag">Early access</span>
-        <span className="announce-text">See a Kafka incident investigated in 35 seconds.</span>
+        <span className="announce-text">See Sariva in action.</span>
         <a href="/#see-it">
           Watch the demo <span aria-hidden="true">→</span>
         </a>
