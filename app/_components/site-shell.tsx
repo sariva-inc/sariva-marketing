@@ -18,20 +18,6 @@ export const COMPANY = {
  */
 export const SOCIAL_LINKS: { label: string; href: string }[] = [];
 
-function AnnouncementBar() {
-  return (
-    <div className="announce">
-      <div className="wrap">
-        <span className="announce-tag">Early access</span>
-        <span className="announce-text">See Sariva in action.</span>
-        <a href="/#see-it">
-          Watch the demo <span aria-hidden="true">→</span>
-        </a>
-      </div>
-    </div>
-  );
-}
-
 /** Closing call to action with the walkthrough request form. Every page ends with it, so #contact always resolves. */
 export function ContactSection() {
   return (
@@ -150,7 +136,6 @@ export function SitePage({ children, contact = true }: { children: ReactNode; co
         Skip to content
       </a>
       <IconSprite />
-      <AnnouncementBar />
       <SiteHeader contactHref={contactHref} />
       <main id="main" tabIndex={-1}>
         {children}
